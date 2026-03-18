@@ -389,9 +389,6 @@ export default function Login() {
       <main className="login-main">
         <div className="login-card">
           <div className="login-card-inner">
-            {/* LOGO MARK */}
-            <div className="login-logo-mark">Or</div>
-
             {/* HEADING */}
             <h1 className="login-heading">Welcome back</h1>
             <p className="login-subheading">
