@@ -7,15 +7,15 @@ const styles = `
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-        --bg: #f3eacf8d;
-        --bg2: #ffffff;
-        --bg3: #eee9df;
-        --ink: #1a1614;
+        --bg: #ffffff;
+        --bg2: #fff;
+        --bg3: #dfdfdffd;
+        --ink: #000;
         --ink2: #3d3530;
         --muted: black;
         --muted2: #b0a89e;
-        --accent: #d4580a;
-        --accent2: #f07239;
+        --accent: #1877F2;
+        --accent2: #549bf8;
         --accent3: white;
         --green: #2a7d4f;
         --border: rgba(26, 22, 20, 0.09);

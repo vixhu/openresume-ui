@@ -6,21 +6,23 @@ const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&display=swap');
 
   :root {
-    --bg: #f5f0e8;
-    --bg2: #ffffff;
-    --bg3: #eee9df;
-    --ink: #1a1614;
-    --ink2: #3d3530;
-    --muted: #8c8078;
-    --muted2: #b0a89e;
-    --accent: #d4580a;
-    --accent2: #f07239;
-    --border: rgba(26,22,20,0.09);
-    --border2: rgba(26,22,20,0.16);
-    --serif: "Instrument Serif", Georgia, serif;
-    --sans: "Geist", system-ui, sans-serif;
-    --r: 14px;
-  }
+        --bg: #ffffff;
+        --bg2: #fff;
+        --bg3: #dfdfdffd;
+        --ink: #000;
+        --ink2: #3d3530;
+        --muted: black;
+        --muted2: #b0a89e;
+        --accent: #1877F2;
+        --accent2: #549bf8;
+        --accent3: white;
+        --green: #2a7d4f;
+        --border: rgba(26, 22, 20, 0.09);
+        --border2: rgba(26, 22, 20, 0.16);
+        --serif: "Instrument Serif", Georgia, serif;
+        --sans: "Geist", system-ui, sans-serif;
+        --r: 14px;
+      }
 
   /* ROOT */
   .login-root {
