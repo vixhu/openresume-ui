@@ -418,7 +418,7 @@ export default function Login() {
                     name="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="you@example.com"
+                    placeholder="steve@apple.com"
                     value={formData.email}
                     onChange={handleChange}
                     onBlur={() => handleBlur("email")}
