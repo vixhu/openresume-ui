@@ -617,9 +617,9 @@ export default function RegisterPage() {
 
     usernameTimer.current = setTimeout(async () => {
       try {
-        const res = await fetch(
-          `/profiles/check-username-availability?username=${currentUsername}`,
-        );
+        // const res = await fetch(
+        //   `/profiles/check-username-availability?username=${currentUsername}`,
+        // );
 
         // Handle cases where the response might not be JSON
         const json = await res.json().catch(() => ({}));
