@@ -3,245 +3,241 @@ import { useNavigate, Link } from "react-router-dom";
 import api from "../api";
 
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-        --bg: #ffffff;
-        --bg2: #fff;
-        --bg3: #dfdfdffd;
-        --ink: #000;
-        --ink2: #3d3530;
-        --muted: black;
-        --muted2: #b0a89e;
-        --accent: #1877F2;
-        --accent2: #549bf8;
-        --accent3: white;
-        --green: #2a7d4f;
-        --border: rgba(26, 22, 20, 0.09);
-        --border2: rgba(26, 22, 20, 0.16);
-        --serif: "Instrument Serif", Georgia, serif;
-        --sans: "Geist", system-ui, sans-serif;
-        --r: 14px;
-      }
+    --charcoal: #242424;
+    --midnight: #111111;
+    --white: #ffffff;
+    --gray: #898989;
+    --light-gray: #f5f5f5;
+    --border: rgba(34, 42, 53, 0.12);
+    --shadow-card: rgba(19,19,22,0.7) 0px 1px 5px -4px, rgba(34,42,53,0.08) 0px 0px 0px 1px, rgba(34,42,53,0.05) 0px 4px 8px 0px;
+    --r: 8px;
+    --r-lg: 12px;
+    --sans: "Inter", system-ui, sans-serif;
+  }
 
-  /* ROOT */
-  .login-root {
-    min-height: 100vh;
-    background: var(--bg);
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--white);
+    color: var(--charcoal);
     font-family: var(--sans);
-    display: flex;
-    flex-direction: column;
+    font-size: 16px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    position: relative;
-    overflow: hidden;
-  }
-  .login-root::before {
-    content: "";
-    position: fixed;
-    width: 700px; height: 700px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(212,88,10,0.07) 0%, transparent 70%);
-    top: -200px; right: -150px;
-    pointer-events: none; z-index: 0;
-  }
-  .login-root::after {
-    content: "";
-    position: fixed;
-    width: 480px; height: 480px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(212,88,10,0.04) 0%, transparent 70%);
-    bottom: -120px; left: -80px;
-    pointer-events: none; z-index: 0;
   }
 
   /* NAV */
   .login-nav {
-    position: relative; z-index: 10;
+    position: sticky; top: 0; z-index: 99;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    box-shadow: rgba(34,42,53,0.06) 0px 1px 0px 0px;
     padding: 0 clamp(16px,4vw,48px);
     height: 60px;
     display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid var(--border);
-    background: rgba(245,240,232,0.85);
-    backdrop-filter: blur(12px);
   }
   .login-nav-logo {
-    font-family: var(--serif); font-size: 21px; color: var(--ink);
-    display: flex; align-items: center; gap: 7px; letter-spacing: -0.3px;
-    cursor: pointer; background: none; border: none;
+    font-family: var(--sans);
+    font-size: 17px; font-weight: 600;
+    color: var(--midnight);
+    display: flex; align-items: center; gap: 8px;
+    letter-spacing: -0.3px; cursor: pointer;
+    background: none; border: none; text-decoration: none;
   }
-  .login-nav-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); }
-  .login-back-link {
-    font-size: 13.5px; color: var(--muted); background: none; border: none;
-    cursor: pointer; font-family: var(--sans); display: flex; align-items: center; gap: 6px;
-    transition: color .2s; text-decoration: none;
+  .login-nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--charcoal); }
+  .login-nav-right { display: flex; align-items: center; gap: 10px; }
+  .login-nav-link {
+    color: var(--midnight); font-size: 14px; font-weight: 500;
+    text-decoration: none; cursor: pointer; background: none; border: none;
+    font-family: var(--sans); padding: 6px 10px; border-radius: var(--r);
+    transition: background .15s;
   }
-  .login-back-link:hover { color: var(--ink); }
+  .login-nav-link:hover { background: var(--light-gray); }
 
-  /* MAIN */
-  .login-main {
-    flex: 1;
+  /* PAGE */
+  .login-page {
+    min-height: calc(100vh - 60px);
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: clamp(32px,6vw,80px) 24px;
-    position: relative; z-index: 1;
+    justify-content: flex-start;
+    padding: 32px clamp(16px, 4vw, 40px) 40px;
+    background: var(--white);
   }
 
   /* CARD */
   .login-card {
     width: 100%;
     max-width: 440px;
-    background: var(--bg2);
-    border: 1.5px solid var(--border);
-    border-radius: 20px;
-    padding: clamp(32px,5vw,52px);
-    box-shadow: 0 24px 64px rgba(26,22,20,0.09), 0 0 0 1px rgba(26,22,20,0.04);
+    background: #fff;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-card);
+    padding: clamp(28px, 5vw, 44px);
     position: relative;
     overflow: hidden;
+    animation: login-enter .35s ease forwards;
   }
   .login-card::before {
-    content: "";
+    content: '';
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    border-radius: 20px 20px 0 0;
+    background: var(--charcoal);
+  }
+  @keyframes login-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
 
-  /* HEADER */
-  .login-logo-mark {
-    width: 44px; height: 44px; border-radius: 12px;
-    background: var(--bg3); border: 1.5px solid var(--border);
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 20px;
-    font-family: var(--serif); font-size: 20px; color: var(--accent);
-    letter-spacing: -0.5px;
+  /* HEADING */
+  .login-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gray);
+    font-weight: 600;
+    margin-bottom: 6px;
   }
   .login-heading {
-    font-family: var(--serif);
-    font-size: clamp(24px,4vw,32px);
-    color: var(--ink);
-    letter-spacing: -0.5px;
-    line-height: 1.15;
+    font-size: clamp(22px, 4vw, 28px);
+    font-weight: 600;
+    color: var(--charcoal);
+    letter-spacing: -0.8px;
+    line-height: 1.2;
     margin-bottom: 6px;
   }
   .login-subheading {
-    font-size: 14px; color: var(--muted); font-weight: 300;
-    line-height: 1.6; margin-bottom: 28px;
+    font-size: 14px;
+    color: var(--gray);
+    font-weight: 300;
+    margin-bottom: 28px;
+    line-height: 1.6;
   }
 
   /* ERROR BOX */
   .login-error {
-    background: rgba(192,57,43,0.07);
-    border: 1.5px solid rgba(192,57,43,0.2);
-    border-radius: 10px;
-    padding: 11px 14px;
-    font-size: 13px; color: #c0392b;
-    margin-bottom: 20px;
-    display: flex; align-items: flex-start; gap: 8px;
+    background: rgba(229, 62, 62, 0.06);
+    border: 1px solid rgba(229, 62, 62, 0.25);
+    border-radius: var(--r);
+    padding: 10px 14px;
+    font-size: 13px; color: #e53e3e;
+    margin-bottom: 18px;
+    display: flex; align-items: flex-start; gap: 7px;
     animation: login-shake .35s ease;
   }
   @keyframes login-shake {
     0%,100%{transform:translateX(0)}
-    20%{transform:translateX(-5px)}
-    40%{transform:translateX(5px)}
-    60%{transform:translateX(-3px)}
-    80%{transform:translateX(3px)}
+    20%{transform:translateX(-4px)}
+    40%{transform:translateX(4px)}
+    60%{transform:translateX(-2px)}
+    80%{transform:translateX(2px)}
   }
 
   /* FIELDS */
-  .login-field { margin-bottom: 18px; }
+  .login-field { margin-bottom: 18px; animation: login-fadein 0.35s ease forwards; }
+  @keyframes login-fadein {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
   .login-field-header {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 7px;
+    margin-bottom: 6px;
   }
   .login-label {
-    display: block; font-size: 12.5px; font-weight: 500;
-    color: var(--ink2); letter-spacing: 0.1px;
+    display: block; font-size: 13px; font-weight: 500;
+    color: var(--midnight); letter-spacing: -0.1px;
   }
   .login-forgot {
-    font-size: 12.5px; color: var(--accent);
+    font-size: 12px; color: var(--gray);
     text-decoration: none; font-weight: 500;
-    transition: color .2s;
+    transition: color .15s;
   }
-  .login-forgot:hover { color: var(--accent2); text-decoration: underline; }
+  .login-forgot:hover { color: var(--charcoal); text-decoration: underline; }
 
   .login-input-wrap { position: relative; }
   .login-input {
     width: 100%;
-    padding: 12px 44px 12px 14px;
-    background: var(--bg);
-    border: 1.5px solid var(--border2);
-    border-radius: 10px;
-    font-family: var(--sans); font-size: 15px; color: var(--ink);
+    padding: 10px 40px 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    font-size: 14px;
+    font-family: var(--sans);
+    color: var(--charcoal);
+    background: #fff;
     outline: none;
-    transition: border-color .2s, box-shadow .2s, background .2s;
+    transition: border-color .15s, box-shadow .15s;
     -webkit-appearance: none;
   }
-  .login-input::placeholder { color: var(--muted2); }
   .login-input:focus {
-    border-color: var(--accent);
-    background: #fff;
-    box-shadow: 0 0 0 3px rgba(212,88,10,0.12);
+    border-color: var(--charcoal);
+    box-shadow: 0 0 0 3px rgba(36,36,36,0.07);
   }
-  .login-input.has-error { border-color: #c0392b; }
-  .login-input.has-error:focus { box-shadow: 0 0 0 3px rgba(192,57,43,0.12); }
+  .login-input::placeholder { color: #bbb; }
+  .login-input.has-error { border-color: #e53e3e; }
+  .login-input.has-error:focus { box-shadow: 0 0 0 3px rgba(229,62,62,0.08); }
+
   .login-input-icon {
     position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
-    color: var(--muted2); pointer-events: none; font-size: 15px;
-    transition: color .2s;
+    color: #bbb; pointer-events: none; font-size: 14px;
+    transition: color .15s;
   }
-  .login-input:focus ~ .login-input-icon { color: var(--accent); }
+  .login-input:focus ~ .login-input-icon { color: var(--gray); }
 
-  /* EYE BUTTON */
   .login-eye-btn {
-    position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
     background: none; border: none; cursor: pointer;
-    color: var(--muted2); font-size: 15px; padding: 0;
-    transition: color .2s;
+    color: #bbb; font-size: 14px; padding: 0;
+    line-height: 1;
+    transition: color .15s;
   }
-  .login-eye-btn:hover { color: var(--ink); }
+  .login-eye-btn:hover { color: var(--charcoal); }
 
-  /* REMEMBER ME */
+  .login-field-error {
+    font-size: 12px; color: #e53e3e; margin-top: 5px;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  /* REMEMBER */
   .login-remember {
-    display: flex; align-items: center; gap: 9px;
-    margin-bottom: 22px; margin-top: -4px;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 20px; margin-top: -4px;
   }
   .login-checkbox {
-    width: 16px; height: 16px; border-radius: 4px;
-    cursor: pointer; accent-color: var(--accent);
+    width: 15px; height: 15px; border-radius: 3px;
+    cursor: pointer; accent-color: var(--charcoal);
   }
   .login-remember-label {
-    font-size: 13px; color: var(--muted); cursor: pointer;
-    user-select: none;
+    font-size: 13px; color: var(--gray); cursor: pointer; user-select: none;
   }
 
   /* CTA */
   .login-cta {
     width: 100%;
-    background: var(--ink); color: #f7f4ee;
+    background: var(--charcoal); color: #fff;
     border: none; border-radius: var(--r);
-    padding: 14px;
-    font-family: var(--sans); font-size: 15px; font-weight: 500;
+    padding: 11px 22px;
+    font-family: var(--sans); font-size: 14px; font-weight: 600;
     cursor: pointer;
-    transition: background .2s, transform .15s, box-shadow .2s;
+    box-shadow: rgba(255,255,255,0.15) 0px 2px 0px inset;
+    transition: opacity .2s;
     display: flex; align-items: center; justify-content: center; gap: 8px;
-    position: relative; overflow: hidden;
+    letter-spacing: -0.1px;
   }
-  .login-cta:hover:not(:disabled) {
-    background: var(--ink2);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 24px rgba(26,22,20,0.18);
-  }
-  .login-cta:disabled { opacity: .55; cursor: not-allowed; }
+  .login-cta:hover:not(:disabled) { opacity: 0.8; }
+  .login-cta:disabled { opacity: 0.45; cursor: not-allowed; }
 
   /* SPINNER */
   .login-spinner {
-    width: 16px; height: 16px;
-    border: 2px solid rgba(247,244,238,0.3);
-    border-top-color: #f7f4ee;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
     border-radius: 50%;
-    animation: login-spin .7s linear infinite;
+    animation: login-spin .6s linear infinite;
     flex-shrink: 0;
   }
   @keyframes login-spin { to { transform: rotate(360deg); } }
@@ -252,56 +248,44 @@ const styles = `
     margin: 20px 0;
   }
   .login-divider-line { flex: 1; height: 1px; background: var(--border); }
-  .login-divider-text { font-size: 12px; color: var(--muted2); }
+  .login-divider-text { font-size: 12px; color: var(--gray); }
 
   /* GOOGLE BTN */
   .login-google-btn {
     width: 100%;
-    background: var(--bg3);
-    border: 1.5px solid var(--border2);
+    background: var(--light-gray);
+    border: 1px solid var(--border);
     border-radius: var(--r);
-    padding: 12px;
-    font-family: var(--sans); font-size: 14px; color: var(--ink2); font-weight: 500;
-    cursor: pointer; transition: all .2s;
-    display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 10px;
+    font-family: var(--sans); font-size: 13px; color: var(--midnight); font-weight: 500;
+    cursor: pointer; transition: background .15s, border-color .15s;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
   }
   .login-google-btn:hover {
-    background: var(--bg2);
-    border-color: var(--border2);
-    transform: translateY(-1px);
+    background: #ececec;
+    border-color: rgba(34,42,53,0.2);
   }
 
   /* SIGNUP ROW */
   .login-signup-row {
     text-align: center;
-    margin-top: 22px;
-    font-size: 13.5px; color: var(--muted);
+    margin-top: 20px;
+    font-size: 13px; color: var(--gray);
   }
   .login-signup-row a {
-    color: var(--accent); font-weight: 500;
+    color: var(--charcoal); font-weight: 600;
     text-decoration: none;
   }
   .login-signup-row a:hover { text-decoration: underline; }
 
   /* FOOTER */
   .login-footer {
-    position: relative; z-index: 1;
     text-align: center;
-    padding: 20px;
-    font-size: 12px; color: var(--muted2);
-    border-top: 1px solid var(--border);
+    margin-top: 20px;
+    font-size: 12px; color: var(--gray);
   }
-  .login-footer a { color: var(--muted); text-decoration: none; }
-  .login-footer a:hover { color: var(--ink); }
-
-  /* ENTER ANIMATION */
-  .login-card-inner {
-    animation: login-enter .38s cubic-bezier(.25,.46,.45,.94) both;
-  }
-  @keyframes login-enter {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+  .login-footer a { color: var(--charcoal); font-weight: 500; text-decoration: none; }
+  .login-footer a:hover { text-decoration: underline; }
 `;
 
 export default function Login() {
@@ -313,13 +297,6 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [touched, setTouched] = useState({});
-
-  useEffect(() => {
-    const styleEl = document.createElement("style");
-    styleEl.textContent = styles;
-    document.head.appendChild(styleEl);
-    return () => document.head.removeChild(styleEl);
-  }, []);
 
   const validate = (field, value) => {
     if (field === "email") {
@@ -351,8 +328,6 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Touch all fields to show any inline errors
     const emailErr = validate("email", formData.email);
     const pwErr = validate("password", formData.password);
     setTouched({ email: true, password: true });
@@ -376,175 +351,175 @@ export default function Login() {
   };
 
   return (
-    <div className="login-root">
+    <>
+      <style>{styles}</style>
+
       {/* NAV */}
       <nav className="login-nav">
-        <button className="login-nav-logo" onClick={() => navigate("/")}>
+        <span className="login-nav-logo" onClick={() => navigate("/")}>
           <span className="login-nav-dot" /> OpenResume
-        </button>
-        <button className="login-back-link" onClick={() => navigate("/")}>
-          ← Back to home
-        </button>
+        </span>
+        <div className="login-nav-right">
+          <button
+            className="login-nav-link"
+            onClick={() => navigate("/register")}
+          >
+            Sign up
+          </button>
+        </div>
       </nav>
 
-      {/* MAIN */}
-      <main className="login-main">
+      {/* PAGE */}
+      <div className="login-page">
         <div className="login-card">
-          <div className="login-card-inner">
-            {/* HEADING */}
-            <h1 className="login-heading">Welcome back</h1>
-            <p className="login-subheading">
-              Sign in to continue building your resume.
-            </p>
+          {/* HEADING */}
+          <div className="login-section-label">Account</div>
+          <h1 className="login-heading">Welcome back</h1>
+          <p className="login-subheading">
+            Sign in to continue building your resume.
+          </p>
 
-            {/* ERROR */}
-            {error && (
-              <div className="login-error" key={error}>
-                <span>⚠</span>
-                <span>{error}</span>
-              </div>
-            )}
+          {/* ERROR */}
+          {error && (
+            <div className="login-error" key={error}>
+              <span>⚠</span>
+              <span>{error}</span>
+            </div>
+          )}
 
-            {/* FORM */}
-            <form onSubmit={handleSubmit} noValidate>
-              {/* EMAIL */}
-              <div className="login-field">
-                <label className="login-label" htmlFor="email">
-                  Email address
-                </label>
-                <div className="login-input-wrap">
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="steve@apple.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                    onBlur={() => handleBlur("email")}
-                    className={`login-input${fieldErrors.email && touched.email ? " has-error" : ""}`}
-                  />
-                  <span className="login-input-icon">✉</span>
-                </div>
-                {fieldErrors.email && touched.email && (
-                  <p style={{ fontSize: 12, color: "#c0392b", marginTop: 5 }}>
-                    ⚠ {fieldErrors.email}
-                  </p>
-                )}
-              </div>
-
-              {/* PASSWORD */}
-              <div className="login-field">
-                <div className="login-field-header">
-                  <label className="login-label" htmlFor="password">
-                    Password
-                  </label>
-                  <Link to="/forgot-password" className="login-forgot">
-                    Forgot password?
-                  </Link>
-                </div>
-                <div className="login-input-wrap">
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPw ? "text" : "password"}
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    onBlur={() => handleBlur("password")}
-                    style={{ paddingRight: 44 }}
-                    className={`login-input${fieldErrors.password && touched.password ? " has-error" : ""}`}
-                  />
-                  <button
-                    type="button"
-                    className="login-eye-btn"
-                    onClick={() => setShowPw((v) => !v)}
-                    aria-label={showPw ? "Hide password" : "Show password"}
-                  >
-                    {showPw ? "🙈" : "👁"}
-                  </button>
-                </div>
-                {fieldErrors.password && touched.password && (
-                  <p style={{ fontSize: 12, color: "#c0392b", marginTop: 5 }}>
-                    ⚠ {fieldErrors.password}
-                  </p>
-                )}
-              </div>
-
-              {/* REMEMBER ME */}
-              <div className="login-remember">
+          {/* FORM */}
+          <form onSubmit={handleSubmit} noValidate>
+            {/* EMAIL */}
+            <div className="login-field">
+              <label className="login-label" htmlFor="email">
+                Email address
+              </label>
+              <div className="login-input-wrap">
                 <input
-                  type="checkbox"
-                  id="login-remember"
-                  className="login-checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="steve@apple.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  onBlur={() => handleBlur("email")}
+                  className={`login-input${fieldErrors.email && touched.email ? " has-error" : ""}`}
                 />
-                <label
-                  htmlFor="login-remember"
-                  className="login-remember-label"
-                >
-                  Keep me signed in
-                </label>
+                <span className="login-input-icon">✉</span>
               </div>
-
-              {/* SUBMIT */}
-              <button type="submit" className="login-cta" disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <span className="login-spinner" />
-                    Signing in…
-                  </>
-                ) : (
-                  "Sign in →"
-                )}
-              </button>
-            </form>
-
-            {/* DIVIDER */}
-            <div className="login-divider">
-              <div className="login-divider-line" />
-              <span className="login-divider-text">or continue with</span>
-              <div className="login-divider-line" />
+              {fieldErrors.email && touched.email && (
+                <div className="login-field-error">⚠ {fieldErrors.email}</div>
+              )}
             </div>
 
-            {/* GOOGLE */}
-            <button className="login-google-btn" type="button">
-              <svg width="18" height="18" viewBox="0 0 48 48">
-                <path
-                  fill="#EA4335"
-                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+            {/* PASSWORD */}
+            <div className="login-field">
+              <div className="login-field-header">
+                <label className="login-label" htmlFor="password">
+                  Password
+                </label>
+                <Link to="/forgot-password" className="login-forgot">
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="login-input-wrap">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPw ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  onBlur={() => handleBlur("password")}
+                  className={`login-input${fieldErrors.password && touched.password ? " has-error" : ""}`}
                 />
-                <path
-                  fill="#4285F4"
-                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                />
-              </svg>
-              Continue with Google
+                <button
+                  type="button"
+                  className="login-eye-btn"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-label={showPw ? "Hide password" : "Show password"}
+                >
+                  {showPw ? "🙈" : "👁"}
+                </button>
+              </div>
+              {fieldErrors.password && touched.password && (
+                <div className="login-field-error">
+                  ⚠ {fieldErrors.password}
+                </div>
+              )}
+            </div>
+
+            {/* REMEMBER ME */}
+            <div className="login-remember">
+              <input
+                type="checkbox"
+                id="login-remember"
+                className="login-checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              <label htmlFor="login-remember" className="login-remember-label">
+                Keep me signed in
+              </label>
+            </div>
+
+            {/* SUBMIT */}
+            <button type="submit" className="login-cta" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <span className="login-spinner" />
+                  Signing in…
+                </>
+              ) : (
+                "Sign in →"
+              )}
             </button>
+          </form>
 
-            {/* SIGN UP LINK */}
-            <p className="login-signup-row">
-              Don't have an account? <Link to="/register">Sign up free</Link>
-            </p>
+          {/* DIVIDER */}
+          <div className="login-divider">
+            <div className="login-divider-line" />
+            <span className="login-divider-text">or continue with</span>
+            <div className="login-divider-line" />
           </div>
-        </div>
-      </main>
 
-      {/* FOOTER */}
-      <footer className="login-footer">
-        © 2025 OpenResume · <a href="#">Privacy</a> · <a href="#">Terms</a> ·{" "}
-        <a href="#">Help</a>
-      </footer>
-    </div>
+          {/* GOOGLE */}
+          <button className="login-google-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 48 48">
+              <path
+                fill="#EA4335"
+                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+              />
+              <path
+                fill="#4285F4"
+                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+              />
+              <path
+                fill="#34A853"
+                d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+              />
+            </svg>
+            Continue with Google
+          </button>
+
+          {/* SIGN UP LINK */}
+          <p className="login-signup-row">
+            Don't have an account? <Link to="/register">Sign up free</Link>
+          </p>
+        </div>
+
+        {/* FOOTER */}
+        <div className="login-footer" style={{ marginTop: 20 }}>
+          © 2025 OpenResume · <a href="#">Privacy</a> · <a href="#">Terms</a> ·{" "}
+          <a href="#">Help</a>
+        </div>
+      </div>
+    </>
   );
 }
