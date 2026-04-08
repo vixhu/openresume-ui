@@ -839,7 +839,7 @@ export default function RegisterPage() {
           <Input
             value={data.username}
             onChange={(e) => set("username", e.target.value.toLowerCase())}
-            placeholder="e.g. john_doe"
+            placeholder="e.g. vichu"
             autoFocus
             autoComplete="off"
             className={
@@ -870,7 +870,7 @@ export default function RegisterPage() {
             <Input
               value={data.firstname}
               onChange={(e) => set("firstname", e.target.value)}
-              placeholder="John"
+              placeholder="Steve"
               autoFocus
               className={errors.firstname ? "error" : ""}
             />
@@ -879,7 +879,7 @@ export default function RegisterPage() {
             <Input
               value={data.lastname}
               onChange={(e) => set("lastname", e.target.value)}
-              placeholder="Doe"
+              placeholder="Jobs"
               className={errors.lastname ? "error" : ""}
             />
           </Field>
@@ -952,7 +952,7 @@ export default function RegisterPage() {
                     onChange={(e) =>
                       updateArr("experiences", i, "location", e.target.value)
                     }
-                    placeholder="New York, USA"
+                    placeholder="San Francisco , California US"
                   />
                 </Field>
                 <div className="rg-field-row">
@@ -1372,7 +1372,7 @@ export default function RegisterPage() {
                   twitterURL: e.target.value,
                 })
               }
-              placeholder="https://twitter.com/username"
+              placeholder="https://x.com/username"
             />
           </Field>
           <Field label="Behance URL" optional>
@@ -1398,7 +1398,7 @@ export default function RegisterPage() {
               type="email"
               value={data.email}
               onChange={(e) => set("email", e.target.value)}
-              placeholder="john@example.com"
+              placeholder="steve@apple.com"
               autoFocus
               autoComplete="email"
               className={errors.email ? "error" : ""}
