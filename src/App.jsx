@@ -32,6 +32,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/edit-profile"
+            element={
+              <ProtectedRoute>
+                <Register />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/:username" element={<PublicProfile />} />
         </Routes>
       </div>
