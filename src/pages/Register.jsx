@@ -1,622 +1,1584 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-        --bg: #ffffff;
-        --bg2: #fff;
-        --bg3: #dfdfdffd;
-        --ink: #000;
-        --ink2: #3d3530;
-        --muted: black;
-        --muted2: #b0a89e;
-        --accent: #1877F2;
-        --accent2: #549bf8;
-        --accent3: white;
-        --green: #2a7d4f;
-        --border: rgba(26, 22, 20, 0.09);
-        --border2: rgba(26, 22, 20, 0.16);
-        --serif: "Instrument Serif", Georgia, serif;
-        --sans: "Geist", system-ui, sans-serif;
-        --r: 14px;
-      }
+    --charcoal: #242424;
+    --midnight: #111111;
+    --white: #ffffff;
+    --gray: #898989;
+    --light-gray: #f5f5f5;
+    --border: rgba(34, 42, 53, 0.12);
+    --shadow-card: rgba(19,19,22,0.7) 0px 1px 5px -4px, rgba(34,42,53,0.08) 0px 0px 0px 1px, rgba(34,42,53,0.05) 0px 4px 8px 0px;
+    --r: 8px;
+    --r-lg: 12px;
+    --sans: "Inter", system-ui, sans-serif;
+  }
 
-  .reg-root {
-    min-height: 100vh;
-    background: var(--bg);
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--white);
+    color: var(--charcoal);
     font-family: var(--sans);
-    display: flex;
-    flex-direction: column;
+    font-size: 16px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    position: relative;
-    overflow: hidden;
-  }
-  .reg-root::before {
-    content: "";
-    position: fixed;
-    width: 700px; height: 700px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(212,88,10,0.07) 0%, transparent 70%);
-    top: -200px; right: -150px;
-    pointer-events: none; z-index: 0;
   }
 
-  .reg-nav {
-    position: relative; z-index: 10;
+  /* NAV */
+  .rg-nav {
+    position: sticky; top: 0; z-index: 99;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    box-shadow: rgba(34,42,53,0.06) 0px 1px 0px 0px;
     padding: 0 clamp(16px,4vw,48px);
     height: 60px;
     display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid var(--border);
-    background: rgba(245,240,232,0.85);
-    backdrop-filter: blur(12px);
   }
-  .reg-nav-logo {
-    font-family: var(--serif); font-size: 21px; color: var(--ink);
-    display: flex; align-items: center; gap: 7px; letter-spacing: -0.3px;
-    cursor: pointer; background: none; border: none;
+  .rg-nav-logo {
+    font-family: var(--sans);
+    font-size: 17px; font-weight: 600;
+    color: var(--midnight);
+    display: flex; align-items: center; gap: 8px;
+    letter-spacing: -0.3px; cursor: pointer; text-decoration: none;
   }
-  .reg-nav-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); }
-  .reg-back-link {
-    font-size: 13.5px; color: var(--muted); background: none; border: none;
-    cursor: pointer; font-family: var(--sans); display: flex; align-items: center; gap: 6px;
-    transition: color .2s;
+  .rg-nav-logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--charcoal); }
+  .rg-nav-right { display: flex; align-items: center; gap: 10px; }
+  .rg-nav-signin {
+    color: var(--midnight); font-size: 14px; font-weight: 500;
+    text-decoration: none; cursor: pointer; background: none; border: none;
+    font-family: var(--sans); padding: 6px 10px; border-radius: var(--r);
+    transition: background .15s;
   }
-  .reg-back-link:hover { color: var(--ink); }
+  .rg-nav-signin:hover { background: var(--light-gray); }
 
-  .reg-main {
-    flex: 1;
+  /* PAGE LAYOUT */
+  .rg-page {
+    min-height: calc(100vh - 60px);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: clamp(32px,6vw,80px) 24px;
-    position: relative; z-index: 1;
+    padding: 40px clamp(16px, 4vw, 40px);
+    background: var(--white);
   }
 
-  .reg-card {
+  /* PROGRESS BAR */
+  .rg-progress-wrap {
     width: 100%;
-    max-width: 440px;
-    background: var(--bg2);
-    border: 1.5px solid var(--border);
-    border-radius: 20px;
-    padding: clamp(32px,5vw,52px);
-    box-shadow: 0 24px 64px rgba(26,22,20,0.09), 0 0 0 1px rgba(26,22,20,0.04);
+    max-width: 560px;
+    margin-bottom: 32px;
+  }
+  .rg-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .rg-progress-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .rg-progress-count {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray);
+  }
+  .rg-progress-bar {
+    height: 3px;
+    background: var(--light-gray);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: rgba(34,42,53,0.08) 0px 0px 0px 1px;
+  }
+  .rg-progress-fill {
+    height: 100%;
+    background: var(--charcoal);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* CARD */
+  .rg-card {
+    width: 100%;
+    max-width: 560px;
+    background: #fff;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-card);
+    padding: clamp(28px, 5vw, 44px);
     position: relative;
     overflow: hidden;
   }
-  .reg-card::before {
-    content: "";
+  .rg-card::before {
+    content: '';
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    border-radius: 20px 20px 0 0;
+    background: var(--charcoal);
   }
 
-  .reg-progress {
-    display: flex;
-    align-items: center;
-    margin-bottom: 8px;
+  /* STEP LABEL */
+  .rg-step-section {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gray);
+    font-weight: 600;
+    margin-bottom: 6px;
   }
-  .reg-step-dot {
-    width: 28px; height: 28px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 600;
-    border: 1.5px solid var(--border2);
-    color: var(--muted);
-    background: var(--bg3);
-    transition: all .3s;
-    flex-shrink: 0;
+  .rg-step-title {
+    font-size: clamp(22px, 4vw, 28px);
+    font-weight: 600;
+    color: var(--charcoal);
+    letter-spacing: -0.8px;
+    line-height: 1.2;
+    margin-bottom: 6px;
   }
-  .reg-step-dot.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 4px rgba(212,88,10,0.15); }
-  .reg-step-dot.done { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .reg-step-line { flex: 1; height: 1.5px; background: var(--border); transition: background .4s; }
-  .reg-step-line.done { background: var(--ink); }
-  .reg-step-line.active { background: linear-gradient(90deg, var(--ink), var(--border)); }
-
-  .reg-step-labels {
-    display: flex;
-    justify-content: space-between;
+  .rg-step-sub {
+    font-size: 14px;
+    color: var(--gray);
+    font-weight: 300;
     margin-bottom: 28px;
-    padding: 0 0;
+    line-height: 1.6;
   }
-  .reg-step-label-wrap { display: flex; flex-direction: column; align-items: center; min-width: 60px; }
-  .reg-step-label { font-size: 10px; color: var(--muted2); text-transform: uppercase; letter-spacing: 1px; transition: color .3s; }
-  .reg-step-label.active { color: var(--accent); font-weight: 600; }
-  .reg-step-label.done { color: var(--ink2); }
 
-  .reg-heading { font-family: var(--serif); font-size: clamp(24px,4vw,32px); color: var(--ink); letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 6px; }
-  .reg-subheading { font-size: 14px; color: var(--muted); font-weight: 300; line-height: 1.6; margin-bottom: 28px; }
-
-  .reg-field { margin-bottom: 20px; }
-  .reg-label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink2); margin-bottom: 7px; letter-spacing: 0.1px; }
-  .reg-input-wrap { position: relative; }
-  .reg-input {
-    width: 100%; padding: 12px 44px 12px 14px;
-    background: var(--bg);
-    border: 1.5px solid var(--border2);
-    border-radius: 10px;
-    font-family: var(--sans); font-size: 15px; color: var(--ink);
+  /* FIELDS */
+  .rg-field {
+    margin-bottom: 18px;
+    animation: rg-fadein 0.35s ease forwards;
+  }
+  @keyframes rg-fadein {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .rg-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--midnight);
+    margin-bottom: 6px;
+    letter-spacing: -0.1px;
+  }
+  .rg-label-opt {
+    font-size: 11px;
+    color: var(--gray);
+    font-weight: 400;
+    margin-left: 5px;
+  }
+  .rg-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    font-size: 14px;
+    font-family: var(--sans);
+    color: var(--charcoal);
+    background: #fff;
     outline: none;
-    transition: border-color .2s, box-shadow .2s, background .2s;
+    transition: border-color .15s, box-shadow .15s;
     -webkit-appearance: none;
   }
-  .reg-input::placeholder { color: var(--muted2); }
-  .reg-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(212,88,10,0.12); }
-  .reg-input.has-error { border-color: #c0392b; }
-  .reg-input.has-error:focus { box-shadow: 0 0 0 3px rgba(192,57,43,0.12); }
-  .reg-input.is-valid { border-color: #2a7d4f; }
-  .reg-input-icon { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--muted2); pointer-events: none; font-size: 15px; }
-  .reg-error-msg { font-size: 12px; color: #c0392b; margin-top: 5px; }
-  .reg-hint { font-size: 12px; color: var(--muted2); margin-top: 5px; }
-
-  .reg-eye-btn { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--muted2); font-size: 15px; padding: 0; transition: color .2s; }
-  .reg-eye-btn:hover { color: var(--ink); }
-
-  .reg-strength-bar { display: flex; gap: 4px; margin-top: 10px; }
-  .reg-strength-seg { flex: 1; height: 3px; border-radius: 2px; background: var(--border2); transition: background .3s; }
-  .reg-strength-seg.s-weak { background: #c0392b; }
-  .reg-strength-seg.s-fair { background: #e67e22; }
-  .reg-strength-seg.s-good { background: #2a7d4f; }
-  .reg-strength-label { font-size: 11px; color: var(--muted2); margin-top: 5px; }
-
-  .reg-terms { display: flex; align-items: flex-start; gap: 10px; margin-top: 4px; margin-bottom: 20px; }
-  .reg-checkbox { width: 16px; height: 16px; border-radius: 4px; cursor: pointer; flex-shrink: 0; accent-color: var(--accent); margin-top: 2px; }
-  .reg-terms-text { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-  .reg-terms-text a { color: var(--accent); text-decoration: none; }
-  .reg-terms-text a:hover { text-decoration: underline; }
-
-  .reg-cta {
-    width: 100%;
-    background: var(--ink); color: #f7f4ee;
-    border: none; border-radius: var(--r);
-    padding: 14px;
-    font-family: var(--sans); font-size: 15px; font-weight: 500;
-    cursor: pointer;
-    transition: background .2s, transform .15s, box-shadow .2s;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    margin-top: 4px;
+  .rg-input:focus {
+    border-color: var(--charcoal);
+    box-shadow: 0 0 0 3px rgba(36,36,36,0.07);
   }
-  .reg-cta:hover:not(:disabled) { background: var(--ink2); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(26,22,20,0.18); }
-  .reg-cta:disabled { opacity: .5; cursor: not-allowed; }
-  .reg-cta-accent { background: var(--accent) !important; }
-  .reg-cta-accent:hover:not(:disabled) { background: var(--accent2) !important; }
-  .reg-cta-ghost { background: var(--bg3) !important; color: var(--ink2) !important; }
-  .reg-cta-ghost:hover:not(:disabled) { background: var(--border2) !important; box-shadow: none !important; }
+  .rg-input::placeholder { color: #bbb; }
+  .rg-input.error { border-color: #e53e3e; }
+  .rg-input.success { border-color: #38a169; }
+  textarea.rg-input { resize: vertical; min-height: 90px; line-height: 1.6; }
 
-  .reg-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
-  .reg-divider-line { flex: 1; height: 1px; background: var(--border); }
-  .reg-divider-text { font-size: 12px; color: var(--muted2); }
+  .rg-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:480px){ .rg-field-row { grid-template-columns: 1fr; } }
 
-  .reg-google-btn { width: 100%; background: var(--bg3); border: 1.5px solid var(--border2); border-radius: var(--r); padding: 12px; font-family: var(--sans); font-size: 14px; color: var(--ink2); font-weight: 500; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .reg-google-btn:hover { background: var(--bg2); transform: translateY(-1px); }
+  .rg-error { font-size: 12px; color: #e53e3e; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+  .rg-hint { font-size: 12px; color: var(--gray); margin-top: 4px; }
 
-  .reg-signin-row { text-align: center; margin-top: 20px; font-size: 13.5px; color: var(--muted); }
-  .reg-signin-row button { color: var(--accent); text-decoration: none; font-weight: 500; cursor: pointer; background: none; border: none; font-family: var(--sans); font-size: 13.5px; }
-  .reg-signin-row button:hover { text-decoration: underline; }
+  /* CHECKING BADGE */
+  .rg-checking {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rg-spinner {
+    width: 12px; height: 12px;
+    border: 2px solid rgba(34,42,53,0.15);
+    border-top-color: var(--charcoal);
+    border-radius: 50%;
+    animation: rg-spin 0.6s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes rg-spin { to { transform: rotate(360deg); } }
 
-  .reg-step-content { animation: reg-slideIn .32s cubic-bezier(.25,.46,.45,.94) both; }
-  @keyframes reg-slideIn { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:translateX(0); } }
+  /* MULTI-ENTRY ITEMS */
+  .rg-entries { margin-bottom: 20px; }
+  .rg-entry {
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 18px;
+    margin-bottom: 12px;
+    background: var(--light-gray);
+    position: relative;
+    animation: rg-fadein 0.3s ease forwards;
+  }
+  .rg-entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .rg-entry-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--charcoal);
+    letter-spacing: -0.2px;
+  }
+  .rg-entry-remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--gray);
+    font-size: 13px;
+    font-family: var(--sans);
+    padding: 4px 8px;
+    border-radius: var(--r);
+    transition: background .15s, color .15s;
+  }
+  .rg-entry-remove:hover { background: #fee2e2; color: #e53e3e; }
 
-  .reg-success { text-align: center; padding: 20px 0; animation: reg-slideIn .35s ease both; }
-  .reg-success-icon { width: 64px; height: 64px; border-radius: 50%; background: rgba(42,125,79,0.1); border: 2px solid rgba(42,125,79,0.25); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 20px; }
-  .reg-success h2 { font-family: var(--serif); font-size: 28px; color: var(--ink); margin-bottom: 8px; }
-  .reg-success p { font-size: 14px; color: var(--muted); font-weight: 300; line-height: 1.7; }
+  .rg-add-btn {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--r);
+    background: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray);
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .rg-add-btn:hover { border-color: var(--charcoal); color: var(--charcoal); background: var(--light-gray); }
 
-  .reg-footer { position: relative; z-index: 1; text-align: center; padding: 20px; font-size: 12px; color: var(--muted2); border-top: 1px solid var(--border); }
-  .reg-footer a { color: var(--muted); text-decoration: none; }
-  .reg-footer a:hover { color: var(--ink); }
+  /* SKILLS / ACHIEVEMENTS CHIPS */
+  .rg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .rg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--charcoal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 9999px;
+    animation: rg-fadein 0.2s ease forwards;
+  }
+  .rg-chip-remove {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    transition: color .15s;
+  }
+  .rg-chip-remove:hover { color: #fff; }
+
+  /* FOOTER NAV */
+  .rg-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .rg-btn-prev {
+    background: #fff;
+    color: var(--charcoal);
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--r);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--sans);
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+    transition: opacity .2s;
+    letter-spacing: -0.1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rg-btn-prev:hover { opacity: 0.75; }
+  .rg-btn-prev:disabled { opacity: 0.3; cursor: default; }
+
+  .rg-btn-next {
+    background: var(--charcoal);
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: var(--r);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--sans);
+    cursor: pointer;
+    box-shadow: rgba(255,255,255,0.15) 0px 2px 0px inset;
+    transition: opacity .2s;
+    letter-spacing: -0.1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rg-btn-next:hover { opacity: 0.8; }
+  .rg-btn-next:disabled { opacity: 0.45; cursor: default; }
+
+  /* SUCCESS STATE */
+  .rg-success {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .rg-success-icon {
+    width: 56px; height: 56px;
+    background: var(--charcoal);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .rg-success-icon svg { width:24px; height:24px; stroke:#fff; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* PASSWORD STRENGTH */
+  .rg-pw-bars { display: flex; gap: 4px; margin-top: 6px; }
+  .rg-pw-bar { height: 3px; flex: 1; border-radius: 2px; background: var(--light-gray); transition: background .3s; }
+  .rg-pw-bar.weak { background: #e53e3e; }
+  .rg-pw-bar.medium { background: #d69e2e; }
+  .rg-pw-bar.strong { background: #38a169; }
+
+  /* LOADING OVERLAY */
+  .rg-submit-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px;
+    text-align: center;
+  }
+  .rg-submit-loading .rg-spinner {
+    width: 32px; height: 32px;
+    border-width: 3px;
+  }
+
+  .rg-branding {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--gray);
+  }
+  .rg-branding a { color: var(--charcoal); font-weight: 500; text-decoration: none; }
+  .rg-branding a:hover { text-decoration: underline; }
+
+  /* STEP DOTS */
+  .rg-step-dots {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .rg-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--light-gray);
+    box-shadow: rgba(34,42,53,0.08) 0px 0px 0px 1px;
+    transition: background .3s, transform .3s;
+  }
+  .rg-dot.active { background: var(--charcoal); transform: scale(1.3); }
+  .rg-dot.done { background: var(--gray); }
+
+  @media(max-width:480px){
+    .rg-card { padding: 24px 18px; }
+    .rg-footer { flex-direction: row; gap: 10px; }
+    .rg-btn-prev, .rg-btn-next { flex: 1; justify-content: center; }
+  }
 `;
 
-function getPasswordStrength(pw) {
-  if (!pw) return 0;
-  let score = 0;
-  if (pw.length >= 8) score++;
-  if (/[A-Z]/.test(pw)) score++;
-  if (/[0-9]/.test(pw)) score++;
-  if (/[^A-Za-z0-9]/.test(pw)) score++;
-  return score;
+// ─── helpers ────────────────────────────────────────────────────────────────
+const STEPS = [
+  {
+    id: "username",
+    section: "Account",
+    title: "Pick a username",
+    sub: "This is how others will find you on OpenResume.",
+  },
+  {
+    id: "name",
+    section: "Profile",
+    title: "What's your name?",
+    sub: "Your full name appears on your resume.",
+  },
+  {
+    id: "summary",
+    section: "Profile",
+    title: "Write your summary",
+    sub: "A short bio about you — 2 to 4 sentences works great.",
+  },
+  {
+    id: "experience",
+    section: "Resume",
+    title: "Work experience",
+    sub: "Add your roles. You can always edit later.",
+  },
+  {
+    id: "projects",
+    section: "Resume",
+    title: "Projects",
+    sub: "Showcase what you've built.",
+  },
+  {
+    id: "education",
+    section: "Resume",
+    title: "Education",
+    sub: "Your academic background.",
+  },
+  {
+    id: "skills",
+    section: "Resume",
+    title: "Skills",
+    sub: "Type a skill and press Enter or comma.",
+  },
+  {
+    id: "achievements",
+    section: "Resume",
+    title: "Achievements",
+    sub: "Awards, honours, milestones worth highlighting.",
+  },
+  {
+    id: "certifications",
+    section: "Resume",
+    title: "Certifications",
+    sub: "Courses and certificates you've completed.",
+  },
+  {
+    id: "profiles",
+    section: "Resume",
+    title: "Your profiles",
+    sub: "Add links so recruiters can find you online.",
+  },
+  {
+    id: "credentials",
+    section: "Account",
+    title: "Create your account",
+    sub: "Almost there — set your email and password.",
+  },
+];
+
+const TOTAL = STEPS.length;
+
+function emptyExperience() {
+  return {
+    company: "",
+    jobRole: "",
+    description: "",
+    fromDate: "",
+    toDate: "",
+    location: "",
+  };
+}
+function emptyProject() {
+  return {
+    projectName: "",
+    projectURL: "",
+    description: "",
+    fromDate: "",
+    toDate: "",
+  };
+}
+function emptyEducation() {
+  return {
+    degreeLevel: "",
+    stream: "",
+    university: "",
+    fromDate: "",
+    toDate: "",
+    cgpa: "",
+  };
+}
+function emptyAchievement() {
+  return { achievementName: "", date: "" };
+}
+function emptyCertification() {
+  return { courseName: "", issuedBy: "", certificateURL: "" };
 }
 
-export default function Register() {
-  const navigate = useNavigate();
-  const [step, setStep] = useState(1);
-  const [done, setDone] = useState(false);
-  const [showPw, setShowPw] = useState(false);
-  const [agreed, setAgreed] = useState(false);
-  const [form, setForm] = useState({ username: "", email: "", password: "" });
-  const [errors, setErrors] = useState({});
-  const [touched, setTouched] = useState({});
+// ─── sub-components ──────────────────────────────────────────────────────────
 
-  useEffect(() => {
-    const styleEl = document.createElement("style");
-    styleEl.textContent = styles;
-    document.head.appendChild(styleEl);
-    return () => document.head.removeChild(styleEl);
-  }, []);
-
-  const validate = (field, value) => {
-    if (field === "username") {
-      if (!value.trim()) return "Username is required";
-      if (value.trim().length < 3) return "Must be at least 3 characters";
-      if (!/^[a-zA-Z0-9_]+$/.test(value))
-        return "Only letters, numbers, and underscores";
-    }
-    if (field === "email") {
-      if (!value.trim()) return "Email is required";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-        return "Enter a valid email address";
-    }
-    if (field === "password") {
-      if (!value) return "Password is required";
-      if (value.length < 8) return "Must be at least 8 characters";
-    }
-    return "";
-  };
-
-  const handleChange = (field, value) => {
-    setForm((f) => ({ ...f, [field]: value }));
-    if (touched[field])
-      setErrors((e) => ({ ...e, [field]: validate(field, value) }));
-  };
-
-  const handleBlur = (field) => {
-    setTouched((t) => ({ ...t, [field]: true }));
-    setErrors((e) => ({ ...e, [field]: validate(field, form[field]) }));
-  };
-
-  const canProceed = () => {
-    if (step === 1) return !validate("username", form.username);
-    if (step === 2) return !validate("email", form.email);
-    if (step === 3) return !validate("password", form.password) && agreed;
-    return false;
-  };
-
-  const handleNext = () => {
-    const fieldMap = { 1: "username", 2: "email", 3: "password" };
-    const field = fieldMap[step];
-    const err = validate(field, form[field]);
-    setTouched((t) => ({ ...t, [field]: true }));
-    setErrors((e) => ({ ...e, [field]: err }));
-    if (err) return;
-    if (step < 3) setStep((s) => s + 1);
-    else setDone(true); // Replace with your API call
-  };
-
-  const strengthScore = getPasswordStrength(form.password);
-  const strengthLabels = ["", "Weak", "Fair", "Good", "Strong"];
-  const strengthColorMap = ["", "s-weak", "s-fair", "s-good", "s-good"];
-
-  const stepNames = ["Username", "Email", "Password"];
-
+function Field({ label, optional, error, hint, children }) {
   return (
-    <div className="reg-root">
-      <nav className="reg-nav">
-        <button className="reg-nav-logo" onClick={() => navigate("/")}>
-          <span className="reg-nav-dot" /> OpenResume
-        </button>
-        <button className="reg-back-link" onClick={() => navigate("/")}>
-          ← Back to home
-        </button>
-      </nav>
+    <div className="rg-field">
+      {label && (
+        <label className="rg-label">
+          {label}
+          {optional && <span className="rg-label-opt">(optional)</span>}
+        </label>
+      )}
+      {children}
+      {error && <div className="rg-error">⚠ {error}</div>}
+      {hint && !error && <div className="rg-hint">{hint}</div>}
+    </div>
+  );
+}
 
-      <main className="reg-main">
-        <div className="reg-card">
-          {done ? (
-            <div className="reg-success">
-              <div className="reg-success-icon">✓</div>
-              <h2>You're all set!</h2>
-              <p>
-                Welcome to OpenResume, <strong>{form.username}</strong>.<br />
-                Let's build your first resume.
+function Input({ className = "", ...props }) {
+  return <input className={`rg-input ${className}`} {...props} />;
+}
+
+function Textarea({ className = "", ...props }) {
+  return <textarea className={`rg-input ${className}`} {...props} />;
+}
+
+// ─── MAIN ────────────────────────────────────────────────────────────────────
+export default function RegisterPage() {
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [apiError, setApiError] = useState("");
+
+  // username check
+  const [usernameStatus, setUsernameStatus] = useState("idle"); // idle | checking | ok | taken
+  const usernameTimer = useRef(null);
+  const [usernameError, setUsernameError] = useState("");
+
+  // form data
+  const [data, setData] = useState({
+    username: "",
+    firstname: "",
+    lastname: "",
+    summary: "",
+    experiences: [emptyExperience()],
+    projects: [emptyProject()],
+    educations: [emptyEducation()],
+    skills: [],
+    skillInput: "",
+    achievements: [emptyAchievement()],
+    certifications: [emptyCertification()],
+    profiles: {
+      mobile: "",
+      githubURL: "",
+      linkedinURL: "",
+      twitterURL: "",
+      behanceURL: "",
+    },
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const set = (key, val) => setData((prev) => ({ ...prev, [key]: val }));
+
+  // ── username debounce check ─────────────────────────────────────────────
+  useEffect(() => {
+    if (!data.username || data.username.length < 3) {
+      setUsernameStatus("idle");
+      setUsernameError("");
+      return;
+    }
+
+    setUsernameStatus("checking");
+    setUsernameError("");
+    clearTimeout(usernameTimer.current);
+
+    const currentUsername = data.username;
+
+    usernameTimer.current = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/profiles/check-username-availability?username=${currentUsername}`,
+        );
+
+        // Handle cases where the response might not be JSON
+        const json = await res.json().catch(() => ({}));
+
+        if (currentUsername !== data.username) return;
+
+        if (res.ok) {
+          setUsernameStatus("ok");
+          setUsernameError("");
+        } else {
+          setUsernameStatus("taken");
+          // Use the detail from backend or a fallback
+          setUsernameError(json.detail || "This username is already taken.");
+        }
+      } catch (err) {
+        if (currentUsername !== data.username) return;
+        setUsernameStatus("idle");
+        setUsernameError("Could not verify username.");
+      }
+    }, 600);
+
+    return () => clearTimeout(usernameTimer.current);
+  }, [data.username]);
+
+  // ── password strength ───────────────────────────────────────────────────
+  const pwStrength = (() => {
+    const p = data.password;
+    let s = 0;
+    if (p.length >= 8) s++;
+    if (/[A-Z]/.test(p)) s++;
+    if (/[0-9]/.test(p)) s++;
+    if (/[^A-Za-z0-9]/.test(p)) s++;
+    return s;
+  })();
+
+  const pwLabel = ["", "Weak", "Fair", "Good", "Strong"][pwStrength];
+  const pwColor = ["", "weak", "medium", "medium", "strong"][pwStrength];
+
+  // ── validation per step ─────────────────────────────────────────────────
+  const validate = () => {
+    const e = {};
+    const id = STEPS[step].id;
+
+    if (id === "username") {
+      if (!data.username) e.username = "Username is required";
+      else if (data.username.length < 3) e.username = "Minimum 3 characters";
+      else if (!/^[a-zA-Z0-9_]+$/.test(data.username))
+        e.username = "Letters, numbers, and underscores only";
+      // Add these two lines:
+      else if (usernameStatus === "taken")
+        e.username = usernameError || "Username already taken";
+      else if (usernameStatus === "checking")
+        e.username = "Still checking availability…";
+    }
+
+    if (id === "name") {
+      if (!data.firstname.trim()) e.firstname = "First name is required";
+      if (!data.lastname.trim()) e.lastname = "Last name is required";
+    }
+
+    if (id === "summary") {
+      if (!data.summary.trim()) e.summary = "Summary is required";
+      else if (data.summary.trim().length < 20)
+        e.summary = "Please write at least 20 characters";
+    }
+
+    if (id === "experience") {
+      data.experiences.forEach((exp, i) => {
+        if (!exp.company.trim()) e[`exp_${i}_company`] = "Company is required";
+        if (!exp.jobRole.trim()) e[`exp_${i}_jobRole`] = "Job role is required";
+        if (!exp.fromDate) e[`exp_${i}_fromDate`] = "Start date is required";
+      });
+    }
+
+    if (id === "projects") {
+      data.projects.forEach((p, i) => {
+        if (!p.projectName.trim())
+          e[`proj_${i}_name`] = "Project name is required";
+      });
+    }
+
+    if (id === "education") {
+      data.educations.forEach((edu, i) => {
+        if (!edu.university.trim())
+          e[`edu_${i}_university`] = "University/School is required";
+        if (!edu.degreeLevel.trim())
+          e[`edu_${i}_degree`] = "Degree level is required";
+        if (!edu.fromDate) e[`edu_${i}_fromDate`] = "Start date is required";
+      });
+    }
+
+    if (id === "skills") {
+      if (data.skills.length === 0) e.skills = "Add at least one skill";
+    }
+
+    if (id === "credentials") {
+      if (!data.email.trim()) e.email = "Email is required";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
+        e.email = "Enter a valid email";
+      if (!data.password) e.password = "Password is required";
+      else if (data.password.length < 8) e.password = "Minimum 8 characters";
+      if (data.password !== data.confirmPassword)
+        e.confirmPassword = "Passwords don't match";
+    }
+
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const next = () => {
+    if (!validate()) return;
+    if (step < TOTAL - 1) {
+      setDirection(1);
+      setStep((s) => s + 1);
+    } else handleSubmit();
+  };
+
+  const prev = () => {
+    setDirection(-1);
+    setStep((s) => s - 1);
+    setErrors({});
+  };
+
+  // ── submit ──────────────────────────────────────────────────────────────
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    setApiError("");
+
+    const payload = {
+      username: data.username,
+      email: data.email,
+      password: data.password,
+      resume: {
+        firstname: data.firstname,
+        lastname: data.lastname,
+        summary: data.summary,
+        experiences: data.experiences,
+        projects: data.projects,
+        educations: data.educations,
+        skills: data.skills.map((s) => ({ skillName: s })),
+        achievements: data.achievements.filter((a) => a.achievementName),
+        certifications: data.certifications.filter((c) => c.courseName),
+        profiles: data.profiles,
+      },
+    };
+
+    try {
+      const res = await fetch("/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      // 1. Get the response body safely
+      const json = await res.json().catch(() => ({}));
+
+      // 2. Check if the response was successful
+      if (!res.ok) {
+        // Look for 'detail' (FastAPI standard) or 'message'
+        const errorMessage =
+          json.detail ||
+          json.message ||
+          "Registration failed. Please try again.";
+        setApiError(errorMessage);
+        setSubmitting(false);
+        return;
+      }
+
+      // 3. Success
+      setSubmitted(true);
+    } catch (err) {
+      setApiError("Network error. Please check your connection.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // ── array helpers ──────────────────────────────────────────────────────
+  const updateArr = (key, idx, field, val) => {
+    const arr = [...data[key]];
+    arr[idx] = { ...arr[idx], [field]: val };
+    set(key, arr);
+  };
+  const addArr = (key, empty) => set(key, [...data[key], empty()]);
+  const removeArr = (key, idx) =>
+    set(
+      key,
+      data[key].filter((_, i) => i !== idx),
+    );
+
+  // ── skill chip input ────────────────────────────────────────────────────
+  const handleSkillKey = (e) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      const val = data.skillInput.trim().replace(/,$/, "");
+      if (val && !data.skills.includes(val))
+        set("skills", [...data.skills, val]);
+      set("skillInput", "");
+    }
+    if (e.key === "Backspace" && !data.skillInput && data.skills.length) {
+      set("skills", data.skills.slice(0, -1));
+    }
+  };
+
+  // ── render step content ─────────────────────────────────────────────────
+  const renderStep = () => {
+    const id = STEPS[step].id;
+
+    if (id === "username")
+      return (
+        <Field
+          label="Username"
+          // Priority: 1. Manual validation error, 2. Live API error
+          error={errors.username || usernameError}
+          hint="Only letters, numbers, and underscores."
+        >
+          <Input
+            value={data.username}
+            onChange={(e) => set("username", e.target.value.toLowerCase())}
+            placeholder="e.g. john_doe"
+            autoFocus
+            autoComplete="off"
+            className={
+              errors.username || usernameError
+                ? "error"
+                : usernameStatus === "ok"
+                  ? "success"
+                  : ""
+            }
+          />
+          {usernameStatus === "checking" && (
+            <div className="rg-checking">
+              <div className="rg-spinner" /> Checking availability…
+            </div>
+          )}
+          {usernameStatus === "ok" && !errors.username && (
+            <div className="rg-hint" style={{ color: "#38a169" }}>
+              ✓ Username is available
+            </div>
+          )}
+        </Field>
+      );
+
+    if (id === "name")
+      return (
+        <div className="rg-field-row">
+          <Field label="First name" error={errors.firstname}>
+            <Input
+              value={data.firstname}
+              onChange={(e) => set("firstname", e.target.value)}
+              placeholder="John"
+              autoFocus
+              className={errors.firstname ? "error" : ""}
+            />
+          </Field>
+          <Field label="Last name" error={errors.lastname}>
+            <Input
+              value={data.lastname}
+              onChange={(e) => set("lastname", e.target.value)}
+              placeholder="Doe"
+              className={errors.lastname ? "error" : ""}
+            />
+          </Field>
+        </div>
+      );
+
+    if (id === "summary")
+      return (
+        <Field
+          label="Summary / Bio"
+          error={errors.summary}
+          hint="Keep it to 2–4 sentences highlighting your expertise and goals."
+        >
+          <Textarea
+            value={data.summary}
+            onChange={(e) => set("summary", e.target.value)}
+            placeholder="Passionate software engineer with 3+ years building scalable web applications…"
+            autoFocus
+            className={errors.summary ? "error" : ""}
+            rows={5}
+          />
+          <div className="rg-hint" style={{ textAlign: "right" }}>
+            {data.summary.length} chars
+          </div>
+        </Field>
+      );
+
+    if (id === "experience")
+      return (
+        <>
+          <div className="rg-entries">
+            {data.experiences.map((exp, i) => (
+              <div className="rg-entry" key={i}>
+                <div className="rg-entry-header">
+                  <span className="rg-entry-title">Experience {i + 1}</span>
+                  {data.experiences.length > 1 && (
+                    <button
+                      className="rg-entry-remove"
+                      onClick={() => removeArr("experiences", i)}
+                    >
+                      ✕ Remove
+                    </button>
+                  )}
+                </div>
+                <div className="rg-field-row">
+                  <Field label="Company" error={errors[`exp_${i}_company`]}>
+                    <Input
+                      value={exp.company}
+                      onChange={(e) =>
+                        updateArr("experiences", i, "company", e.target.value)
+                      }
+                      placeholder="Google"
+                      className={errors[`exp_${i}_company`] ? "error" : ""}
+                    />
+                  </Field>
+                  <Field label="Job Role" error={errors[`exp_${i}_jobRole`]}>
+                    <Input
+                      value={exp.jobRole}
+                      onChange={(e) =>
+                        updateArr("experiences", i, "jobRole", e.target.value)
+                      }
+                      placeholder="Software Engineer"
+                      className={errors[`exp_${i}_jobRole`] ? "error" : ""}
+                    />
+                  </Field>
+                </div>
+                <Field label="Location" optional>
+                  <Input
+                    value={exp.location}
+                    onChange={(e) =>
+                      updateArr("experiences", i, "location", e.target.value)
+                    }
+                    placeholder="New York, USA"
+                  />
+                </Field>
+                <div className="rg-field-row">
+                  <Field label="From" error={errors[`exp_${i}_fromDate`]}>
+                    <Input
+                      type="month"
+                      value={exp.fromDate}
+                      onChange={(e) =>
+                        updateArr("experiences", i, "fromDate", e.target.value)
+                      }
+                      className={errors[`exp_${i}_fromDate`] ? "error" : ""}
+                    />
+                  </Field>
+                  <Field label="To" optional>
+                    <Input
+                      type="month"
+                      value={exp.toDate}
+                      onChange={(e) =>
+                        updateArr("experiences", i, "toDate", e.target.value)
+                      }
+                      placeholder="Present"
+                    />
+                  </Field>
+                </div>
+                <Field label="Description" optional>
+                  <Textarea
+                    value={exp.description}
+                    onChange={(e) =>
+                      updateArr("experiences", i, "description", e.target.value)
+                    }
+                    placeholder="Describe your responsibilities and impact…"
+                    rows={3}
+                  />
+                </Field>
+              </div>
+            ))}
+          </div>
+          <button
+            className="rg-add-btn"
+            onClick={() => addArr("experiences", emptyExperience)}
+          >
+            <span>+</span> Add another experience
+          </button>
+        </>
+      );
+
+    if (id === "projects")
+      return (
+        <>
+          <div className="rg-entries">
+            {data.projects.map((proj, i) => (
+              <div className="rg-entry" key={i}>
+                <div className="rg-entry-header">
+                  <span className="rg-entry-title">Project {i + 1}</span>
+                  {data.projects.length > 1 && (
+                    <button
+                      className="rg-entry-remove"
+                      onClick={() => removeArr("projects", i)}
+                    >
+                      ✕ Remove
+                    </button>
+                  )}
+                </div>
+                <Field label="Project Name" error={errors[`proj_${i}_name`]}>
+                  <Input
+                    value={proj.projectName}
+                    onChange={(e) =>
+                      updateArr("projects", i, "projectName", e.target.value)
+                    }
+                    placeholder="Portfolio Website"
+                    className={errors[`proj_${i}_name`] ? "error" : ""}
+                  />
+                </Field>
+                <Field label="Project URL" optional>
+                  <Input
+                    value={proj.projectURL}
+                    onChange={(e) =>
+                      updateArr("projects", i, "projectURL", e.target.value)
+                    }
+                    placeholder="https://github.com/you/project"
+                  />
+                </Field>
+                <div className="rg-field-row">
+                  <Field label="From" optional>
+                    <Input
+                      type="month"
+                      value={proj.fromDate}
+                      onChange={(e) =>
+                        updateArr("projects", i, "fromDate", e.target.value)
+                      }
+                    />
+                  </Field>
+                  <Field label="To" optional>
+                    <Input
+                      type="month"
+                      value={proj.toDate}
+                      onChange={(e) =>
+                        updateArr("projects", i, "toDate", e.target.value)
+                      }
+                    />
+                  </Field>
+                </div>
+                <Field label="Description" optional>
+                  <Textarea
+                    value={proj.description}
+                    onChange={(e) =>
+                      updateArr("projects", i, "description", e.target.value)
+                    }
+                    placeholder="What did you build and what problems did it solve?"
+                    rows={3}
+                  />
+                </Field>
+              </div>
+            ))}
+          </div>
+          <button
+            className="rg-add-btn"
+            onClick={() => addArr("projects", emptyProject)}
+          >
+            <span>+</span> Add another project
+          </button>
+        </>
+      );
+
+    if (id === "education")
+      return (
+        <>
+          <div className="rg-entries">
+            {data.educations.map((edu, i) => (
+              <div className="rg-entry" key={i}>
+                <div className="rg-entry-header">
+                  <span className="rg-entry-title">Education {i + 1}</span>
+                  {data.educations.length > 1 && (
+                    <button
+                      className="rg-entry-remove"
+                      onClick={() => removeArr("educations", i)}
+                    >
+                      ✕ Remove
+                    </button>
+                  )}
+                </div>
+                <Field
+                  label="University / Institution"
+                  error={errors[`edu_${i}_university`]}
+                >
+                  <Input
+                    value={edu.university}
+                    onChange={(e) =>
+                      updateArr("educations", i, "university", e.target.value)
+                    }
+                    placeholder="MIT"
+                    className={errors[`edu_${i}_university`] ? "error" : ""}
+                  />
+                </Field>
+                <div className="rg-field-row">
+                  <Field label="Degree Level" error={errors[`edu_${i}_degree`]}>
+                    <Input
+                      value={edu.degreeLevel}
+                      onChange={(e) =>
+                        updateArr(
+                          "educations",
+                          i,
+                          "degreeLevel",
+                          e.target.value,
+                        )
+                      }
+                      placeholder="Bachelor's"
+                      className={errors[`edu_${i}_degree`] ? "error" : ""}
+                    />
+                  </Field>
+                  <Field label="Stream / Major" optional>
+                    <Input
+                      value={edu.stream}
+                      onChange={(e) =>
+                        updateArr("educations", i, "stream", e.target.value)
+                      }
+                      placeholder="Computer Science"
+                    />
+                  </Field>
+                </div>
+                <div className="rg-field-row">
+                  <Field label="From" error={errors[`edu_${i}_fromDate`]}>
+                    <Input
+                      type="month"
+                      value={edu.fromDate}
+                      onChange={(e) =>
+                        updateArr("educations", i, "fromDate", e.target.value)
+                      }
+                      className={errors[`edu_${i}_fromDate`] ? "error" : ""}
+                    />
+                  </Field>
+                  <Field label="To" optional>
+                    <Input
+                      type="month"
+                      value={edu.toDate}
+                      onChange={(e) =>
+                        updateArr("educations", i, "toDate", e.target.value)
+                      }
+                    />
+                  </Field>
+                </div>
+                <Field label="CGPA / Percentage" optional>
+                  <Input
+                    value={edu.cgpa}
+                    onChange={(e) =>
+                      updateArr("educations", i, "cgpa", e.target.value)
+                    }
+                    placeholder="8.5 / 10"
+                  />
+                </Field>
+              </div>
+            ))}
+          </div>
+          <button
+            className="rg-add-btn"
+            onClick={() => addArr("educations", emptyEducation)}
+          >
+            <span>+</span> Add another education
+          </button>
+        </>
+      );
+
+    if (id === "skills")
+      return (
+        <Field
+          label="Skills"
+          error={errors.skills}
+          hint="Press Enter or comma to add a skill."
+        >
+          <div className="rg-chips" style={{ minHeight: 36 }}>
+            {data.skills.map((s, i) => (
+              <span className="rg-chip" key={i}>
+                {s}
+                <button
+                  className="rg-chip-remove"
+                  onClick={() =>
+                    set(
+                      "skills",
+                      data.skills.filter((_, j) => j !== i),
+                    )
+                  }
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+          <Input
+            value={data.skillInput}
+            onChange={(e) => set("skillInput", e.target.value)}
+            onKeyDown={handleSkillKey}
+            placeholder="e.g. React, Python, Figma…"
+            autoFocus
+            className={errors.skills ? "error" : ""}
+          />
+        </Field>
+      );
+
+    if (id === "achievements")
+      return (
+        <>
+          <div className="rg-entries">
+            {data.achievements.map((ach, i) => (
+              <div className="rg-entry" key={i}>
+                <div className="rg-entry-header">
+                  <span className="rg-entry-title">Achievement {i + 1}</span>
+                  {data.achievements.length > 1 && (
+                    <button
+                      className="rg-entry-remove"
+                      onClick={() => removeArr("achievements", i)}
+                    >
+                      ✕ Remove
+                    </button>
+                  )}
+                </div>
+                <Field label="Achievement Name">
+                  <Input
+                    value={ach.achievementName}
+                    onChange={(e) =>
+                      updateArr(
+                        "achievements",
+                        i,
+                        "achievementName",
+                        e.target.value,
+                      )
+                    }
+                    placeholder="Best Developer Award 2024"
+                  />
+                </Field>
+                <Field label="Date" optional>
+                  <Input
+                    type="month"
+                    value={ach.date}
+                    onChange={(e) =>
+                      updateArr("achievements", i, "date", e.target.value)
+                    }
+                  />
+                </Field>
+              </div>
+            ))}
+          </div>
+          <button
+            className="rg-add-btn"
+            onClick={() => addArr("achievements", emptyAchievement)}
+          >
+            <span>+</span> Add another achievement
+          </button>
+        </>
+      );
+
+    if (id === "certifications")
+      return (
+        <>
+          <div className="rg-entries">
+            {data.certifications.map((cert, i) => (
+              <div className="rg-entry" key={i}>
+                <div className="rg-entry-header">
+                  <span className="rg-entry-title">Certification {i + 1}</span>
+                  {data.certifications.length > 1 && (
+                    <button
+                      className="rg-entry-remove"
+                      onClick={() => removeArr("certifications", i)}
+                    >
+                      ✕ Remove
+                    </button>
+                  )}
+                </div>
+                <Field label="Course Name">
+                  <Input
+                    value={cert.courseName}
+                    onChange={(e) =>
+                      updateArr(
+                        "certifications",
+                        i,
+                        "courseName",
+                        e.target.value,
+                      )
+                    }
+                    placeholder="AWS Cloud Practitioner"
+                  />
+                </Field>
+                <Field label="Issued By">
+                  <Input
+                    value={cert.issuedBy}
+                    onChange={(e) =>
+                      updateArr("certifications", i, "issuedBy", e.target.value)
+                    }
+                    placeholder="Amazon Web Services"
+                  />
+                </Field>
+                <Field label="Certificate URL" optional>
+                  <Input
+                    value={cert.certificateURL}
+                    onChange={(e) =>
+                      updateArr(
+                        "certifications",
+                        i,
+                        "certificateURL",
+                        e.target.value,
+                      )
+                    }
+                    placeholder="https://cert.link/…"
+                  />
+                </Field>
+              </div>
+            ))}
+          </div>
+          <button
+            className="rg-add-btn"
+            onClick={() => addArr("certifications", emptyCertification)}
+          >
+            <span>+</span> Add another certification
+          </button>
+        </>
+      );
+
+    if (id === "profiles")
+      return (
+        <>
+          <Field label="Mobile" optional>
+            <Input
+              value={data.profiles.mobile}
+              onChange={(e) =>
+                set("profiles", { ...data.profiles, mobile: e.target.value })
+              }
+              placeholder="+91 9876543210"
+              type="tel"
+            />
+          </Field>
+          <Field label="GitHub URL" optional>
+            <Input
+              value={data.profiles.githubURL}
+              onChange={(e) =>
+                set("profiles", { ...data.profiles, githubURL: e.target.value })
+              }
+              placeholder="https://github.com/username"
+            />
+          </Field>
+          <Field label="LinkedIn URL" optional>
+            <Input
+              value={data.profiles.linkedinURL}
+              onChange={(e) =>
+                set("profiles", {
+                  ...data.profiles,
+                  linkedinURL: e.target.value,
+                })
+              }
+              placeholder="https://linkedin.com/in/username"
+            />
+          </Field>
+          <Field label="Twitter / X URL" optional>
+            <Input
+              value={data.profiles.twitterURL}
+              onChange={(e) =>
+                set("profiles", {
+                  ...data.profiles,
+                  twitterURL: e.target.value,
+                })
+              }
+              placeholder="https://twitter.com/username"
+            />
+          </Field>
+          <Field label="Behance URL" optional>
+            <Input
+              value={data.profiles.behanceURL}
+              onChange={(e) =>
+                set("profiles", {
+                  ...data.profiles,
+                  behanceURL: e.target.value,
+                })
+              }
+              placeholder="https://behance.net/username"
+            />
+          </Field>
+        </>
+      );
+
+    if (id === "credentials")
+      return (
+        <>
+          <Field label="Email address" error={errors.email}>
+            <Input
+              type="email"
+              value={data.email}
+              onChange={(e) => set("email", e.target.value)}
+              placeholder="john@example.com"
+              autoFocus
+              autoComplete="email"
+              className={errors.email ? "error" : ""}
+            />
+          </Field>
+          <Field label="Password" error={errors.password}>
+            <Input
+              type="password"
+              value={data.password}
+              onChange={(e) => set("password", e.target.value)}
+              placeholder="At least 8 characters"
+              autoComplete="new-password"
+              className={errors.password ? "error" : ""}
+            />
+            {data.password && (
+              <>
+                <div className="rg-pw-bars">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div
+                      key={n}
+                      className={`rg-pw-bar ${n <= pwStrength ? pwColor : ""}`}
+                    />
+                  ))}
+                </div>
+                <div className="rg-hint">{pwLabel} password</div>
+              </>
+            )}
+          </Field>
+          <Field label="Confirm password" error={errors.confirmPassword}>
+            <Input
+              type="password"
+              value={data.confirmPassword}
+              onChange={(e) => set("confirmPassword", e.target.value)}
+              placeholder="Repeat password"
+              autoComplete="new-password"
+              className={errors.confirmPassword ? "error" : ""}
+            />
+          </Field>
+          {apiError && (
+            <div className="rg-error" style={{ marginTop: 8, fontSize: 13 }}>
+              ⚠ {apiError}
+            </div>
+          )}
+        </>
+      );
+  };
+
+  const progress = (step / (TOTAL - 1)) * 100;
+  const current = STEPS[step];
+  const isLast = step === TOTAL - 1;
+
+  if (submitted) {
+    return (
+      <>
+        <style>{styles}</style>
+        <nav className="rg-nav">
+          <span className="rg-nav-logo" onClick={() => navigate("/")}>
+            <span className="rg-nav-logo-dot" /> OpenResume
+          </span>
+        </nav>
+        <div className="rg-page">
+          <div className="rg-card" style={{ maxWidth: 480 }}>
+            <div className="rg-success">
+              <div className="rg-success-icon">
+                <svg viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div className="rg-step-section">Welcome aboard</div>
+              <div className="rg-step-title">Account created!</div>
+              <p className="rg-step-sub">
+                We've sent a verification email to <strong>{data.email}</strong>
+                . Verify your address to activate your account.
               </p>
               <button
-                className="reg-cta reg-cta-accent"
-                style={{ marginTop: 28 }}
-                onClick={() => navigate("/dashboard")}
+                className="rg-btn-next"
+                style={{ margin: "0 auto", padding: "12px 28px" }}
+                onClick={() => navigate("/login")}
               >
-                Go to dashboard →
+                Go to login →
               </button>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <style>{styles}</style>
+      <nav className="rg-nav">
+        <span className="rg-nav-logo" onClick={() => navigate("/")}>
+          <span className="rg-nav-logo-dot" /> OpenResume
+        </span>
+        <div className="rg-nav-right">
+          <button className="rg-nav-signin" onClick={() => navigate("/login")}>
+            Sign in
+          </button>
+        </div>
+      </nav>
+
+      <div className="rg-page">
+        {/* Progress */}
+        <div className="rg-progress-wrap">
+          <div className="rg-progress-header">
+            <span className="rg-progress-label">{current.section}</span>
+            <span className="rg-progress-count">
+              {step + 1} / {TOTAL}
+            </span>
+          </div>
+          <div className="rg-progress-bar">
+            <div
+              className="rg-progress-fill"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Card */}
+        <div className="rg-card">
+          {submitting ? (
+            <div className="rg-submit-loading">
+              <div className="rg-spinner" />
+              <div className="rg-step-title" style={{ fontSize: 20 }}>
+                Creating your account…
+              </div>
+              <p className="rg-step-sub" style={{ marginBottom: 0 }}>
+                Hang tight, this won't take long.
+              </p>
             </div>
           ) : (
             <>
-              {/* PROGRESS BAR */}
-              <div className="reg-progress">
-                {stepNames.map((name, i) => (
-                  <div
-                    key={name}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      flex: i < stepNames.length - 1 ? 1 : "none",
-                    }}
-                  >
-                    <div
-                      className={`reg-step-dot ${step > i + 1 ? "done" : step === i + 1 ? "active" : ""}`}
-                    >
-                      {step > i + 1 ? "✓" : i + 1}
-                    </div>
-                    {i < stepNames.length - 1 && (
-                      <div
-                        className={`reg-step-line ${step > i + 2 ? "done" : step === i + 2 ? "active" : ""}`}
-                      />
-                    )}
-                  </div>
-                ))}
+              <div className="rg-step-section">{current.section}</div>
+              <div className="rg-step-title">{current.title}</div>
+              <p className="rg-step-sub">{current.sub}</p>
+
+              <div
+                key={step}
+                style={{ animation: "rg-fadein 0.3s ease forwards" }}
+              >
+                {renderStep()}
               </div>
 
-              {/* STEP LABELS */}
-              <div className="reg-step-labels">
-                {stepNames.map((name, i) => (
-                  <span
-                    key={name}
-                    className={`reg-step-label ${step > i + 1 ? "done" : step === i + 1 ? "active" : ""}`}
-                  >
-                    {name}
-                  </span>
-                ))}
+              <div className="rg-footer">
+                <button
+                  className="rg-btn-prev"
+                  onClick={prev}
+                  disabled={step === 0}
+                >
+                  ← Back
+                </button>
+                <button className="rg-btn-next" onClick={next}>
+                  {isLast ? "Create account" : "Continue →"}
+                </button>
               </div>
-
-              {/* ── STEP 1: USERNAME ── */}
-              {step === 1 && (
-                <div className="reg-step-content" key="s1">
-                  <h2 className="reg-heading">What should we call you?</h2>
-                  <p className="reg-subheading">
-                    Pick a username — you can always change it later.
-                  </p>
-                  <div className="reg-field">
-                    <label className="reg-label">Username</label>
-                    <div className="reg-input-wrap">
-                      <input
-                        autoFocus
-                        type="text"
-                        className={`reg-input ${
-                          errors.username && touched.username
-                            ? "has-error"
-                            : form.username &&
-                                !errors.username &&
-                                touched.username
-                              ? "is-valid"
-                              : ""
-                        }`}
-                        placeholder="e.g. jordan_lee"
-                        value={form.username}
-                        onChange={(e) =>
-                          handleChange("username", e.target.value)
-                        }
-                        onBlur={() => handleBlur("username")}
-                        onKeyDown={(e) => e.key === "Enter" && handleNext()}
-                      />
-                      <span className="reg-input-icon">@</span>
-                    </div>
-                    {errors.username && touched.username ? (
-                      <p className="reg-error-msg">⚠ {errors.username}</p>
-                    ) : (
-                      <p className="reg-hint">
-                        Letters, numbers, and underscores only.
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="reg-divider">
-                    <div className="reg-divider-line" />
-                    <span className="reg-divider-text">or continue with</span>
-                    <div className="reg-divider-line" />
-                  </div>
-
-                  <button className="reg-google-btn">
-                    <svg width="18" height="18" viewBox="0 0 48 48">
-                      <path
-                        fill="#EA4335"
-                        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                      />
-                      <path
-                        fill="#4285F4"
-                        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                      />
-                    </svg>
-                    Continue with Google
-                  </button>
-
-                  <button
-                    className="reg-cta"
-                    style={{ marginTop: 16 }}
-                    onClick={handleNext}
-                    disabled={!canProceed()}
-                  >
-                    Continue →
-                  </button>
-                  <p className="reg-signin-row">
-                    Already have an account?{" "}
-                    <button onClick={() => navigate("/login")}>Sign in</button>
-                  </p>
-                </div>
-              )}
-
-              {/* ── STEP 2: EMAIL ── */}
-              {step === 2 && (
-                <div className="reg-step-content" key="s2">
-                  <h2 className="reg-heading">What's your email?</h2>
-                  <p className="reg-subheading">
-                    We'll use this to keep your account safe and send updates.
-                  </p>
-                  <div className="reg-field">
-                    <label className="reg-label">Email address</label>
-                    <div className="reg-input-wrap">
-                      <input
-                        autoFocus
-                        type="email"
-                        className={`reg-input ${
-                          errors.email && touched.email
-                            ? "has-error"
-                            : form.email && !errors.email && touched.email
-                              ? "is-valid"
-                              : ""
-                        }`}
-                        placeholder="you@example.com"
-                        value={form.email}
-                        onChange={(e) => handleChange("email", e.target.value)}
-                        onBlur={() => handleBlur("email")}
-                        onKeyDown={(e) => e.key === "Enter" && handleNext()}
-                      />
-                      <span className="reg-input-icon">✉</span>
-                    </div>
-                    {errors.email && touched.email ? (
-                      <p className="reg-error-msg">⚠ {errors.email}</p>
-                    ) : (
-                      <p className="reg-hint">
-                        We'll never share your email with anyone.
-                      </p>
-                    )}
-                  </div>
-                  <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-                    <button
-                      className="reg-cta reg-cta-ghost"
-                      style={{
-                        flex: "0 0 auto",
-                        width: "auto",
-                        padding: "14px 20px",
-                      }}
-                      onClick={() => setStep(1)}
-                    >
-                      ←
-                    </button>
-                    <button
-                      className="reg-cta"
-                      style={{ flex: 1 }}
-                      onClick={handleNext}
-                      disabled={!canProceed()}
-                    >
-                      Continue →
-                    </button>
-                  </div>
-                  <p className="reg-signin-row">
-                    Already have an account?{" "}
-                    <button onClick={() => navigate("/login")}>Sign in</button>
-                  </p>
-                </div>
-              )}
-
-              {/* ── STEP 3: PASSWORD ── */}
-              {step === 3 && (
-                <div className="reg-step-content" key="s3">
-                  <h2 className="reg-heading">Create a password</h2>
-                  <p className="reg-subheading">
-                    Use at least 8 characters with a mix of letters and numbers.
-                  </p>
-                  <div className="reg-field">
-                    <label className="reg-label">Password</label>
-                    <div className="reg-input-wrap">
-                      <input
-                        autoFocus
-                        type={showPw ? "text" : "password"}
-                        className={`reg-input ${
-                          errors.password && touched.password
-                            ? "has-error"
-                            : form.password &&
-                                !errors.password &&
-                                touched.password
-                              ? "is-valid"
-                              : ""
-                        }`}
-                        placeholder="Min. 8 characters"
-                        value={form.password}
-                        onChange={(e) =>
-                          handleChange("password", e.target.value)
-                        }
-                        onBlur={() => handleBlur("password")}
-                        onKeyDown={(e) => e.key === "Enter" && handleNext()}
-                        style={{ paddingRight: 44 }}
-                      />
-                      <button
-                        className="reg-eye-btn"
-                        type="button"
-                        onClick={() => setShowPw((v) => !v)}
-                      >
-                        {showPw ? "🙈" : "👁"}
-                      </button>
-                    </div>
-                    {errors.password && touched.password && (
-                      <p className="reg-error-msg">⚠ {errors.password}</p>
-                    )}
-                    {form.password && (
-                      <>
-                        <div className="reg-strength-bar">
-                          {[1, 2, 3, 4].map((n) => (
-                            <div
-                              key={n}
-                              className={`reg-strength-seg ${strengthScore >= n ? strengthColorMap[strengthScore] : ""}`}
-                            />
-                          ))}
-                        </div>
-                        {strengthScore > 0 && (
-                          <p className="reg-strength-label">
-                            Strength: {strengthLabels[strengthScore]}
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </div>
-
-                  <div className="reg-terms">
-                    <input
-                      type="checkbox"
-                      id="reg-agree"
-                      className="reg-checkbox"
-                      checked={agreed}
-                      onChange={(e) => setAgreed(e.target.checked)}
-                    />
-                    <label htmlFor="reg-agree" className="reg-terms-text">
-                      I agree to the <a href="#">Terms of Service</a> and{" "}
-                      <a href="#">Privacy Policy</a>
-                    </label>
-                  </div>
-
-                  <div style={{ display: "flex", gap: 10 }}>
-                    <button
-                      className="reg-cta reg-cta-ghost"
-                      style={{
-                        flex: "0 0 auto",
-                        width: "auto",
-                        padding: "14px 20px",
-                      }}
-                      onClick={() => setStep(2)}
-                    >
-                      ←
-                    </button>
-                    <button
-                      className="reg-cta reg-cta-accent"
-                      style={{ flex: 1 }}
-                      onClick={handleNext}
-                      disabled={!canProceed()}
-                    >
-                      Create account ✓
-                    </button>
-                  </div>
-                  <p className="reg-signin-row">
-                    Already have an account?{" "}
-                    <button onClick={() => navigate("/login")}>Sign in</button>
-                  </p>
-                </div>
-              )}
             </>
           )}
         </div>
-      </main>
 
-      <footer className="reg-footer">
-        © 2025 OpenResume · <a href="#">Privacy</a> · <a href="#">Terms</a> ·{" "}
-        <a href="#">Help</a>
-      </footer>
-    </div>
+        {/* Step dots */}
+        <div className="rg-step-dots">
+          {STEPS.map((_, i) => (
+            <div
+              key={i}
+              className={`rg-dot ${i === step ? "active" : i < step ? "done" : ""}`}
+            />
+          ))}
+        </div>
+
+        {/* Branding */}
+        <div className="rg-branding">
+          Already have an account?{" "}
+          <a onClick={() => navigate("/login")} style={{ cursor: "pointer" }}>
+            Sign in
+          </a>
+          &nbsp;·&nbsp; By registering you agree to our <a href="#">Terms</a>{" "}
+          and <a href="#">Privacy Policy</a>.
+        </div>
+      </div>
+    </>
   );
 }
