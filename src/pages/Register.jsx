@@ -617,9 +617,9 @@ export default function RegisterPage() {
 
     usernameTimer.current = setTimeout(async () => {
       try {
-        // const res = await fetch(
-        //   `/profiles/check-username-availability?username=${currentUsername}`,
-        // );
+        const res = await fetch(
+          `/profiles/check-username-availability?username=${currentUsername}`,
+        );
 
         // Handle cases where the response might not be JSON
         const json = await res.json().catch(() => ({}));
@@ -766,11 +766,27 @@ export default function RegisterPage() {
       },
     };
 
+    const cleanArrayDates = (arr) =>
+      arr.map((item) => ({
+        ...item,
+        toDate: item.toDate || null,
+      }));
+
+    const cleanedPayload = {
+      ...payload,
+      resume: {
+        ...payload.resume,
+        experiences: cleanArrayDates(payload.resume.experiences || []),
+        projects: cleanArrayDates(payload.resume.projects || []),
+        educations: cleanArrayDates(payload.resume.educations || []),
+      },
+    };
+
     try {
       const res = await fetch("/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(cleanedPayload),
       });
 
       // 1. Get the response body safely
@@ -958,7 +974,7 @@ export default function RegisterPage() {
                 <div className="rg-field-row">
                   <Field label="From" error={errors[`exp_${i}_fromDate`]}>
                     <Input
-                      type="month"
+                      type="date"
                       value={exp.fromDate}
                       onChange={(e) =>
                         updateArr("experiences", i, "fromDate", e.target.value)
@@ -968,10 +984,15 @@ export default function RegisterPage() {
                   </Field>
                   <Field label="To" optional>
                     <Input
-                      type="month"
+                      type="date"
                       value={exp.toDate}
                       onChange={(e) =>
-                        updateArr("experiences", i, "toDate", e.target.value)
+                        updateArr(
+                          "experiences",
+                          i,
+                          "toDate",
+                          e.target.value || null,
+                        )
                       }
                       placeholder="Present"
                     />
@@ -1038,7 +1059,7 @@ export default function RegisterPage() {
                 <div className="rg-field-row">
                   <Field label="From" optional>
                     <Input
-                      type="month"
+                      type="date"
                       value={proj.fromDate}
                       onChange={(e) =>
                         updateArr("projects", i, "fromDate", e.target.value)
@@ -1047,10 +1068,15 @@ export default function RegisterPage() {
                   </Field>
                   <Field label="To" optional>
                     <Input
-                      type="month"
+                      type="date"
                       value={proj.toDate}
                       onChange={(e) =>
-                        updateArr("projects", i, "toDate", e.target.value)
+                        updateArr(
+                          "projects",
+                          i,
+                          "toDate",
+                          e.target.value || null,
+                        )
                       }
                     />
                   </Field>
@@ -1136,7 +1162,7 @@ export default function RegisterPage() {
                 <div className="rg-field-row">
                   <Field label="From" error={errors[`edu_${i}_fromDate`]}>
                     <Input
-                      type="month"
+                      type="date"
                       value={edu.fromDate}
                       onChange={(e) =>
                         updateArr("educations", i, "fromDate", e.target.value)
@@ -1146,10 +1172,15 @@ export default function RegisterPage() {
                   </Field>
                   <Field label="To" optional>
                     <Input
-                      type="month"
+                      type="date"
                       value={edu.toDate}
                       onChange={(e) =>
-                        updateArr("educations", i, "toDate", e.target.value)
+                        updateArr(
+                          "educations",
+                          i,
+                          "toDate",
+                          e.target.value || null,
+                        )
                       }
                     />
                   </Field>
@@ -1244,7 +1275,7 @@ export default function RegisterPage() {
                 </Field>
                 <Field label="Date" optional>
                   <Input
-                    type="month"
+                    type="date"
                     value={ach.date}
                     onChange={(e) =>
                       updateArr("achievements", i, "date", e.target.value)
