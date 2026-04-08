@@ -338,7 +338,7 @@ export default function Login() {
     setError("");
     try {
       const response = await api.post("/auth/login", formData);
-      localStorage.setItem("access_token", response.data.access_token);
+      localStorage.setItem("access_token", response.data.accessToken);
       navigate("/dashboard");
     } catch (err) {
       setError(
