@@ -1,0 +1,23 @@
+.dashboard-content {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+  padding: 20px 24px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.dashboard-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid rgba(34, 42, 53, 0.12);
+  border-top-color: var(--charcoal);
+  border-radius: 50%;
+  animation: dash-spin 0.7s linear infinite;
+}
+
+@keyframes dash-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

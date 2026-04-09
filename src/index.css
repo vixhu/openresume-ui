@@ -1,239 +1,214 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap");
 
-:root {
-  --bg-primary: #ffffff;
-  --bg-secondary: #f7f7f5;
-  --bg-tertiary: #e3e2e0;
-  
-  --text-primary: #37352f;
-  --text-secondary: #787774;
-  --text-tertiary: #9b9a97;
-  
-  --accent-primary: #2383e2;
-  --accent-hover: #1a6dc4;
-  --accent-light: #e8f3fc;
-  
-  --border-color: #e3e2e0;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
-  
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+:root {
+  --charcoal: #242424;
+  --midnight: #111111;
+  --white: #ffffff;
+  --gray: #898989;
+  --light-gray: #f5f5f5;
+  --border-shadow: rgba(34, 42, 53, 0.08);
+  --shadow-contact: rgba(19, 19, 22, 0.7);
+  --link-blue: #0099ff;
+  --shadow-card:
+    rgba(19, 19, 22, 0.7) 0px 1px 5px -4px,
+    rgba(34, 42, 53, 0.08) 0px 0px 0px 1px,
+    rgba(34, 42, 53, 0.05) 0px 4px 8px 0px;
+  --r: 8px;
+  --r-lg: 12px;
+  --sans: "Inter", system-ui, sans-serif;
+
+  /* Aliases for generated components */
+  --color-bg: var(--light-gray);
+  --color-surface: var(--white);
+  --color-border: rgba(34, 42, 53, 0.1);
+  --color-border-strong: rgba(34, 42, 53, 0.2);
+  --color-hover: var(--light-gray);
+  --color-text-primary: var(--charcoal);
+  --color-text-secondary: #52524e;
+  --color-text-muted: var(--gray);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: var(--font-family);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  min-height: 100vh;
+  background: var(--white);
+  color: var(--charcoal);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Notion-style Panel */
-.glass-panel {
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  box-shadow: var(--shadow-md);
+button {
+  font-family: var(--sans);
+}
+a {
+  color: var(--charcoal);
+  text-decoration: none;
 }
 
-/* Typography */
-.text-gradient {
-  color: var(--text-primary);
-  font-weight: 700;
-}
-
-/* Button Styles - Notion-like */
+/* Shared button classes */
 .btn-primary {
-  background: var(--accent-primary);
-  color: white;
+  background: var(--charcoal);
+  color: #fff;
   border: none;
-  padding: 0.625rem 1rem;
-  border-radius: 4px;
-  font-weight: 500;
-  font-size: 0.875rem;
-  font-family: var(--font-family);
+  padding: 9px 18px;
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--sans);
   cursor: pointer;
-  transition: all 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+  transition: opacity 0.2s;
+  box-shadow: rgba(255, 255, 255, 0.15) 0px 2px 0px inset;
+  letter-spacing: -0.1px;
 }
-
 .btn-primary:hover {
-  background: var(--accent-hover);
+  opacity: 0.75;
 }
-
 .btn-primary:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-.btn-primary:active {
-  transform: scale(0.98);
-}
-
-.btn-secondary {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  padding: 0.625rem 1rem;
-  border-radius: 4px;
-  font-weight: 500;
-  font-size: 0.875rem;
-  font-family: var(--font-family);
+.btn-ghost {
+  background: var(--white);
+  color: var(--charcoal);
+  border: none;
+  padding: 9px 18px;
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--sans);
   cursor: pointer;
-  transition: all 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+  box-shadow: var(--shadow-card);
+  transition: opacity 0.2s;
+  letter-spacing: -0.1px;
+}
+.btn-ghost:hover {
+  opacity: 0.75;
 }
 
-.btn-secondary:hover {
-  background: var(--bg-tertiary);
-}
-
-/* Input Fields - Notion-like */
+/* Input fields */
 .input-field {
   width: 100%;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  padding: 0.625rem 0.75rem;
-  border-radius: 4px;
-  font-family: var(--font-family);
-  font-size: 0.875rem;
-  transition: all 0.15s ease;
+  background: var(--white);
+  border: 1px solid rgba(34, 42, 53, 0.14);
+  color: var(--charcoal);
+  padding: 9px 12px;
+  border-radius: var(--r);
+  font-family: var(--sans);
+  font-size: 14px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
-
 .input-field:hover {
-  border-color: #c0bfbc;
+  border-color: rgba(34, 42, 53, 0.25);
 }
-
 .input-field:focus {
   outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px var(--accent-light);
+  border-color: var(--charcoal);
+  box-shadow: rgba(34, 42, 53, 0.08) 0px 0px 0px 3px;
 }
-
 .input-field::placeholder {
-  color: var(--text-tertiary);
+  color: var(--gray);
 }
 
 .input-label {
   display: block;
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
+  margin-bottom: 6px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--charcoal);
 }
 
-/* Layout Utilities */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+/* Glass / card panel */
+.glass-panel {
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--r-lg);
 }
 
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Base Link Style */
-a {
-  color: var(--accent-primary);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-a:hover {
-  color: var(--accent-hover);
-}
-
-/* Utilities */
-.mt-4 { margin-top: 1rem; }
-.mb-4 { margin-bottom: 1rem; }
-.text-center { text-align: center; }
-
-/* Custom Scrollbar - Notion-like */
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(55, 53, 47, 0.16);
-  border-radius: 10px;
+  background: rgba(34, 42, 53, 0.16);
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(55, 53, 47, 0.24);
+  background: rgba(34, 42, 53, 0.28);
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .glass-panel {
-    padding: 1.5rem 1rem !important;
-  }
-  
-  .input-field {
-    padding: 0.625rem;
-  }
-  
-  .btn-primary, .btn-secondary {
-    padding: 0.625rem 0.875rem;
-  }
+/* Utilities */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.text-center {
+  text-align: center;
 }
 
-/* Focus visible for accessibility */
-*:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
+/* Error / success */
+.error-box {
+  background: #fdecea;
+  border: 1px solid rgba(229, 62, 62, 0.2);
+  color: #9b1c1c;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.success-box {
+  background: #f0fdf4;
+  border: 1px solid rgba(22, 163, 74, 0.2);
+  color: #166534;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  font-size: 13px;
+  margin-bottom: 14px;
 }
 
-/* Loading spinner utility */
+/* Spinner */
 .spinner {
   display: inline-block;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top-color: white;
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
 }
-
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* Error and Success messages */
-.error-box {
-  background: #fdecea;
-  border: 1px solid #f5c6cb;
-  color: #721c24;
-  padding: 0.75rem;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  margin-bottom: 1rem;
-}
-
-.success-box {
-  background: #d4edda;
-  border: 1px solid #c3e6cb;
-  color: #155724;
-  padding: 0.75rem;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  margin-bottom: 1rem;
+/* Accessibility */
+*:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 2px;
 }
