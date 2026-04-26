@@ -10,13 +10,14 @@ export default function DashboardLayout() {
 
   useEffect(() => {
     const token = localStorage.getItem("access_token");
-    if (!token) {
+    const hasValidToken = token && token !== "undefined" && token !== "null";
+    if (!hasValidToken) {
       navigate("/login");
       return;
     }
 
     api
-      .get("/profiles")
+      .get("/profiles/")
       .then((r) => {
         const data = Array.isArray(r.data) ? r.data[0] : r.data;
         if (!data) return;

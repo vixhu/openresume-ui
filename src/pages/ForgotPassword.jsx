@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Mail, Shield, Send } from "lucide-react";
 import api from "../api";
 import { motion } from "framer-motion";
+import { getApiErrorMessage } from "../utils/apiError";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -24,7 +25,7 @@ export default function ForgotPassword() {
         setStep("otp");
       }
     } catch (err) {
-      setError(err.response?.data?.detail || "Failed to send reset email");
+      setError(getApiErrorMessage(err, "Failed to send reset email"));
     } finally {
       setIsLoading(false);
     }
@@ -44,7 +45,7 @@ export default function ForgotPassword() {
         setStep("success");
       }
     } catch (err) {
-      setError(err.response?.data?.detail || "Invalid verification code");
+      setError(getApiErrorMessage(err, "Invalid verification code"));
     } finally {
       setIsLoading(false);
     }
@@ -61,7 +62,7 @@ export default function ForgotPassword() {
         setTempToken(response.data.token);
       }
     } catch (err) {
-      setError(err.response?.data?.detail || "Failed to resend code");
+      setError(getApiErrorMessage(err, "Failed to resend code"));
     } finally {
       setIsLoading(false);
     }
@@ -194,17 +195,6 @@ export default function ForgotPassword() {
             </p>
           </div>
 
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              className="error-box"
-              style={{ marginBottom: "1.5rem" }}
-            >
-              {error}
-            </motion.div>
-          )}
-
           <form
             onSubmit={handleVerifyOTP}
             style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}
@@ -231,6 +221,11 @@ export default function ForgotPassword() {
                 maxLength={6}
                 required
               />
+              {error ? (
+                <div style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "#9b1c1c" }}>
+                  {error}
+                </div>
+              ) : null}
             </div>
 
             <button
@@ -344,17 +339,6 @@ export default function ForgotPassword() {
           </p>
         </div>
 
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            className="error-box"
-            style={{ marginBottom: "1.5rem" }}
-          >
-            {error}
-          </motion.div>
-        )}
-
         <form
           onSubmit={handleSubmitEmail}
           style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}
@@ -385,6 +369,11 @@ export default function ForgotPassword() {
                 required
               />
             </div>
+            {error ? (
+              <div style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "#9b1c1c" }}>
+                {error}
+              </div>
+            ) : null}
           </div>
 
           <button

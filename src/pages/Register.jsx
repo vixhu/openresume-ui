@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
+import { getApiErrorMessage } from "../utils/apiError";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
@@ -638,10 +639,12 @@ export default function RegisterPage() {
         
         if (err.response?.status === 400 || err.response?.status === 422 || err.response?.status === 409) {
           setUsernameStatus("taken");
-          setUsernameError(err.response?.data?.detail || "This username is already taken.");
+          setUsernameError(
+            getApiErrorMessage(err, "This username is already taken."),
+          );
         } else {
           setUsernameStatus("idle");
-          setUsernameError("Could not verify username.");
+          setUsernameError(getApiErrorMessage(err, "Could not verify username."));
         }
       }
     }, 600);
@@ -887,15 +890,11 @@ export default function RegisterPage() {
       setSubmitted(true);
     } catch (err) {
       if (err.response) {
-        const errorMessage =
-          err.response.data?.detail ||
-          err.response.data?.message ||
-          "Registration failed. Please try again.";
-        setApiError(errorMessage);
+        setApiError(getApiErrorMessage(err, "Registration failed. Please try again."));
         setSubmitting(false);
         return;
       }
-      setApiError("Network error. Please check your connection.");
+      setApiError(getApiErrorMessage(err, "Network error. Please check your connection."));
     } finally {
       setSubmitting(false);
     }
@@ -1763,21 +1762,19 @@ export default function RegisterPage() {
               </>
             )}
           </Field>
-          <Field label="Confirm password" error={errors.confirmPassword}>
+          <Field
+            label="Confirm password"
+            error={errors.confirmPassword || apiError}
+          >
             <Input
               type="password"
               value={data.confirmPassword}
               onChange={(e) => set("confirmPassword", e.target.value)}
               placeholder="Repeat password"
               autoComplete="new-password"
-              className={errors.confirmPassword ? "error" : ""}
+              className={errors.confirmPassword || apiError ? "error" : ""}
             />
           </Field>
-          {apiError && (
-            <div className="rg-error" style={{ marginTop: 8, fontSize: 13 }}>
-              ⚠ {apiError}
-            </div>
-          )}
         </>
       );
   };

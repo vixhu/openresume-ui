@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import api from "../api";
 import { motion } from "framer-motion";
+import { getApiErrorMessage } from "../utils/apiError";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -77,8 +78,7 @@ export default function ResetPassword() {
       }, 2000);
     } catch (err) {
       setError(
-        err.response?.data?.detail ||
-          "Failed to reset password. Token may have expired.",
+        getApiErrorMessage(err, "Failed to reset password. Token may have expired."),
       );
     } finally {
       setIsLoading(false);
@@ -160,8 +160,6 @@ export default function ResetPassword() {
         >
           Choose a strong password for your account
         </p>
-
-        {error && <div className="error-box">{error}</div>}
 
         <form
           onSubmit={handleSubmit}
@@ -257,6 +255,11 @@ export default function ResetPassword() {
                 )}
               </div>
             )}
+            {error ? (
+              <div style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "#9b1c1c" }}>
+                {error}
+              </div>
+            ) : null}
           </div>
 
           <button

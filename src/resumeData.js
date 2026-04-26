@@ -1,0 +1,190 @@
+function pickFirst(...values) {
+  return values.find((value) => value !== undefined && value !== null);
+}
+
+function pickEntityId(item, keys = []) {
+  if (!item || typeof item !== "object") return null;
+  const candidates = keys.flatMap((key) => [item[key], item[`${key}Id`], item[`${key}_id`]]);
+  return pickFirst(item.id, item.Id, item.ID, ...candidates, null);
+}
+
+function asArray(value) {
+  return Array.isArray(value) ? value : [];
+}
+
+function getPrimaryObject(payload) {
+  if (!payload) return null;
+  const first = Array.isArray(payload) ? payload[0] : payload;
+  if (!first) return null;
+  return first.resume || first;
+}
+
+function normalizeSummary(resume) {
+  const summaries = asArray(resume?.summaries);
+  const firstSummary = summaries[0] || null;
+  const summaryObject =
+    typeof resume?.summary === "object" && resume.summary ? resume.summary : null;
+  const source = firstSummary || summaryObject;
+  const summaryText = pickFirst(
+    typeof resume?.summary === "string" ? resume.summary : undefined,
+    source?.summary,
+    source?.text,
+    "",
+  );
+
+  return {
+    id: pickEntityId(source, ["summary"]),
+    summary: summaryText || "",
+  };
+}
+
+function normalizeProfiles(resume) {
+  const rawProfiles = pickFirst(resume?.profiles, resume?.profile);
+  const raw = Array.isArray(rawProfiles) ? rawProfiles[0] || {} : rawProfiles || {};
+  return {
+    id: pickEntityId(raw, ["profile"]),
+    userId: pickFirst(raw.userId, raw.user_id, raw.UserId, null),
+    mobile: pickFirst(raw.mobile, raw.mobileNumber, "") || "",
+    githubURL: pickFirst(raw.githubURL, raw.github_url, "") || "",
+    linkedinURL: pickFirst(raw.linkedinURL, raw.linkedin_url, "") || "",
+    twitterURL: pickFirst(raw.twitterURL, raw.twitter_url, "") || "",
+    behanceURL: pickFirst(raw.behanceURL, raw.behance_url, "") || "",
+  };
+}
+
+export function normalizeResumeData(payload) {
+  const resume = getPrimaryObject(payload);
+  if (!resume) return null;
+
+  const user = resume.user || {};
+
+  return {
+    user: {
+      id: pickFirst(user.id, user.userId, user.user_id, user.UserId, null),
+      username: pickFirst(user.username, user.userName, ""),
+      email: pickFirst(user.email, ""),
+      firstName: pickFirst(user.firstName, user.firstname, user.first_name, ""),
+      lastName: pickFirst(user.lastName, user.lastname, user.last_name, ""),
+    },
+    profiles: normalizeProfiles(resume),
+    summary: normalizeSummary(resume),
+    experiences: asArray(resume.experiences).map((item) => ({
+      id: pickEntityId(item, ["experience"]),
+      company: item.company || "",
+      jobRole: item.jobRole || "",
+      description: item.description || "",
+      fromDate: item.fromDate || "",
+      toDate: item.toDate || "",
+      location: item.location || "",
+    })),
+    projects: asArray(resume.projects).map((item) => ({
+      id: pickEntityId(item, ["project"]),
+      projectName: item.projectName || "",
+      projectURL: pickFirst(item.projectURL, item.projectUrl, "") || "",
+      description: item.description || "",
+      fromDate: item.fromDate || "",
+      toDate: item.toDate || "",
+    })),
+    educations: asArray(resume.educations).map((item) => ({
+      id: pickEntityId(item, ["education"]),
+      degreeLevel:
+        typeof item.degreeLevel === "object"
+          ? pickFirst(item.degreeLevel?.id, item.degreeLevel?.value, "")
+          : item.degreeLevel ?? "",
+      degreeLevelName: item.degreeLevelName || "",
+      stream:
+        typeof item.stream === "object"
+          ? pickFirst(item.stream?.id, item.stream?.value, "")
+          : item.stream ?? "",
+      streamName: item.streamName || "",
+      university:
+        typeof item.university === "object"
+          ? pickFirst(item.university?.id, item.university?.value, "")
+          : item.university ?? "",
+      universityName: item.universityName || "",
+      fromDate: item.fromDate || "",
+      toDate: item.toDate || "",
+      cgpa: pickFirst(item.cgpa, ""),
+    })),
+    skills: asArray(resume.skills).map((item) => ({
+      id: pickEntityId(item, ["skill"]),
+      skillName:
+        typeof item === "string"
+          ? item
+          : pickFirst(item.skillName, item.skill_name, ""),
+    })),
+    achievements: asArray(resume.achievements).map((item) => ({
+      id: pickEntityId(item, ["achievement"]),
+      achievementName: item.achievementName || "",
+      date: item.date || "",
+    })),
+    certifications: asArray(resume.certifications).map((item) => ({
+      id: pickEntityId(item, ["certification"]),
+      courseName: item.courseName || "",
+      issuedBy: item.issuedBy || "",
+      certificateURL: pickFirst(item.certificateURL, item.certificateUrl, "") || "",
+    })),
+  };
+}
+
+export function formatResumeDate(dateStr) {
+  if (!dateStr) return "Present";
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return String(dateStr);
+  return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+
+function withDateRange(fromDate, toDate) {
+  if (!fromDate && !toDate) return "";
+  return `${formatResumeDate(fromDate)} - ${formatResumeDate(toDate)}`;
+}
+
+export function mapResumeToPreview(data) {
+  if (!data) return null;
+  const fullName = `${data.user.firstName} ${data.user.lastName}`.trim();
+
+  return {
+    name: fullName || data.user.email || data.user.username || "Your Name",
+    title: data.experiences[0]?.jobRole || "",
+    location: data.experiences[0]?.location || "",
+    contact: {
+      email: data.user.email || "",
+      linkedin: data.profiles.linkedinURL || "",
+      url: data.profiles.githubURL || "",
+    },
+    summary: data.summary.summary || "",
+    experience: data.experiences.map((exp) => ({
+      role: exp.jobRole,
+      company: exp.company,
+      duration: withDateRange(exp.fromDate, exp.toDate),
+      bullets: exp.description ? [exp.description] : [],
+    })),
+    projects: data.projects.map((project) => ({
+      projectName: project.projectName,
+      projectUrl: project.projectURL,
+      duration: withDateRange(project.fromDate, project.toDate),
+      description: project.description,
+    })),
+    education: data.educations.map((education) => ({
+      degree:
+        typeof education.stream === "object"
+          ? education.stream?.name || "Degree"
+          : String(education.stream || "Degree"),
+      institution:
+        typeof education.university === "object"
+          ? education.university?.name || "University"
+          : String(education.university || "University"),
+      duration: withDateRange(education.fromDate, education.toDate),
+    })),
+    skills: data.skills.map((skill) => skill.skillName).filter(Boolean),
+    achievements: data.achievements.map((achievement) => ({
+      title: achievement.achievementName,
+      description: achievement.date ? `${achievement.achievementName} (${achievement.date})` : achievement.achievementName,
+    })),
+    certifications: data.certifications.map((certification) => ({
+      title: certification.courseName,
+      issuer: certification.issuedBy,
+      url: certification.certificateURL,
+    })),
+  };
+}

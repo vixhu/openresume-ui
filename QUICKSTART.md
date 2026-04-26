@@ -75,15 +75,15 @@ The application will be available at: `http://localhost:5173`
 
 ## Environment Configuration
 
-The frontend expects the API to be at `http://localhost:8000` (configured in `src/api.js`).
+By default, the frontend uses relative API paths in development and routes them through Vite's dev proxy (to avoid browser CORS issues).
 
-To change the API URL:
-```javascript
-// src/api.js
-const api = axios.create({
-  baseURL: "http://your-api-url:port",
-  withCredentials: true,
-});
+To configure API targets, create a `.env` file:
+```bash
+# Absolute backend URL (used by axios baseURL). Leave empty in local dev.
+VITE_API_BASE_URL=
+
+# Backend target used by Vite dev proxy.
+VITE_API_PROXY_TARGET=http://127.0.0.1:8000
 ```
 
 ## Build for Production
@@ -103,7 +103,9 @@ npm run preview
 ## Troubleshooting
 
 ### CORS Issues
-Make sure your backend API has CORS configured for `http://localhost:5173`:
+If you run with Vite dev proxy (default), requests are same-origin from the browser and typically avoid CORS errors in development.
+
+If you set `VITE_API_BASE_URL` to an absolute backend URL, your backend must allow your frontend origin (for example `http://localhost:5173`):
 ```python
 # In your FastAPI app
 from fastapi.middleware.cors import CORSMiddleware

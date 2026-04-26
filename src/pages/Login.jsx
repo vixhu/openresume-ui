@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../api";
+import { getApiErrorMessage } from "../utils/apiError";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
@@ -337,14 +338,34 @@ export default function Login() {
     setIsLoading(true);
     setError("");
     try {
+      const extractAccessToken = (payload) =>
+        payload?.access_token ||
+        payload?.accessToken ||
+        payload?.token ||
+        payload?.data?.access_token ||
+        payload?.data?.accessToken ||
+        "";
+
       const response = await api.post("/auth/login", formData);
-      localStorage.setItem("access_token", response.data.accessToken);
+      console.log("[Login Response Data]:", response.data);
+      
+      const token =
+        response.data?.access_token || 
+        response.data?.accessToken || 
+        response.data?.token || 
+        response.data?.id_token || 
+        "";
+
+      if (!token) {
+        console.error("Login failed: Token not found in response data", response.data);
+        throw new Error("Login token missing in response. Check console for details.");
+      }
+
+      localStorage.setItem("access_token", token);
+      api.defaults.headers.common.Authorization = `Bearer ${token}`;
       navigate("/dashboard");
     } catch (err) {
-      setError(
-        err.response?.data?.detail ||
-          "Invalid email or password. Please try again.",
-      );
+      setError(getApiErrorMessage(err, "Invalid email or password. Please try again."));
     } finally {
       setIsLoading(false);
     }
@@ -378,14 +399,6 @@ export default function Login() {
           <p className="login-subheading">
             Sign in to continue building your resume.
           </p>
-
-          {/* ERROR */}
-          {error && (
-            <div className="login-error" key={error}>
-              <span>⚠</span>
-              <span>{error}</span>
-            </div>
-          )}
 
           {/* FORM */}
           <form onSubmit={handleSubmit} noValidate>
@@ -433,7 +446,7 @@ export default function Login() {
                   value={formData.password}
                   onChange={handleChange}
                   onBlur={() => handleBlur("password")}
-                  className={`login-input${fieldErrors.password && touched.password ? " has-error" : ""}`}
+                  className={`login-input${(fieldErrors.password && touched.password) || error ? " has-error" : ""}`}
                 />
                 <button
                   type="button"
@@ -449,6 +462,7 @@ export default function Login() {
                   ⚠ {fieldErrors.password}
                 </div>
               )}
+              {error && <div className="login-field-error">⚠ {error}</div>}
             </div>
 
             {/* REMEMBER ME */}

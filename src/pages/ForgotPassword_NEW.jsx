@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import api from '../api';
+import { getApiErrorMessage } from "../utils/apiError";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -23,7 +24,7 @@ export default function ForgotPassword() {
         setStep('otp');
       }
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to send reset email');
+      setError(getApiErrorMessage(err, "Failed to send reset email"));
     } finally {
       setIsLoading(false);
     }
@@ -43,7 +44,7 @@ export default function ForgotPassword() {
         setStep('success');
       }
     } catch (err) {
-      setError(err.response?.data?.detail || 'Invalid verification code');
+      setError(getApiErrorMessage(err, "Invalid verification code"));
     } finally {
       setIsLoading(false);
     }
@@ -59,7 +60,7 @@ export default function ForgotPassword() {
       }
       setError('');
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to resend code');
+      setError(getApiErrorMessage(err, "Failed to resend code"));
     } finally {
       setIsLoading(false);
     }
@@ -105,10 +106,6 @@ export default function ForgotPassword() {
             We sent a code to <strong>{email}</strong>
           </p>
 
-          {error && (
-            <div className="error-box">{error}</div>
-          )}
-
           <form onSubmit={handleVerifyOTP} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div>
               <label className="input-label" htmlFor="otpCode">Verification code</label>
@@ -123,6 +120,11 @@ export default function ForgotPassword() {
                 maxLength={6}
                 required
               />
+              {error ? (
+                <div style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "#9b1c1c" }}>
+                  {error}
+                </div>
+              ) : null}
             </div>
 
             <button 
@@ -192,10 +194,6 @@ export default function ForgotPassword() {
           Enter your email to receive a verification code
         </p>
 
-        {error && (
-          <div className="error-box">{error}</div>
-        )}
-
         <form onSubmit={handleSubmitEmail} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div>
             <label className="input-label" htmlFor="email">Email</label>
@@ -208,6 +206,11 @@ export default function ForgotPassword() {
               placeholder="you@example.com"
               required
             />
+            {error ? (
+              <div style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "#9b1c1c" }}>
+                {error}
+              </div>
+            ) : null}
           </div>
 
           <button 

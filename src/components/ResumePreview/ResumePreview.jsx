@@ -11,11 +11,13 @@ export default function ResumePreview({ resume }) {
     title,
     location,
     contact,
+    summary,
     experience,
     education,
     skills,
     projects,
     achievements,
+    certifications,
   } = resume;
 
   return (
@@ -56,6 +58,16 @@ export default function ResumePreview({ resume }) {
             </div>
           )}
         </div>
+
+        {/* Summary */}
+        {summary ? (
+          <section className="resume-section">
+            <h2 className="section-title">Summary</h2>
+            <ul className="entry-bullets">
+              <li>{summary}</li>
+            </ul>
+          </section>
+        ) : null}
 
         {/* Experience */}
         {experience?.length > 0 && (
@@ -154,6 +166,22 @@ export default function ResumePreview({ resume }) {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {/* Certifications */}
+        {certifications?.length > 0 && (
+          <section className="resume-section">
+            <h2 className="section-title">Certifications</h2>
+            {certifications.map((cert, i) => (
+              <div key={i} className="entry">
+                <p className="entry-role">{cert.title}</p>
+                <p className="entry-company">
+                  {cert.issuer}
+                  {cert.url ? ` · ${cert.url}` : ""}
+                </p>
+              </div>
+            ))}
           </section>
         )}
       </div>
