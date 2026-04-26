@@ -114,8 +114,10 @@ export default function ExperienceSection({ experiences, userId }) {
             setEditing({});
             setErrors({});
           }}
+          title="Add Experience"
+          aria-label="Add Experience"
         >
-          Add Experience
+          ➕
         </button>
       </div>
       {!items.length ? (
@@ -153,7 +155,7 @@ export default function ExperienceSection({ experiences, userId }) {
           </div>
           {errors[i] && <div className="field-error">{errors[i]}</div>}
           <div className="update-actions-end">
-            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending}>🗑 Delete</button>
+            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Experience" aria-label="Delete Experience">🗑️</button>
             {!isNewItem(item) && !editing[i] ? (
               <button
                 className="btn-primary"
@@ -162,8 +164,10 @@ export default function ExperienceSection({ experiences, userId }) {
                   if (errors[i]) setErrors((p) => { const e = { ...p }; delete e[i]; return e; });
                 }}
                 disabled={isPending}
+                title="Edit Experience"
+                aria-label="Edit Experience"
               >
-                Edit Experience
+                ✏️
               </button>
             ) : (
               <>

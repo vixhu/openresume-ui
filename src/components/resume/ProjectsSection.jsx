@@ -107,8 +107,10 @@ export default function ProjectsSection({ projects, userId }) {
             setEditing({});
             setErrors({});
           }}
+          title="Add Project"
+          aria-label="Add Project"
         >
-          Add Project
+          ➕
         </button>
       </div>
       {!items.length ? (
@@ -142,7 +144,7 @@ export default function ProjectsSection({ projects, userId }) {
           </div>
           {errors[i] && <div className="field-error">{errors[i]}</div>}
           <div className="update-actions-end">
-            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending}>🗑 Delete</button>
+            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Project" aria-label="Delete Project">🗑️</button>
             {!isNewItem(item) && !editing[i] ? (
               <button
                 className="btn-primary"
@@ -151,8 +153,10 @@ export default function ProjectsSection({ projects, userId }) {
                   if (errors[i]) setErrors((p) => { const e = { ...p }; delete e[i]; return e; });
                 }}
                 disabled={isPending}
+                title="Edit Project"
+                aria-label="Edit Project"
               >
-                Edit Project
+                ✏️
               </button>
             ) : (
               <>

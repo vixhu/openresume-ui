@@ -249,8 +249,10 @@ export default function EducationSection({ educations, userId }) {
             setStreamOptions({});
             setStreamLoaded({});
           }}
+          title="Add Education"
+          aria-label="Add Education"
         >
-          Add Education
+          ➕
         </button>
       </div>
 
@@ -380,8 +382,8 @@ export default function EducationSection({ educations, userId }) {
           {errors[i] ? <div className="field-error">{errors[i]}</div> : null}
 
           <div className="update-actions-end">
-            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending}>
-              🗑 Delete
+            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Education" aria-label="Delete Education">
+              🗑️
             </button>
 
             {!isNewItem(item) && !editing[i] ? (
@@ -398,8 +400,10 @@ export default function EducationSection({ educations, userId }) {
                   }
                 }}
                 disabled={isPending}
+                title="Edit Education"
+                aria-label="Edit Education"
               >
-                Edit Education
+                ✏️
               </button>
             ) : (
               <>

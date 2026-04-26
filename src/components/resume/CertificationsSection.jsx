@@ -106,8 +106,10 @@ export default function CertificationsSection({ certifications, userId }) {
             setEditing({});
             setErrors({});
           }}
+          title="Add Certification"
+          aria-label="Add Certification"
         >
-          Add Certification
+          ➕
         </button>
       </div>
       {!items.length ? (
@@ -131,7 +133,7 @@ export default function CertificationsSection({ certifications, userId }) {
           </div>
           {errors[i] && <div className="field-error">{errors[i]}</div>}
           <div className="update-actions-end">
-            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending}>🗑 Delete</button>
+            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Certification" aria-label="Delete Certification">🗑️</button>
             {!isNewItem(item) && !editing[i] ? (
               <button
                 className="btn-primary"
@@ -140,8 +142,10 @@ export default function CertificationsSection({ certifications, userId }) {
                   if (errors[i]) setErrors((p) => { const e = { ...p }; delete e[i]; return e; });
                 }}
                 disabled={isPending}
+                title="Edit Certification"
+                aria-label="Edit Certification"
               >
-                Edit Certification
+                ✏️
               </button>
             ) : (
               <>

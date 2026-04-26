@@ -71,8 +71,10 @@ export default function ProfileSection({ profiles, userId }) {
               setIsEditing(true);
               setError("");
             }}
+            title="Edit Profile"
+            aria-label="Edit Profile"
           >
-            Edit Profile
+            ✏️
           </button>
         ) : (
           <div className="update-actions-end">

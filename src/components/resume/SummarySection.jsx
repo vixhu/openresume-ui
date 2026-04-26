@@ -59,8 +59,10 @@ export default function SummarySection({ summary, userId }) {
               setIsEditing(true);
               setError("");
             }}
+            title="Edit Summary"
+            aria-label="Edit Summary"
           >
-            Edit Summary
+            ✏️
           </button>
         ) : (
           <div className="update-actions-end">

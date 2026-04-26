@@ -96,8 +96,10 @@ export default function AchievementsSection({ achievements, userId }) {
             setEditing({});
             setErrors({});
           }}
+          title="Add Achievement"
+          aria-label="Add Achievement"
         >
-          Add Achievement
+          ➕
         </button>
       </div>
       {!items.length ? (
@@ -117,7 +119,7 @@ export default function AchievementsSection({ achievements, userId }) {
           </div>
           {errors[i] && <div className="field-error">{errors[i]}</div>}
           <div className="update-actions-end">
-            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending}>🗑 Delete</button>
+            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Achievement" aria-label="Delete Achievement">🗑️</button>
             {!isNewItem(item) && !editing[i] ? (
               <button
                 className="btn-primary"
@@ -126,8 +128,10 @@ export default function AchievementsSection({ achievements, userId }) {
                   if (errors[i]) setErrors((p) => { const e = { ...p }; delete e[i]; return e; });
                 }}
                 disabled={isPending}
+                title="Edit Achievement"
+                aria-label="Edit Achievement"
               >
-                Edit Achievement
+                ✏️
               </button>
             ) : (
               <>

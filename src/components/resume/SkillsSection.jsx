@@ -28,18 +28,24 @@ export default function SkillsSection({ skills }) {
     <section className="update-card">
       <div className="update-card-head">
         <h2 className="update-card-title">Skills</h2>
+        <button
+          className="btn-ghost"
+          onClick={handleAdd}
+          disabled={addMut.isPending}
+          title="Add Skill"
+          aria-label="Add Skill"
+        >
+          {addMut.isPending ? "…" : "➕"}
+        </button>
       </div>
       <div className="update-inline">
         <input
           className="input-field"
-          placeholder="Type a skill and press Add"
+          placeholder="Type a skill and press Enter"
           value={newSkill}
           onChange={(e) => { setNewSkill(e.target.value); if (error) setError(""); }}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAdd(); } }}
         />
-        <button className="btn-primary" onClick={handleAdd} disabled={addMut.isPending}>
-          {addMut.isPending ? "Adding…" : "Add"}
-        </button>
       </div>
       {error && <div className="field-error">{error}</div>}
       <div className="skill-list">
