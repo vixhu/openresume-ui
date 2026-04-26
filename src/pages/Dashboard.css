@@ -10,14 +10,15 @@
 
 /* ── Hero ─────────────────────────────────────────────────────────────────── */
 .dash-hero {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: var(--white);
+  border-bottom: 1px solid rgba(34, 42, 53, 0.08);
   padding: 48px 32px 40px;
   position: relative;
   overflow: hidden;
 }
 
 .dash-hero::before {
-  content: "";
+  content: none;
   position: absolute;
   top: -40%;
   right: -10%;
@@ -46,7 +47,7 @@
 .dash-name {
   font-size: 28px;
   font-weight: 700;
-  color: #fff;
+  color: var(--charcoal);
   letter-spacing: -0.6px;
   line-height: 1.2;
 }
@@ -54,7 +55,7 @@
 .dash-title {
   font-size: 15px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--gray);
   margin-top: 4px;
 }
 
@@ -63,7 +64,7 @@
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--gray);
   margin-top: 6px;
 }
 
@@ -72,12 +73,11 @@
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--charcoal);
+  box-shadow: rgba(255, 255, 255, 0.15) 0px 2px 0px inset;
+  border: none;
   border-radius: var(--r);
-  color: #fff;
+  color: var(--white);
   font-size: 14px;
   font-weight: 600;
   font-family: var(--sans);
@@ -89,9 +89,7 @@
 }
 
 .dash-edit-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  opacity: 0.75;
 }
 
 .dash-social-row {
@@ -107,9 +105,9 @@
   gap: 5px;
   padding: 5px 12px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.75);
+  background: var(--light-gray);
+  border: 1px solid rgba(34, 42, 53, 0.08);
+  color: var(--gray);
   font-size: 12px;
   font-weight: 500;
   text-decoration: none;
@@ -117,8 +115,8 @@
 }
 
 .dash-social-chip:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: var(--white);
+  color: var(--charcoal);
 }
 
 /* ── Sections Container ──────────────────────────────────────────────────── */
@@ -369,3 +367,4 @@
     align-items: flex-start;
   }
 }
+
