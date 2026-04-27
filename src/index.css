@@ -38,6 +38,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -48,6 +49,11 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+#root {
+  overflow-x: hidden;
 }
 
 button {
@@ -72,6 +78,11 @@ a {
   transition: opacity 0.2s;
   box-shadow: rgba(255, 255, 255, 0.15) 0px 2px 0px inset;
   letter-spacing: -0.1px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 .btn-primary:hover {
   opacity: 0.75;
@@ -94,6 +105,11 @@ a {
   box-shadow: var(--shadow-card);
   transition: opacity 0.2s;
   letter-spacing: -0.1px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 .btn-ghost:hover {
   opacity: 0.75;
@@ -211,4 +227,48 @@ a {
 *:focus-visible {
   outline: 2px solid var(--charcoal);
   outline-offset: 2px;
+}
+
+/* Global Branding & Footer Utilities */
+.lp-nav-logo {
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--midnight);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -0.3px;
+  text-decoration: none;
+}
+.lp-nav-logo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--charcoal);
+  flex-shrink: 0;
+}
+.lp-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.lp-footer-copy {
+  font-size: 12.5px;
+  color: var(--gray);
+}
+.lp-footer-links {
+  display: flex;
+  gap: 20px;
+}
+.lp-footer-links a {
+  font-size: 12.5px;
+  color: var(--gray);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.lp-footer-links a:hover {
+  color: var(--charcoal);
 }
