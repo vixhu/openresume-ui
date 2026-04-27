@@ -1,6 +1,6 @@
-import React from "react";
-import { Mail, Github, Linkedin, Twitter, Phone, Globe, ExternalLink, MapPin, Briefcase, GraduationCap, Award, ScrollText } from "lucide-react";
-import { formatResumeDate } from "../resumeData";
+import { Link } from "react-router-dom";
+import { Mail, Github, Linkedin, Twitter, Phone, Globe, ExternalLink, MapPin, Briefcase, GraduationCap, Award, ScrollText, Sparkles } from "lucide-react";
+import { formatResumeDate } from "../../resumeData";
 
 export default function TemplateLinkTree({ resume }) {
   const fullName = `${resume.user.firstName} ${resume.user.lastName}`.trim();
@@ -70,7 +70,6 @@ export default function TemplateLinkTree({ resume }) {
         
         .lt-name {
           font-size: 24px;
-          text-transform: uppercase;
           margin: 10px 0;
           letter-spacing: -1px;
           font-weight: 700;
@@ -193,7 +192,34 @@ export default function TemplateLinkTree({ resume }) {
         .lt-footer {
           margin-top: 80px;
           font-size: 11px;
-          opacity: 0.5;
+          opacity: 0.8;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 15px;
+        }
+
+        .lt-cta-btn {
+          background: #085e4a;
+          color: #ffffff;
+          border: 1.5px solid #1c1c1c;
+          padding: 6px 12px;
+          text-decoration: none;
+          font-weight: 700;
+          font-size: 10px;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          box-shadow: 2px 2px 0px #1c1c1c;
+          transition: all 0.2s ease;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .lt-cta-btn:hover {
+          transform: translate(-1px, -1px);
+          box-shadow: 3px 3px 0px #1c1c1c;
+          background: #0a735a;
         }
       `}</style>
 
@@ -201,7 +227,7 @@ export default function TemplateLinkTree({ resume }) {
         <div className="lt-profile">
           <div className="lt-tape"></div>
           <img 
-            src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${resume.user.username}`} 
+            src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${(resume.user.gender === 'M' ? 'male' : resume.user.gender === 'F' ? 'female' : 'neutral')}-${resume.user.username}`} 
             alt="Profile" 
             className="lt-img" 
           />
@@ -227,8 +253,9 @@ export default function TemplateLinkTree({ resume }) {
                 <div key={i} className="lt-item">
                   <div className="lt-item-title">{exp.jobRole} @ {exp.company}</div>
                   <div className="lt-item-meta">
-                    {formatResumeDate(exp.fromDate)} — {formatResumeDate(exp.toDate)} • {exp.location}
+                    {formatResumeDate(exp.fromDate)} — {formatResumeDate(exp.toDate)}
                   </div>
+                  <div className="lt-item-meta">{exp.location}</div>
                   <div className="lt-item-desc">{exp.description}</div>
                 </div>
               ))}
@@ -244,6 +271,9 @@ export default function TemplateLinkTree({ resume }) {
                   <div className="lt-item-head">
                     <span className="lt-item-title">{proj.projectName}</span>
                     <ExternalLink size={12} />
+                  </div>
+                  <div className="lt-item-meta">
+                    {formatResumeDate(proj.fromDate)} — {formatResumeDate(proj.toDate)}
                   </div>
                   <div className="lt-item-desc">{proj.description}</div>
                 </a>
@@ -311,7 +341,14 @@ export default function TemplateLinkTree({ resume }) {
         </div>
 
         <footer className="lt-footer">
-          &copy; {new Date().getFullYear()} {fullName} • Built with OpenResume
+          <div style={{ opacity: 0.5 }}>
+            <div>&copy; {new Date().getFullYear()} {fullName}</div>
+            <div style={{ marginTop: '4px' }}>Built with OpenResume</div>
+          </div>
+          <Link to="/register" className="lt-cta-btn" style={{ marginTop: '10px' }}>
+            <Sparkles size={14} />
+            Make your resume
+          </Link>
         </footer>
       </div>
     </div>

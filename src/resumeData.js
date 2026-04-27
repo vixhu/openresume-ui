@@ -67,6 +67,7 @@ export function normalizeResumeData(payload) {
       email: pickFirst(user.email, ""),
       firstName: pickFirst(user.firstName, user.firstname, user.first_name, ""),
       lastName: pickFirst(user.lastName, user.lastname, user.last_name, ""),
+      gender: user.gender || null,
     },
     profiles: normalizeProfiles(resume),
     summary: normalizeSummary(resume),

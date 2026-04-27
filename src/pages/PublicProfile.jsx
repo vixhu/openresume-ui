@@ -20,10 +20,10 @@ import {
 } from "lucide-react";
 import { fetchPublicResume } from "../api/resumeApi";
 import { formatResumeDate, normalizeResumeData } from "../resumeData";
-import TemplateLinkTree from "../components/TemplateLinkTree";
+import TemplateLinkTree from "../components/template/TemplateLinkTree";
 import "./Dashboard.css";
 
-export default function PublicProfile() {
+export default function PublicProfile({ forceTemplate }) {
   const { username } = useParams();
 
   const {
@@ -77,7 +77,9 @@ export default function PublicProfile() {
     );
   }
 
-  if (resume.templateId === 1) {
+  const activeTemplate = forceTemplate ?? resume.templateId;
+
+  if (activeTemplate === 1) {
     return <TemplateLinkTree resume={resume} />;
   }
 

@@ -57,6 +57,7 @@ function App() {
 
           {/* Public profile — keep at bottom so it doesn't swallow /dashboard */}
           <Route path="/:username" element={<PublicProfile />} />
+          <Route path="/:username/links" element={<PublicProfile forceTemplate={1} />} />
         </Routes>
       </div>
     </Router>
