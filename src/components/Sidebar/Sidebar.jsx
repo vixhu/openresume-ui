@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Wand2,
@@ -6,6 +7,8 @@ import {
   History,
   Settings,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 import "./Sidebar.css";
 
@@ -29,6 +32,8 @@ const NAV = [
 ];
 
 export default function Sidebar({ user, onLogout }) {
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
   const initials =
     user?.name
       ?.split(" ")
@@ -37,48 +42,65 @@ export default function Sidebar({ user, onLogout }) {
       .slice(0, 2)
       .toUpperCase() ?? "…";
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
   return (
-    <aside className="sidebar">
-      <div className="sidebar-logo">
-        <div className="logo-mark">O</div>
-        <span className="logo-name">OpenResume</span>
+    <aside className={`sidebar${menuOpen ? " sidebar--open" : ""}`}>
+      <div className="sidebar-topbar">
+        <div className="sidebar-logo">
+          <div className="logo-mark">O</div>
+          <span className="logo-name">OpenResume</span>
+        </div>
+        <button
+          className="sidebar-menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          {menuOpen ? <X size={18} strokeWidth={2} /> : <Menu size={18} strokeWidth={2} />}
+        </button>
       </div>
 
-      <nav className="sidebar-nav">
-        {NAV.map(({ section, items }) => (
-          <div key={section} className="nav-group">
-            <span className="nav-section-label">{section}</span>
-            {items.map(({ label, icon: Icon, to }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === "/dashboard"}
-                className={({ isActive }) =>
-                  `nav-item${isActive ? " nav-item--active" : ""}`
-                }
-              >
-                <Icon size={15} strokeWidth={1.6} />
-                {label}
-              </NavLink>
-            ))}
-          </div>
-        ))}
-      </nav>
+      <div className="sidebar-menu-panel">
+        <nav className="sidebar-nav">
+          {NAV.map(({ section, items }) => (
+            <div key={section} className="nav-group">
+              <span className="nav-section-label">{section}</span>
+              {items.map(({ label, icon: Icon, to }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === "/dashboard"}
+                  className={({ isActive }) =>
+                    `nav-item${isActive ? " nav-item--active" : ""}`
+                  }
+                >
+                  <Icon size={15} strokeWidth={1.6} />
+                  {label}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
 
-      <div className="sidebar-footer">
-        <div className="user-row">
-          <div className="user-avatar">{initials}</div>
-          <div className="user-meta">
-            <span className="user-name">{user?.name ?? "Loading…"}</span>
-            <span className="user-plan">{user?.plan ?? "Pro plan"}</span>
+        <div className="sidebar-footer">
+          <div className="user-row">
+            <div className="user-avatar">{initials}</div>
+            <div className="user-meta">
+              <span className="user-name">{user?.name ?? "Loading…"}</span>
+              <span className="user-plan">{user?.plan ?? "Pro plan"}</span>
+            </div>
           </div>
+          {onLogout && (
+            <button className="sidebar-logout" onClick={onLogout}>
+              <LogOut size={13} strokeWidth={1.8} />
+              Sign out
+            </button>
+          )}
         </div>
-        {onLogout && (
-          <button className="sidebar-logout" onClick={onLogout}>
-            <LogOut size={13} strokeWidth={1.8} />
-            Sign out
-          </button>
-        )}
       </div>
     </aside>
   );

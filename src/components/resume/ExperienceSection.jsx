@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Plus, Pencil, Trash2, Loader2, X, Check } from "lucide-react";
 import { useAddExperience, useUpdateExperience, useDeleteExperience } from "../../hooks/useMutations";
 import { getApiErrorMessage } from "../../utils/apiError";
 
@@ -114,10 +115,11 @@ export default function ExperienceSection({ experiences, userId }) {
             setEditing({});
             setErrors({});
           }}
+          disabled={isPending}
           title="Add Experience"
           aria-label="Add Experience"
         >
-          ➕
+          {addMut.isPending ? <Loader2 className="animate-spin" size={16} /> : <Plus size={18} />}
         </button>
       </div>
       {!items.length ? (
@@ -155,7 +157,9 @@ export default function ExperienceSection({ experiences, userId }) {
           </div>
           {errors[i] && <div className="field-error">{errors[i]}</div>}
           <div className="update-actions-end">
-            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Experience" aria-label="Delete Experience">🗑️</button>
+            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Experience" aria-label="Delete Experience">
+              <Trash2 size={16} />
+            </button>
             {!isNewItem(item) && !editing[i] ? (
               <button
                 className="btn-primary"
@@ -167,7 +171,7 @@ export default function ExperienceSection({ experiences, userId }) {
                 title="Edit Experience"
                 aria-label="Edit Experience"
               >
-                ✏️
+                <Pencil size={16} />
               </button>
             ) : (
               <>
@@ -190,7 +194,7 @@ export default function ExperienceSection({ experiences, userId }) {
                 ) : null}
                 {(isNewItem(item) || hasChanges(i)) ? (
                   <button className="btn-primary" onClick={() => handleSave(i)} disabled={isPending}>
-                    {isPending ? "Saving…" : isNewItem(item) ? "Add Experience" : "Save"}
+                    {isPending ? <Loader2 className="animate-spin" size={16} /> : (isNewItem(item) ? "Add Experience" : "Save")}
                   </button>
                 ) : null}
               </>

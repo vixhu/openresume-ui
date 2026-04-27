@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Pencil, Check, X, Loader2 } from "lucide-react";
 import { useUpdateProfile } from "../../hooks/useMutations";
 import { getApiErrorMessage } from "../../utils/apiError";
 
@@ -74,7 +75,7 @@ export default function ProfileSection({ profiles, userId }) {
             title="Edit Profile"
             aria-label="Edit Profile"
           >
-            ✏️
+            <Pencil size={16} />
           </button>
         ) : (
           <div className="update-actions-end">
@@ -91,7 +92,7 @@ export default function ProfileSection({ profiles, userId }) {
             </button>
             {hasChanges ? (
               <button className="btn-primary" onClick={handleSave} disabled={isPending}>
-                {isPending ? "Saving…" : "Save"}
+                {isPending ? <Loader2 className="animate-spin" size={16} /> : "Save"}
               </button>
             ) : null}
           </div>

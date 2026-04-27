@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useAddCertification, useUpdateCertification, useDeleteCertification } from "../../hooks/useMutations";
 import { getApiErrorMessage } from "../../utils/apiError";
 
@@ -106,10 +107,11 @@ export default function CertificationsSection({ certifications, userId }) {
             setEditing({});
             setErrors({});
           }}
+          disabled={isPending}
           title="Add Certification"
           aria-label="Add Certification"
         >
-          ➕
+          {addMut.isPending ? <Loader2 className="animate-spin" size={16} /> : <Plus size={18} />}
         </button>
       </div>
       {!items.length ? (
@@ -133,7 +135,9 @@ export default function CertificationsSection({ certifications, userId }) {
           </div>
           {errors[i] && <div className="field-error">{errors[i]}</div>}
           <div className="update-actions-end">
-            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Certification" aria-label="Delete Certification">🗑️</button>
+            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Certification" aria-label="Delete Certification">
+              <Trash2 size={16} />
+            </button>
             {!isNewItem(item) && !editing[i] ? (
               <button
                 className="btn-primary"
@@ -145,7 +149,7 @@ export default function CertificationsSection({ certifications, userId }) {
                 title="Edit Certification"
                 aria-label="Edit Certification"
               >
-                ✏️
+                <Pencil size={16} />
               </button>
             ) : (
               <>
@@ -168,7 +172,7 @@ export default function CertificationsSection({ certifications, userId }) {
                 ) : null}
                 {(isNewItem(item) || hasChanges(i)) ? (
                   <button className="btn-primary" onClick={() => handleSave(i)} disabled={isPending}>
-                    {isPending ? "Saving…" : isNewItem(item) ? "Add Certification" : "Save"}
+                    {isPending ? <Loader2 className="animate-spin" size={16} /> : (isNewItem(item) ? "Add Certification" : "Save")}
                   </button>
                 ) : null}
               </>

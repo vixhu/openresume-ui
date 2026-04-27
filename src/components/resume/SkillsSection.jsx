@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Plus, X, Loader2 } from "lucide-react";
 import { useAddSkill, useDeleteSkill } from "../../hooks/useMutations";
 
 export default function SkillsSection({ skills }) {
@@ -14,7 +15,6 @@ export default function SkillsSection({ skills }) {
       return;
     }
     setError("");
-    // Always POST — skills don't have update, only add/delete
     addMut.mutate(name, { onSuccess: () => setNewSkill("") });
   };
 
@@ -28,39 +28,49 @@ export default function SkillsSection({ skills }) {
     <section className="update-card">
       <div className="update-card-head">
         <h2 className="update-card-title">Skills</h2>
+      </div>
+      
+      <div className="update-inline" style={{ marginTop: "4px" }}>
+        <input
+          className="input-field"
+          placeholder="Add a skill (e.g. React, Python)"
+          value={newSkill}
+          onChange={(e) => { setNewSkill(e.target.value); if (error) setError(""); }}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAdd(); } }}
+          style={{ flex: 1 }}
+        />
         <button
-          className="btn-ghost"
+          className="btn-primary"
           onClick={handleAdd}
           disabled={addMut.isPending}
           title="Add Skill"
           aria-label="Add Skill"
+          style={{ minWidth: "44px" }}
         >
-          {addMut.isPending ? "…" : "➕"}
+          {addMut.isPending ? <Loader2 className="animate-spin" size={16} /> : <Plus size={18} />}
         </button>
       </div>
-      <div className="update-inline">
-        <input
-          className="input-field"
-          placeholder="Type a skill and press Enter"
-          value={newSkill}
-          onChange={(e) => { setNewSkill(e.target.value); if (error) setError(""); }}
-          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAdd(); } }}
-        />
-      </div>
+      
       {error && <div className="field-error">{error}</div>}
-      <div className="skill-list">
+      
+      <div className="skill-list" style={{ marginTop: "8px" }}>
         {skills.length ? (
           skills.map((skill, i) => (
             <span key={skill.id || `${skill.skillName}-${i}`} className="skill-pill-manage">
               {skill.skillName}
               {skill.id && (
-                <button className="skill-delete" onClick={() => handleDelete(skill.id)} disabled={deleteMut.isPending} title="Delete skill">
-                  ×
+                <button 
+                  className="skill-delete" 
+                  onClick={() => handleDelete(skill.id)} 
+                  disabled={deleteMut.isPending} 
+                  title="Delete skill"
+                >
+                  <X size={12} strokeWidth={3} />
                 </button>
               )}
             </span>
           ))
-        ) : (
+         ) : (
           <span className="update-empty">No skills added yet.</span>
         )}
       </div>

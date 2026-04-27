@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Pencil, Loader2 } from "lucide-react";
 import { useUpdateSummary } from "../../hooks/useMutations";
 
 export default function SummarySection({ summary, userId }) {
@@ -62,7 +63,7 @@ export default function SummarySection({ summary, userId }) {
             title="Edit Summary"
             aria-label="Edit Summary"
           >
-            ✏️
+            <Pencil size={16} />
           </button>
         ) : (
           <div className="update-actions-end">
@@ -79,7 +80,7 @@ export default function SummarySection({ summary, userId }) {
             </button>
             {hasChanges ? (
               <button className="btn-primary" onClick={handleSave} disabled={isPending}>
-                {isPending ? "Saving…" : "Save"}
+                {isPending ? <Loader2 className="animate-spin" size={16} /> : "Save"}
               </button>
             ) : null}
           </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { Plus, Pencil, Trash2, Loader2, Search } from "lucide-react";
 import { useAddEducation, useUpdateEducation, useDeleteEducation } from "../../hooks/useMutations";
 import { useDegreeLevels } from "../../hooks/useResume";
 import { getApiErrorMessage } from "../../utils/apiError";
@@ -249,10 +250,11 @@ export default function EducationSection({ educations, userId }) {
             setStreamOptions({});
             setStreamLoaded({});
           }}
+          disabled={isPending}
           title="Add Education"
           aria-label="Add Education"
         >
-          ➕
+          {addMut.isPending ? <Loader2 className="animate-spin" size={16} /> : <Plus size={18} />}
         </button>
       </div>
 
@@ -264,7 +266,7 @@ export default function EducationSection({ educations, userId }) {
         <div className="update-item" key={item.id || `edu-${i}`}>
           <div className="update-field-row-3">
             <div className="field-group">
-              <label className="input-label">Degree Level</label>
+              
               <select
                 className="input-field"
                 value={item.degreeLevel}
@@ -280,7 +282,7 @@ export default function EducationSection({ educations, userId }) {
               </select>
             </div>
             <div className="field-group">
-              <label className="input-label">Stream</label>
+              
               <select
                 className="input-field"
                 value={item.stream}
@@ -296,30 +298,32 @@ export default function EducationSection({ educations, userId }) {
               </select>
             </div>
             <div className="field-group">
-              <label className="input-label">College Name</label>
-              <input
-                className="input-field"
-                placeholder="Search and select college…"
-                value={item.universityName || ""}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  set(i, "universityName", value);
-                  set(i, "university", "");
-                  setUniQueries((p) => ({ ...p, [i]: value }));
-                  if (value.trim().length >= 2) {
-                    handleSearchUniversity(i, value);
-                  } else {
-                    setUniResults((p) => ({ ...p, [i]: [] }));
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleSearchUniversity(i, item.universityName || "");
-                  }
-                }}
-                readOnly={!isNewItem(item) && !editing[i]}
-              />
+              
+              <div style={{ position: "relative" }}>
+                <input
+                  className="input-field"
+                  placeholder="Search and select college…"
+                  value={item.universityName || ""}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    set(i, "universityName", value);
+                    set(i, "university", "");
+                    setUniQueries((p) => ({ ...p, [i]: value }));
+                    if (value.trim().length >= 2) {
+                      handleSearchUniversity(i, value);
+                    } else {
+                      setUniResults((p) => ({ ...p, [i]: [] }));
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleSearchUniversity(i, item.universityName || "");
+                    }
+                  }}
+                  readOnly={!isNewItem(item) && !editing[i]}
+                />
+              </div>
             </div>
           </div>
 
@@ -383,7 +387,7 @@ export default function EducationSection({ educations, userId }) {
 
           <div className="update-actions-end">
             <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Education" aria-label="Delete Education">
-              🗑️
+              <Trash2 size={16} />
             </button>
 
             {!isNewItem(item) && !editing[i] ? (
@@ -403,7 +407,7 @@ export default function EducationSection({ educations, userId }) {
                 title="Edit Education"
                 aria-label="Edit Education"
               >
-                ✏️
+                <Pencil size={16} />
               </button>
             ) : (
               <>
@@ -433,7 +437,7 @@ export default function EducationSection({ educations, userId }) {
 
                 {(isNewItem(item) || hasChanges(i)) ? (
                   <button className="btn-primary" onClick={() => handleSave(i)} disabled={isPending}>
-                    {isPending ? "Saving…" : isNewItem(item) ? "Add Education" : "Save"}
+                    {isPending ? <Loader2 className="animate-spin" size={16} /> : (isNewItem(item) ? "Add Education" : "Save")}
                   </button>
                 ) : null}
               </>

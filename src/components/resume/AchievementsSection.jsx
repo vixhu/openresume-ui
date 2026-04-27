@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useAddAchievement, useUpdateAchievement, useDeleteAchievement } from "../../hooks/useMutations";
 import { getApiErrorMessage } from "../../utils/apiError";
 
@@ -96,10 +97,11 @@ export default function AchievementsSection({ achievements, userId }) {
             setEditing({});
             setErrors({});
           }}
+          disabled={isPending}
           title="Add Achievement"
           aria-label="Add Achievement"
         >
-          ➕
+          {addMut.isPending ? <Loader2 className="animate-spin" size={16} /> : <Plus size={18} />}
         </button>
       </div>
       {!items.length ? (
@@ -119,7 +121,9 @@ export default function AchievementsSection({ achievements, userId }) {
           </div>
           {errors[i] && <div className="field-error">{errors[i]}</div>}
           <div className="update-actions-end">
-            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Achievement" aria-label="Delete Achievement">🗑️</button>
+            <button className="btn-ghost btn-danger" onClick={() => handleDelete(i)} disabled={isPending} title="Delete Achievement" aria-label="Delete Achievement">
+              <Trash2 size={16} />
+            </button>
             {!isNewItem(item) && !editing[i] ? (
               <button
                 className="btn-primary"
@@ -131,7 +135,7 @@ export default function AchievementsSection({ achievements, userId }) {
                 title="Edit Achievement"
                 aria-label="Edit Achievement"
               >
-                ✏️
+                <Pencil size={16} />
               </button>
             ) : (
               <>
@@ -154,7 +158,7 @@ export default function AchievementsSection({ achievements, userId }) {
                 ) : null}
                 {(isNewItem(item) || hasChanges(i)) ? (
                   <button className="btn-primary" onClick={() => handleSave(i)} disabled={isPending}>
-                    {isPending ? "Saving…" : isNewItem(item) ? "Add Achievement" : "Save"}
+                    {isPending ? <Loader2 className="animate-spin" size={16} /> : (isNewItem(item) ? "Add Achievement" : "Save")}
                   </button>
                 ) : null}
               </>
