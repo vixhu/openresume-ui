@@ -60,6 +60,7 @@ export function normalizeResumeData(payload) {
 
   return {
     isActive: !!(resume.profiles?.isActive ?? resume.isActive),
+    templateId: resume.templateId || 1,
     user: {
       id: pickFirst(user.id, user.userId, user.user_id, user.UserId, null),
       username: pickFirst(user.username, user.userName, ""),
