@@ -6,6 +6,11 @@ export const fetchResume = async () => {
   return data;
 };
 
+export const fetchPublicResume = async (username) => {
+  const { data } = await api.get(`/profiles/public/${username}`);
+  return data;
+};
+
 // ─── Summary ────────────────────────────────────────────────────────────────────
 export const createSummary = async (summary) => {
   const { data } = await api.post("/summaries/", null, {
@@ -39,6 +44,11 @@ export const updateProfile = async ({ id, ...payload }) => {
     ...(userIdNum ? { userId: userIdNum, UserId: userIdNum } : {}),
   };
   const { data } = await api.put(`/profiles/${id}`, body);
+  return data;
+};
+
+export const toggleVisibility = async () => {
+  const { data } = await api.post("/profiles/toggle-visibility");
   return data;
 };
 
