@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { fetchPublicResume } from "../api/resumeApi";
 import { formatResumeDate, normalizeResumeData } from "../resumeData";
+import TemplateLinkTree from "../components/TemplateLinkTree";
 import "./Dashboard.css";
 
 export default function PublicProfile() {
@@ -74,6 +75,10 @@ export default function PublicProfile() {
         </Link>
       </div>
     );
+  }
+
+  if (resume.templateId === 1) {
+    return <TemplateLinkTree resume={resume} />;
   }
 
   const fullName = `${resume.user.firstName} ${resume.user.lastName}`.trim();
