@@ -50,6 +50,19 @@ export function useUpdateProfile() {
   });
 }
 
+export function useToggleVisibility() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => resumeApi.toggleVisibility(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["resume"] });
+    },
+    onError: (err) => {
+      console.error("Could not toggle visibility:", err);
+    },
+  });
+}
+
 // ─── Skills ─────────────────────────────────────────────────────────────────────
 export function useAddSkill() {
   return useResumeMutation((name) => resumeApi.addSkill(name), {
