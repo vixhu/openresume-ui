@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useResume } from "../hooks/useResume";
+import { useToggleVisibility } from "../hooks/useMutations";
 import { formatResumeDate } from "../resumeData";
 import "./Dashboard.css";
 
@@ -53,6 +54,7 @@ function DashboardSkeleton() {
 
 export default function Dashboard() {
   const { data: resume, isLoading, error } = useResume();
+  const toggleVisibility = useToggleVisibility();
 
   if (isLoading) return <DashboardSkeleton />;
 
@@ -84,8 +86,8 @@ export default function Dashboard() {
       {/* Hero header */}
       <div className="dash-hero">
         <div className="dash-hero-inner">
-          <div className="dash-hero-top">
-            <div>
+          <div className="dash-hero-profile">
+            <div className="dash-hero-top">
               <h1 className="dash-name">{fullName || "Your Name"}</h1>
               {title && <p className="dash-title">{title}</p>}
               {location && (
@@ -95,28 +97,43 @@ export default function Dashboard() {
                 </p>
               )}
             </div>
+
+            {socialLinks.length > 0 && (
+              <div className="dash-social-row">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target={link.href?.startsWith("mailto") || link.href?.startsWith("tel") ? undefined : "_blank"}
+                    rel="noopener noreferrer"
+                    className="dash-social-chip"
+                  >
+                    <link.icon size={13} strokeWidth={1.6} />
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="dash-hero-actions">
             <Link to="/dashboard/update" className="dash-edit-btn" id="edit-resume-btn">
               <FileEdit size={15} strokeWidth={1.8} />
               Edit Resume
             </Link>
-          </div>
 
-          {socialLinks.length > 0 && (
-            <div className="dash-social-row">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target={link.href?.startsWith("mailto") || link.href?.startsWith("tel") ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                  className="dash-social-chip"
-                >
-                  <link.icon size={13} strokeWidth={1.6} />
-                  {link.label}
-                </a>
-              ))}
+            <div 
+              className={`dash-status-wrap ${toggleVisibility.isPending ? "is-pending" : ""}`} 
+              onClick={() => !toggleVisibility.isPending && toggleVisibility.mutate()} 
+              style={{ cursor: toggleVisibility.isPending ? "wait" : "pointer", opacity: toggleVisibility.isPending ? 0.7 : 1 }}
+            >
+              <span className="dash-status-label">Profile Visibility</span>
+              <div className={`dash-toggle-pill ${resume.isActive ? "is-live" : "is-offline"}`}>
+                <div className="dash-toggle-knob"></div>
+                <span className="dash-toggle-text">{resume.isActive ? "Live" : "Offline"}</span>
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
 
@@ -160,7 +177,7 @@ export default function Dashboard() {
             <div className="dash-card-list">
               {resume.experiences.map((exp, i) => (
                 <div key={exp.id || i} className="dash-card">
-                  <div className="dash-card-top">
+                  <div className="dash-card-top dash-card-top--experience">
                     <div>
                       <h3 className="dash-card-title">{exp.jobRole}</h3>
                       <p className="dash-card-subtitle">{exp.company}</p>
@@ -237,15 +254,15 @@ export default function Dashboard() {
                 const degreeName =
                   typeof edu.degreeLevel === "object"
                     ? edu.degreeLevel?.name || "Degree"
-                    : `Degree Level ${edu.degreeLevel || ""}`;
+                    : `${edu.degreeLevel || ""}`;
                 const streamName =
                   typeof edu.stream === "object"
                     ? edu.stream?.name || "Stream"
-                    : `Stream ${edu.stream || ""}`;
+                    : `${edu.stream || ""}`;
                 const uniName =
                   typeof edu.university === "object"
                     ? edu.university?.name || "University"
-                    : `University ${edu.university || ""}`;
+                    : `${edu.university || ""}`;
                 return (
                   <div key={edu.id || i} className="dash-card">
                     <div className="dash-card-top">

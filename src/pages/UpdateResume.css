@@ -7,6 +7,7 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  overflow-x: hidden;
 }
 
 .update-resume-content {
@@ -30,6 +31,8 @@
 .update-back-link {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
   gap: 5px;
   font-size: 12.5px;
   font-weight: 500;
@@ -69,6 +72,8 @@
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-card);
   padding: 20px;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -101,6 +106,8 @@
   border: 1px solid rgba(34, 42, 53, 0.1);
   border-radius: var(--r);
   padding: 14px;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -128,6 +135,7 @@
   justify-content: flex-end;
   gap: 8px;
   padding-top: 4px;
+  flex-wrap: wrap;
 }
 
 .update-textarea {
@@ -150,40 +158,46 @@
 .skill-pill-manage {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 9999px;
-  background: var(--charcoal);
-  color: var(--white);
-  font-size: 12.5px;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: #f1f3f5;
+  color: #495057;
+  font-size: 13px;
   font-weight: 500;
-  transition: all 0.15s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #e9ecef;
+  max-width: 100%;
 }
 
 .skill-pill-manage:hover {
-  background: #333;
+  background: #e9ecef;
+  border-color: #dee2e6;
+  color: #212529;
 }
 
 .skill-delete {
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--white);
-  cursor: pointer;
-  font-size: 13px;
-  line-height: 1;
-  border-radius: 50%;
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s;
+  width: 20px;
+  height: 20px;
   padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: #ced4da;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  transition: all 0.2s;
+  margin-right: -4px;
 }
 
 .skill-delete:hover {
-  background: rgba(255, 82, 82, 0.5);
-  border-color: rgba(255, 82, 82, 0.4);
+  background: #fa5252;
+  color: #fff;
+  transform: scale(1.1);
 }
 
 .update-inline {
@@ -230,6 +244,7 @@
 
 .update-result-item {
   width: 100%;
+  min-height: 44px;
   border: none;
   background: var(--white);
   text-align: left;
@@ -239,6 +254,43 @@
   font-size: 13px;
   font-family: var(--sans);
   transition: background 0.12s;
+}
+
+.update-actions-end .btn-primary,
+.update-actions-end .btn-ghost {
+  min-height: 44px;
+}
+
+.update-resume-page button:not(.skill-delete) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Icon action buttons: keep theme, improve polish and tap comfort */
+.update-card-head > [aria-label^="Edit"],
+.update-card-head > [aria-label^="Add"],
+.update-item .update-actions-end [aria-label^="Edit"],
+.update-item .update-actions-end [aria-label^="Delete"] {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(34, 42, 53, 0.14);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--charcoal);
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.update-card-head > [aria-label^="Edit"]:hover,
+.update-card-head > [aria-label^="Add"]:hover,
+.update-item .update-actions-end [aria-label^="Edit"]:hover,
+.update-item .update-actions-end [aria-label^="Delete"]:hover {
+  background: var(--light-gray);
+  border-color: rgba(34, 42, 53, 0.25);
 }
 
 .update-result-item:last-child {
@@ -301,6 +353,10 @@
     padding: 20px 16px 40px;
   }
 
+  .update-card {
+    padding: 16px;
+  }
+
   .update-field-row,
   .update-field-row-3 {
     grid-template-columns: 1fr;
@@ -310,4 +366,125 @@
     font-size: 18px;
   }
 }
+
+@media (max-width: 640px) {
+  .update-resume-content {
+    padding: 16px 12px 28px;
+    gap: 14px;
+  }
+
+  .update-card {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .update-card-head {
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .update-card-head > [aria-label^="Add"] {
+    width: 100%;
+    justify-content: center;
+    border: 1px solid rgba(34, 42, 53, 0.2);
+  }
+
+  .update-inline {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .update-actions-end {
+    width: 100%;
+  }
+
+  .update-actions-end .btn-primary,
+  .update-actions-end .btn-ghost {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+  }
+
+}
+
+@media (max-width: 480px) {
+  .update-resume-content {
+    padding: 12px 12px 20px;
+    overflow-x: hidden;
+  }
+
+  .update-grid {
+    gap: 12px;
+  }
+
+  .update-card,
+  .update-item {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .update-card {
+    position: relative;
+    padding: 16px;
+  }
+
+  .update-item {
+    position: relative;
+    padding: 16px;
+  }
+
+  .update-card-head {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-right: 0;
+  }
+
+  .update-card-head > [aria-label^="Edit"],
+  .update-card-head > [aria-label^="Add"] {
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .update-item .update-actions-end {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .update-item .update-actions-end [aria-label^="Edit"],
+  .update-item .update-actions-end [aria-label^="Delete"] {
+    position: static;
+    width: 100%;
+    height: 44px;
+  }
+
+  .update-field-row,
+  .update-field-row-3 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .field-group,
+  .input-field,
+  .update-textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .update-actions-end {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
 
