@@ -12,3 +12,15 @@
   overflow: hidden;
   min-width: 0;
 }
+
+@media (max-width: 960px) {
+  .dashboard-layout {
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .dashboard-body {
+    min-height: 0;
+    overflow: auto;
+  }
+}
