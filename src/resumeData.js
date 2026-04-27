@@ -90,21 +90,14 @@ export function normalizeResumeData(payload) {
     })),
     educations: asArray(resume.educations).map((item) => ({
       id: pickEntityId(item, ["education"]),
-      degreeLevel:
-        typeof item.degreeLevel === "object"
-          ? pickFirst(item.degreeLevel?.id, item.degreeLevel?.value, "")
-          : item.degreeLevel ?? "",
-      degreeLevelName: item.degreeLevelName || "",
-      stream:
-        typeof item.stream === "object"
-          ? pickFirst(item.stream?.id, item.stream?.value, "")
-          : item.stream ?? "",
-      streamName: item.streamName || "",
-      university:
-        typeof item.university === "object"
-          ? pickFirst(item.university?.id, item.university?.value, "")
-          : item.university ?? "",
-      universityName: item.universityName || "",
+      degreeLevelName:
+        item.degreeLevelName ||
+        (typeof item.degreeLevel === "string" ? item.degreeLevel : ""),
+      streamName:
+        item.streamName || (typeof item.stream === "string" ? item.stream : ""),
+      universityName:
+        item.universityName ||
+        (typeof item.university === "string" ? item.university : ""),
       fromDate: item.fromDate || "",
       toDate: item.toDate || "",
       cgpa: pickFirst(item.cgpa, ""),
@@ -126,6 +119,11 @@ export function normalizeResumeData(payload) {
       courseName: item.courseName || "",
       issuedBy: item.issuedBy || "",
       certificateURL: pickFirst(item.certificateURL, item.certificateUrl, "") || "",
+    })),
+    languages: asArray(resume.languages).map((item) => ({
+      id: pickEntityId(item, ["language"]),
+      name: pickFirst(item.name, item.language, ""),
+      level: pickFirst(item.level, item.proficiency, ""),
     })),
   };
 }

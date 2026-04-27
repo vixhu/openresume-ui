@@ -21,6 +21,7 @@ import {
 import { fetchPublicResume } from "../api/resumeApi";
 import { formatResumeDate, normalizeResumeData } from "../resumeData";
 import TemplateLinkTree from "../components/template/TemplateLinkTree";
+import TemplateTypeform from "../components/template/TemplateTypeform";
 import "./Dashboard.css";
 
 export default function PublicProfile({ forceTemplate }) {
@@ -81,6 +82,10 @@ export default function PublicProfile({ forceTemplate }) {
 
   if (activeTemplate === 1) {
     return <TemplateLinkTree resume={resume} />;
+  }
+
+  if (activeTemplate === 2) {
+    return <TemplateTypeform resume={resume} />;
   }
 
   const fullName = `${resume.user.firstName} ${resume.user.lastName}`.trim();
