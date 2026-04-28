@@ -6,14 +6,11 @@ export default function TemplateLinkTree({ resume }) {
   const fullName = `${resume.user.firstName} ${resume.user.lastName}`.trim();
   
   const socialLinks = [
+    { icon: Mail, label: "Email", href: resume.user.email ? `mailto:${resume.user.email}` : null },
     { icon: Github, label: "GitHub", href: resume.profiles.githubURL },
     { icon: Linkedin, label: "LinkedIn", href: resume.profiles.linkedinURL },
     { icon: Twitter, label: "Twitter", href: resume.profiles.twitterURL },
-    { 
-      icon: Mail, 
-      label: resume.profiles.behanceURL?.includes("mail.google.com") ? "Gmail" : "Behance", 
-      href: resume.profiles.behanceURL 
-    },
+    { icon: Globe, label: "Behance", href: resume.profiles.behanceURL },
     { icon: Phone, label: "Phone", href: resume.profiles.mobile ? `tel:${resume.profiles.mobile}` : null },
   ].filter(link => link.href);
 
