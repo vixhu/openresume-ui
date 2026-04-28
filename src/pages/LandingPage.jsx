@@ -623,7 +623,6 @@ export default function LandingPage() {
         New: AI bullet-point rewriter is now live —{" "}
         <a href="#">Try it free →</a>
       </div>
-      /* */
       {/* NAV */}
       <nav className="lp-nav">
         <a className="lp-nav-logo" href="#">
