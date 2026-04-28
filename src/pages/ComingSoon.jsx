@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Clock3, Sparkles } from "lucide-react";
 import "./ComingSoon.css";
@@ -26,6 +26,7 @@ const AVATAR_STYLES = [
   "pixel-art",
   "pixel-art-neutral",
   "thumbs",
+  "toon-head",
 ];
 
 function RotatingAvatarSquare() {
@@ -48,7 +49,7 @@ function RotatingAvatarSquare() {
       <AnimatePresence mode="wait">
         <motion.img
           key={`${avatarIndex}-${seed}`}
-          src={`https://api.dicebear.com/7.x/${currentStyle}/svg?seed=${seed}`}
+          src={`https://api.dicebear.com/9.x/${currentStyle}/svg?seed=${seed}`}
           alt={`${currentStyle} avatar style`}
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -61,37 +62,6 @@ function RotatingAvatarSquare() {
 }
 
 export default function ComingSoon() {
-  const audioRef = useRef(null);
-  const [audioStarted, setAudioStarted] = useState(false);
-
-  /* Try to autoplay; browsers may block until user interacts */
-  useEffect(() => {
-    const audio = new Audio("/drumroll.mp3");
-    audio.loop = true;
-    audio.volume = 0.5;
-    audioRef.current = audio;
-
-    audio.play().then(() => setAudioStarted(true)).catch(() => {});
-
-    return () => {
-      audio.pause();
-      audio.src = "";
-    };
-  }, []);
-
-  /* Fallback: start on first click anywhere */
-  const startAudio = useCallback(() => {
-    if (!audioStarted && audioRef.current) {
-      audioRef.current.play().then(() => setAudioStarted(true)).catch(() => {});
-    }
-  }, [audioStarted]);
-
-  useEffect(() => {
-    if (!audioStarted) {
-      document.addEventListener("click", startAudio, { once: true });
-      return () => document.removeEventListener("click", startAudio);
-    }
-  }, [audioStarted, startAudio]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -133,17 +103,16 @@ export default function ComingSoon() {
         </motion.span>
 
         <motion.h1 className="coming-title" variants={itemVariants}>
-          OpenResume is getting a fresh upgrade.
+          OpenResume will be live soon.
         </motion.h1>
 
         <motion.p className="coming-subtitle" variants={itemVariants}>
-          We are polishing a faster, smarter resume experience. Stay tuned for
-          the new launch.
+          Stay tuned for the launch.
         </motion.p>
 
         <motion.div className="coming-footer" variants={itemVariants}>
           <Sparkles size={14} />
-          <span>Built with the OpenResume design system</span>
+          <span>Build as a hobby by Vichu</span>
         </motion.div>
       </motion.section>
     </main>

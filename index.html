@@ -8,6 +8,31 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Start drumroll as early as possible — before React loads
+      (function () {
+        var a = new Audio("/drumroll.mp3");
+        a.loop = true;
+        a.volume = 0.5;
+        a.preload = "auto";
+        window.__drumroll = a;
+
+        // Attempt immediate play (works if browser allows)
+        var p = a.play();
+        if (p && p.catch) p.catch(function () {});
+
+        // Fallback: start on very first user interaction
+        function start() {
+          a.play().catch(function () {});
+          document.removeEventListener("click", start, true);
+          document.removeEventListener("touchstart", start, true);
+          document.removeEventListener("keydown", start, true);
+        }
+        document.addEventListener("click", start, true);
+        document.addEventListener("touchstart", start, true);
+        document.addEventListener("keydown", start, true);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
