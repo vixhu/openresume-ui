@@ -58,12 +58,14 @@ function App() {
             }
           />
 
-          {/* Public profile — keep at bottom so it doesn't swallow /dashboard */}
+          {/* Public profile — disabled during coming-soon mode */}
+          {/* Uncomment these when going live:
           <Route path="/:username" element={<PublicProfile />} />
           <Route path="/:username/links" element={<PublicProfile forceTemplate={1} />} />
           <Route path="/:username/form" element={<PublicProfile forceTemplate={2} />} />
+          */}
 
-          {/* 404 catch-all */}
+          {/* All other routes → 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
