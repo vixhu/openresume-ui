@@ -23,7 +23,7 @@ const MALE_NAMES = [
   "eve",
   "sama",
   "putin",
-  "eve",
+  "gru",
   "elonmusk",
   "mark",
   "amal",
@@ -37,7 +37,6 @@ const FEMALE_NAMES = [
   "namitha",
   "dhrisya",
   "arya",
-  "gru",
   "isha",
   "neha",
   "aarthi",
@@ -117,7 +116,7 @@ export default function ComingSoon() {
   const startAudio = useCallback(() => {
     if (audioPlaying) return;
     if (window.__audioCtx && window.__audioCtx.state === "suspended") {
-      window.__audioCtx.resume().catch(() => {});
+      window.__audioCtx.resume().catch(() => { });
     }
     const audio = window.__drumroll;
     if (audio) {
@@ -127,7 +126,7 @@ export default function ComingSoon() {
           window.__drumrollStarted = true;
           setAudioPlaying(true);
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [audioPlaying]);
 
