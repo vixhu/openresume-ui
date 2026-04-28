@@ -5,12 +5,12 @@ import "./ComingSoon.css";
 
 /* ── Name pools by gender ────────────────────────── */
 const MALE_NAMES = [
-  "vichu", "akash", "arjun", "kiran", "nihad", "arun", "sagar",
-  "sreeram", "achu", "sanju", "rithul", "anirudh", "adarsh", "harsh", "gautam",
-  "nikhil", "reyansh", "sai", "arnav", "rahul", "vihaan", "ayaan",
-  "aditya", "ravi", "elonmusk", "mark", "pranav", "varun", "vichu",
+  "vichu", "akash", "arjun", "arun", "nihad", "kiran", "sagar",
+  "achu", "sreeram", "sanju", "rithul", "anirudh", "adarsh", "sravan", "aditya",
+  "eve", "modi", "putin", "arnav", "rahul", "vihaan", "ayaan",
+  "eve", "ravi", "elonmusk", "mark", "pranav", "varun", "vichu",
   "deepak", "sachin", "virat", "ankit", "tushar", "yash", "zuck",
-  "ajay", "vijay", "sravan", "tarun", "hitesh", "sama", "manish",
+  "ajay", "vijay", "jimmy", "tarun", "hitesh", "sama", "manish",
 ];
 
 const FEMALE_NAMES = [
@@ -35,15 +35,15 @@ function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-/** Generate a random person (never the same combo twice in a row) */
+/** Generate a random person, alternating male → female → male … */
 function randomPerson(prev) {
-  const gender = Math.random() < 0.5 ? "m" : "f";
+  const gender = prev ? (prev.gender === "m" ? "f" : "m") : "m";
   const names = gender === "m" ? MALE_NAMES : FEMALE_NAMES;
   let name, style;
   do {
     name = pick(names);
     style = pick(AVATAR_STYLES);
-  } while (prev && name === prev.name && style === prev.style);
+  } while (prev && name === prev.name);
   return { name, gender, style };
 }
 
