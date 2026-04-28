@@ -1,67 +1,70 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OpenResume</title>
-  </head>
-  <body>
-    <div id="root"></div>
 
-    <!-- Inline autoplay audio element (some browsers honor this) -->
-    <audio id="drumroll-el" src="/drumroll.mp3" autoplay loop preload="auto" style="display:none"></audio>
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.webp" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenResume</title>
+</head>
 
-    <script>
-      (function () {
-        var el = document.getElementById("drumroll-el");
-        el.volume = 0.5;
-        window.__drumroll = el;
-        window.__drumrollStarted = false;
+<body>
+  <div id="root"></div>
 
-        function markStarted() { window.__drumrollStarted = true; }
+  <!-- Inline autoplay audio element (some browsers honor this) -->
+  <audio id="drumroll-el" src="/drumroll.mp3" autoplay loop preload="auto" style="display:none"></audio>
 
-        // Strategy 1: HTML autoplay attribute (already set above)
-        var p1 = el.play();
-        if (p1 && p1.then) p1.then(markStarted).catch(function () {});
+  <script>
+    (function () {
+      var el = document.getElementById("drumroll-el");
+      el.volume = 0.5;
+      window.__drumroll = el;
+      window.__drumrollStarted = false;
 
-        // Strategy 2: Web Audio API unlock
-        try {
-          var ctx = new (window.AudioContext || window.webkitAudioContext)();
-          if (ctx.state === "suspended") ctx.resume().catch(function () {});
-          // Connect the audio element to AudioContext
-          var src = ctx.createMediaElementSource(el);
-          src.connect(ctx.destination);
-          window.__audioCtx = ctx;
-        } catch (e) {}
+      function markStarted() { window.__drumrollStarted = true; }
 
-        // Strategy 3: Synthetic user gesture attempt
-        setTimeout(function () {
-          if (!window.__drumrollStarted) {
-            document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-            el.play().then(markStarted).catch(function () {});
-          }
-        }, 100);
+      // Strategy 1: HTML autoplay attribute (already set above)
+      var p1 = el.play();
+      if (p1 && p1.then) p1.then(markStarted).catch(function () { });
 
-        // Strategy 4: Unlock on any real user interaction
-        function start() {
-          if (window.__audioCtx && window.__audioCtx.state === "suspended") {
-            window.__audioCtx.resume().catch(function () {});
-          }
-          el.play().then(markStarted).catch(function () {});
-          document.removeEventListener("click", start, true);
-          document.removeEventListener("touchstart", start, true);
-          document.removeEventListener("touchend", start, true);
-          document.removeEventListener("keydown", start, true);
-          document.removeEventListener("scroll", start, true);
+      // Strategy 2: Web Audio API unlock
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === "suspended") ctx.resume().catch(function () { });
+        // Connect the audio element to AudioContext
+        var src = ctx.createMediaElementSource(el);
+        src.connect(ctx.destination);
+        window.__audioCtx = ctx;
+      } catch (e) { }
+
+      // Strategy 3: Synthetic user gesture attempt
+      setTimeout(function () {
+        if (!window.__drumrollStarted) {
+          document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+          el.play().then(markStarted).catch(function () { });
         }
-        document.addEventListener("click", start, true);
-        document.addEventListener("touchstart", start, true);
-        document.addEventListener("touchend", start, true);
-        document.addEventListener("keydown", start, true);
-        document.addEventListener("scroll", start, true);
-      })();
-    </script>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+      }, 100);
+
+      // Strategy 4: Unlock on any real user interaction
+      function start() {
+        if (window.__audioCtx && window.__audioCtx.state === "suspended") {
+          window.__audioCtx.resume().catch(function () { });
+        }
+        el.play().then(markStarted).catch(function () { });
+        document.removeEventListener("click", start, true);
+        document.removeEventListener("touchstart", start, true);
+        document.removeEventListener("touchend", start, true);
+        document.removeEventListener("keydown", start, true);
+        document.removeEventListener("scroll", start, true);
+      }
+      document.addEventListener("click", start, true);
+      document.addEventListener("touchstart", start, true);
+      document.addEventListener("touchend", start, true);
+      document.addEventListener("keydown", start, true);
+      document.addEventListener("scroll", start, true);
+    })();
+  </script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
 </html>

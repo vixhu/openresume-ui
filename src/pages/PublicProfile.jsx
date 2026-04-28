@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -23,6 +23,42 @@ import { formatResumeDate, normalizeResumeData } from "../resumeData";
 import TemplateLinkTree from "../components/template/TemplateLinkTree";
 import TemplateTypeform from "../components/template/TemplateTypeform";
 import "./Dashboard.css";
+
+const AVATAR_STYLES = [
+  "adventurer", "avataaars", "big-ears", "big-smile", "croodles",
+  "dylan", "fun-emoji", "lorelei", "micah", "miniavs",
+  "notionists", "open-peeps", "personas", "pixel-art", "thumbs",
+];
+
+function RotatingAvatar() {
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => setTick((t) => t + 1), 1200);
+    return () => clearInterval(interval);
+  }, []);
+
+  const style = AVATAR_STYLES[tick % AVATAR_STYLES.length];
+  const seed = `notfound-${tick}`;
+
+  return (
+    <div
+      style={{
+        width: 160, height: 160, borderRadius: 16,
+        background: "rgba(0,0,0,0.02)", border: "1.5px solid rgba(0,0,0,0.08)",
+        display: "grid", placeItems: "center", padding: 16, marginBottom: 28,
+        overflow: "hidden",
+      }}
+    >
+      <img
+        key={tick}
+        src={`https://api.dicebear.com/9.x/${style}/svg?seed=${seed}`}
+        alt="avatar"
+        style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 8 }}
+      />
+    </div>
+  );
+}
 
 export default function PublicProfile({ forceTemplate }) {
   const { username } = useParams();
@@ -59,11 +95,9 @@ export default function PublicProfile({ forceTemplate }) {
     const isInactive = error.response?.status === 403;
     return (
       <div className="dash-empty-state" style={{ minHeight: "100vh", background: "var(--white)" }}>
-        <div style={{ background: "rgba(34, 42, 53, 0.03)", padding: "32px", borderRadius: "50%", marginBottom: "24px" }}>
-          {isInactive ? <MapPin size={48} strokeWidth={1} color="var(--gray)" /> : <Sparkles size={48} strokeWidth={1} color="var(--gray)" />}
-        </div>
+        <RotatingAvatar />
         <h2 style={{ fontSize: "28px", fontWeight: "700", marginBottom: "16px", color: "var(--charcoal)" }}>
-          {isInactive ? "Profile is currently offline" : "Profile not found"}
+          {isInactive ? "[ Profile is currently offline ]" : "[ Profile not found ]"}
         </h2>
         <p style={{ maxWidth: "420px", margin: "0 auto 32px", color: "var(--gray)", lineHeight: "1.6" }}>
           {isInactive
@@ -252,18 +286,18 @@ export default function PublicProfile({ forceTemplate }) {
             </div>
             <div className="dash-card-list">
               {resume.educations.map((edu, i) => {
-                 const degreeName =
-                 typeof edu.degreeLevel === "object"
-                   ? edu.degreeLevel?.name || "Degree"
-                   : `${edu.degreeLevel || ""}`;
-               const streamName =
-                 typeof edu.stream === "object"
-                   ? edu.stream?.name || "Stream"
-                   : `${edu.stream || ""}`;
-               const uniName =
-                 typeof edu.university === "object"
-                   ? edu.university?.name || "University"
-                   : `${edu.university || ""}`;
+                const degreeName =
+                  typeof edu.degreeLevel === "object"
+                    ? edu.degreeLevel?.name || "Degree"
+                    : `${edu.degreeLevel || ""}`;
+                const streamName =
+                  typeof edu.stream === "object"
+                    ? edu.stream?.name || "Stream"
+                    : `${edu.stream || ""}`;
+                const uniName =
+                  typeof edu.university === "object"
+                    ? edu.university?.name || "University"
+                    : `${edu.university || ""}`;
                 return (
                   <div key={i} className="dash-card">
                     <div className="dash-card-top">
@@ -343,7 +377,7 @@ export default function PublicProfile({ forceTemplate }) {
           </section>
         )}
       </div>
-      
+
       {/* Modern Responsive Footer */}
       <footer className="public-footer">
         <div className="public-footer-inner">

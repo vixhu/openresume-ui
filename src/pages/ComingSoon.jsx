@@ -5,43 +5,86 @@ import "./ComingSoon.css";
 
 /* ── Name pools by gender ────────────────────────── */
 const MALE_NAMES = [
-  "vichu", "akash", "arjun", "arun", "nihad", "kiran", "sagar",
-  "achu", "sreeram", "sanju", "rithul", "anirudh", "adarsh", "sravan", "aditya",
-  "eve", "modi", "putin", "arnav", "rahul", "vihaan", "ayaan",
-  "eve", "ravi", "elonmusk", "mark", "pranav", "varun", "vichu",
-  "deepak", "sachin", "virat", "ankit", "tushar", "yash", "zuck",
-  "ajay", "vijay", "jimmy", "tarun", "hitesh", "sama", "manish",
+  "vichu",
+  "akash",
+  "arjun",
+  "arun",
+  "nihad",
+  "kiran",
+  "sagar",
+  "achu",
+  "sreeram",
+  "sanju",
+  "rithul",
+  "anirudh",
+  "adarsh",
+  "sravan",
+  "aditya",
+  "eve",
+  "sama",
+  "putin",
+  "eve",
+  "elonmusk",
+  "mark",
+  "amal",
+  "vichu",
+  "zuck",
 ];
 
 const FEMALE_NAMES = [
-  "rithu", "lakshmi", "namitha", "dhrisya", "arya", "saanvi", "isha",
-  "neha", "riya", "lakshmi", "pooja", "sara", "aadhya", "nisha",
-  "radha", "sita", "parvathi", "sneha", "shruti", "divya", "anjali",
-  "swati", "tanvi", "kriti", "megha", "pallavi", "deepika", "aisha",
-  "ritika", "simran", "komal", "bhavna", "jaya", "trisha", "kiara",
-  "mira", "zara", "tara", "vani", "rani", "geeta", "sunita",
+  "rithu",
+  "lakshmi",
+  "namitha",
+  "dhrisya",
+  "arya",
+  "gru",
+  "isha",
+  "neha",
+  "aarthi",
+  "sita",
+  "shruthi",
+  "aishwarya",
+  "aadhya",
 ];
 
 const AVATAR_STYLES = [
-  "adventurer", "adventurer-neutral", "avataaars", "avataaars-neutral",
-  "big-ears", "big-ears-neutral", "big-smile", "croodles", "croodles-neutral",
-  "dylan", "fun-emoji", "lorelei", "lorelei-neutral", "micah", "miniavs",
-  "notionists", "notionists-neutral", "open-peeps", "personas",
-  "pixel-art", "pixel-art-neutral", "thumbs", "toon-head",
+  "adventurer",
+  "adventurer-neutral",
+  "avataaars",
+  "avataaars-neutral",
+  "big-ears",
+  "big-ears-neutral",
+  "big-smile",
+  "croodles",
+  "croodles-neutral",
+  "dylan",
+  "fun-emoji",
+  "lorelei",
+  "lorelei-neutral",
+  "micah",
+  "miniavs",
+  "notionists",
+  "notionists-neutral",
+  "open-peeps",
+  "personas",
+  "pixel-art",
+  "pixel-art-neutral",
+  "thumbs",
+  "toon-head",
 ];
 
 /**
- * Derive a person from a tick number (pure — no side effects).
- * Even ticks → male, odd ticks → female. Names go in array order.
+ * Pick a random-looking person for each tick (pure function).
+ * Even ticks → male, odd ticks → female. Names picked randomly via hash.
  */
 function getPersonForTick(tick) {
   const isMale = tick % 2 === 0;
-  const idx = Math.floor(tick / 2);
-  const name = isMale
-    ? MALE_NAMES[idx % MALE_NAMES.length]
-    : FEMALE_NAMES[idx % FEMALE_NAMES.length];
+  const names = isMale ? MALE_NAMES : FEMALE_NAMES;
+  // Simple hash to get a pseudo-random but deterministic index per tick
+  const hash = ((tick * 2654435761) >>> 0) % names.length;
+  const name = names[hash];
   const gender = isMale ? "m" : "f";
-  const style = AVATAR_STYLES[tick % AVATAR_STYLES.length];
+  const style = AVATAR_STYLES[((tick * 48271) >>> 0) % AVATAR_STYLES.length];
   return { name, gender, style };
 }
 
@@ -50,7 +93,7 @@ export default function ComingSoon() {
   const person = getPersonForTick(tick);
 
   const [audioPlaying, setAudioPlaying] = useState(
-    () => !!window.__drumrollStarted
+    () => !!window.__drumrollStarted,
   );
 
   // Advance tick every second
@@ -80,17 +123,19 @@ export default function ComingSoon() {
     }
     const audio = window.__drumroll;
     if (audio) {
-      audio.play().then(() => {
-        window.__drumrollStarted = true;
-        setAudioPlaying(true);
-      }).catch(() => { });
+      audio
+        .play()
+        .then(() => {
+          window.__drumrollStarted = true;
+          setAudioPlaying(true);
+        })
+        .catch(() => { });
     }
   }, [audioPlaying]);
 
   useEffect(() => {
     startAudio();
   }, [startAudio]);
-
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -110,7 +155,11 @@ export default function ComingSoon() {
   };
 
   return (
-    <main className="coming-wrap" onClick={startAudio} onTouchStart={startAudio}>
+    <main
+      className="coming-wrap"
+      onClick={startAudio}
+      onTouchStart={startAudio}
+    >
       {!audioPlaying && (
         <motion.div
           className="audio-start-hint"

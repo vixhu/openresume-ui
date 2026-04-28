@@ -6,6 +6,7 @@ import {
 import Login from "./pages/Login";
 import LandingPage from "./pages/LandingPage";
 import ComingSoon from "./pages/ComingSoon";
+import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
@@ -61,6 +62,9 @@ function App() {
           <Route path="/:username" element={<PublicProfile />} />
           <Route path="/:username/links" element={<PublicProfile forceTemplate={1} />} />
           <Route path="/:username/form" element={<PublicProfile forceTemplate={2} />} />
+
+          {/* 404 catch-all */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
     </Router>
