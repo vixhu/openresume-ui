@@ -74,17 +74,16 @@ const AVATAR_STYLES = [
 ];
 
 /**
- * Pick a random-looking person for each tick (pure function).
- * Even ticks → male, odd ticks → female. Names picked randomly via hash.
+ * Names go in order: male[0], female[0], male[1], female[1], …
+ * Even ticks → male, odd ticks → female.
  */
 function getPersonForTick(tick) {
   const isMale = tick % 2 === 0;
+  const idx = Math.floor(tick / 2);
   const names = isMale ? MALE_NAMES : FEMALE_NAMES;
-  // Simple hash to get a pseudo-random but deterministic index per tick
-  const hash = ((tick * 2654435761) >>> 0) % names.length;
-  const name = names[hash];
+  const name = names[idx % names.length];
   const gender = isMale ? "m" : "f";
-  const style = AVATAR_STYLES[((tick * 48271) >>> 0) % AVATAR_STYLES.length];
+  const style = AVATAR_STYLES[tick % AVATAR_STYLES.length];
   return { name, gender, style };
 }
 
