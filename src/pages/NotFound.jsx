@@ -1,10 +1,25 @@
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import "./NotFound.css";
 
+const AVATAR_STYLES = [
+  "adventurer", "avataaars", "big-ears", "big-smile", "croodles",
+  "dylan", "fun-emoji", "lorelei", "micah", "miniavs",
+  "notionists", "open-peeps", "personas", "pixel-art", "thumbs",
+];
+
 export default function NotFound() {
   const navigate = useNavigate();
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => setTick((t) => t + 1), 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const style = AVATAR_STYLES[tick % AVATAR_STYLES.length];
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -29,16 +44,27 @@ export default function NotFound() {
       <div className="notfound-orb notfound-orb--one" />
       <div className="notfound-orb notfound-orb--two" />
 
+      {/* Rotating avatar square */}
+      <div className="notfound-avatar-square">
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={tick}
+            src={`https://api.dicebear.com/9.x/${style}/svg?seed=notfound-${tick}`}
+            alt="avatar"
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+          />
+        </AnimatePresence>
+      </div>
+
       <motion.section
         className="notfound-card"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
-        <motion.div className="notfound-logo" variants={itemVariants}>
-          <img src="/favicon.webp" alt="OpenResume logo" />
-        </motion.div>
-
         <motion.h1 className="notfound-title" variants={itemVariants}>
           Page not found
         </motion.h1>

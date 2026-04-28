@@ -233,7 +233,7 @@ export default function ComingSoon() {
 
         <motion.div className="coming-footer" variants={itemVariants}>
           <Sparkles size={14} />
-          <span>Build as a hobby by Vichu</span>
+          <span>Build by <a href="https://instagram.com/thisisvichu" target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa", textDecoration: "none" }}>Vichu</a></span>
         </motion.div>
       </motion.section>
     </main>
