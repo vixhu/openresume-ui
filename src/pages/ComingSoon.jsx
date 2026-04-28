@@ -3,56 +3,55 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Clock3, Sparkles, Volume2 } from "lucide-react";
 import "./ComingSoon.css";
 
-/* ── Synced data: name, gender, and avatar style ─── */
-const PEOPLE = [
-  { name: "aarav", gender: "m", style: "adventurer" },
-  { name: "ananya", gender: "f", style: "avataaars" },
-  { name: "vivaan", gender: "m", style: "big-ears" },
-  { name: "diya", gender: "f", style: "lorelei" },
-  { name: "arjun", gender: "m", style: "open-peeps" },
-  { name: "priya", gender: "f", style: "notionists" },
-  { name: "krishna", gender: "m", style: "personas" },
-  { name: "meera", gender: "f", style: "micah" },
-  { name: "rohan", gender: "m", style: "pixel-art" },
-  { name: "kavya", gender: "f", style: "adventurer-neutral" },
-  { name: "dhruv", gender: "m", style: "big-smile" },
-  { name: "saanvi", gender: "f", style: "fun-emoji" },
-  { name: "kabir", gender: "m", style: "dylan" },
-  { name: "isha", gender: "f", style: "croodles" },
-  { name: "ishaan", gender: "m", style: "thumbs" },
-  { name: "neha", gender: "f", style: "lorelei-neutral" },
-  { name: "raj", gender: "m", style: "avataaars-neutral" },
-  { name: "riya", gender: "f", style: "big-ears-neutral" },
-  { name: "dev", gender: "m", style: "toon-head" },
-  { name: "lakshmi", gender: "f", style: "notionists-neutral" },
-  { name: "vikram", gender: "m", style: "miniavs" },
-  { name: "pooja", gender: "f", style: "croodles-neutral" },
-  { name: "amit", gender: "m", style: "pixel-art-neutral" },
-  { name: "sara", gender: "f", style: "personas" },
-  { name: "karan", gender: "m", style: "big-ears" },
-  { name: "aadhya", gender: "f", style: "adventurer" },
-  { name: "harsh", gender: "m", style: "open-peeps" },
-  { name: "nisha", gender: "f", style: "micah" },
-  { name: "gautam", gender: "m", style: "dylan" },
-  { name: "radha", gender: "f", style: "lorelei" },
-  { name: "nikhil", gender: "m", style: "big-smile" },
-  { name: "sita", gender: "f", style: "avataaars" },
-  { name: "reyansh", gender: "m", style: "thumbs" },
-  { name: "parvati", gender: "f", style: "fun-emoji" },
-  { name: "sai", gender: "m", style: "notionists" },
-  { name: "arnav", gender: "m", style: "croodles" },
-  { name: "rahul", gender: "m", style: "adventurer-neutral" },
-  { name: "vihaan", gender: "m", style: "toon-head" },
-  { name: "ayaan", gender: "m", style: "personas" },
-  { name: "aditya", gender: "m", style: "miniavs" },
+/* ── Name pools by gender ────────────────────────── */
+const MALE_NAMES = [
+  "vichu", "akash", "arjun", "kiran", "nihad", "arun", "sagar",
+  "sreeram", "achu", "sanju", "rithul", "anirudh", "adarsh", "harsh", "gautam",
+  "nikhil", "reyansh", "sai", "arnav", "rahul", "vihaan", "ayaan",
+  "aditya", "ravi", "elonmusk", "mark", "pranav", "varun", "vichu",
+  "deepak", "sachin", "virat", "ankit", "tushar", "yash", "zuck",
+  "ajay", "vijay", "sravan", "tarun", "hitesh", "sama", "manish",
 ];
+
+const FEMALE_NAMES = [
+  "rithu", "lakshmi", "namitha", "dhrisya", "arya", "saanvi", "isha",
+  "neha", "riya", "lakshmi", "pooja", "sara", "aadhya", "nisha",
+  "radha", "sita", "parvathi", "sneha", "shruti", "divya", "anjali",
+  "swati", "tanvi", "kriti", "megha", "pallavi", "deepika", "aisha",
+  "ritika", "simran", "komal", "bhavna", "jaya", "trisha", "kiara",
+  "mira", "zara", "tara", "vani", "rani", "geeta", "sunita",
+];
+
+const AVATAR_STYLES = [
+  "adventurer", "adventurer-neutral", "avataaars", "avataaars-neutral",
+  "big-ears", "big-ears-neutral", "big-smile", "croodles", "croodles-neutral",
+  "dylan", "fun-emoji", "lorelei", "lorelei-neutral", "micah", "miniavs",
+  "notionists", "notionists-neutral", "open-peeps", "personas",
+  "pixel-art", "pixel-art-neutral", "thumbs", "toon-head",
+];
+
+/** Pick a random item from an array */
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/** Generate a random person (never the same combo twice in a row) */
+function randomPerson(prev) {
+  const gender = Math.random() < 0.5 ? "m" : "f";
+  const names = gender === "m" ? MALE_NAMES : FEMALE_NAMES;
+  let name, style;
+  do {
+    name = pick(names);
+    style = pick(AVATAR_STYLES);
+  } while (prev && name === prev.name && style === prev.style);
+  return { name, gender, style };
+}
 
 /** Build a DiceBear URL with gender-appropriate options per style */
 function buildAvatarUrl({ name, gender, style }) {
   const base = `https://api.dicebear.com/9.x/${style}/svg?seed=${name}`;
   const male = gender === "m";
 
-  // Style-specific gender hints
   const opts = [];
   if (["avataaars", "avataaars-neutral"].includes(style)) {
     opts.push(`facialHairProbability=${male ? 60 : 0}`);
@@ -76,15 +75,17 @@ function buildAvatarUrl({ name, gender, style }) {
 }
 
 export default function ComingSoon() {
-  const [index, setIndex] = useState(0);
+  const [person, setPerson] = useState(() => randomPerson(null));
+  const [tick, setTick] = useState(0);
   const [audioPlaying, setAudioPlaying] = useState(
     () => !!window.__drumrollStarted
   );
 
-  // Single timer drives both avatar and name
+  // Generate a new random person every second — never repeats
   useEffect(() => {
     const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % PEOPLE.length);
+      setPerson((prev) => randomPerson(prev));
+      setTick((t) => t + 1);
     }, 1000);
     return () => clearInterval(interval);
   }, []);
@@ -119,7 +120,6 @@ export default function ComingSoon() {
     startAudio();
   }, [startAudio]);
 
-  const person = PEOPLE[index];
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -161,7 +161,7 @@ export default function ComingSoon() {
       <div className="rotating-avatar-square">
         <AnimatePresence mode="wait">
           <motion.img
-            key={index}
+            key={tick}
             src={buildAvatarUrl(person)}
             alt={`${person.name} avatar`}
             initial={{ opacity: 0, scale: 0.85 }}
@@ -188,7 +188,7 @@ export default function ComingSoon() {
         </motion.h1>
 
         <motion.p className="coming-subtitle" variants={itemVariants}>
-          [you have been early access, cuz you're special to me]
+          [you've been given early access, cuz you're special to me]
         </motion.p>
 
         {/* Claim button — synced with avatar */}
@@ -198,7 +198,7 @@ export default function ComingSoon() {
             <span className="claim-domain">openresume.pro/</span>
             <AnimatePresence mode="wait">
               <motion.span
-                key={index}
+                key={tick}
                 className="claim-name"
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
