@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import App from "./App.jsx";
 import "./index.css";
+import { inject } from "@vercel/analytics";
+
+inject();
 import { setupDummyData } from "./setupDummyData.js";
 
 // Auto-setup dummy data with #auto-setup hash
