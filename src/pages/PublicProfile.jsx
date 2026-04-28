@@ -1,5 +1,5 @@
 import React from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Mail,
@@ -22,6 +22,7 @@ import { fetchPublicResume } from "../api/resumeApi";
 import { formatResumeDate, normalizeResumeData } from "../resumeData";
 import TemplateLinkTree from "../components/template/TemplateLinkTree";
 import TemplateTypeform from "../components/template/TemplateTypeform";
+import NotFound from "./NotFound";
 import "./Dashboard.css";
 
 export default function PublicProfile({ forceTemplate }) {
@@ -56,26 +57,7 @@ export default function PublicProfile({ forceTemplate }) {
   }
 
   if (error) {
-    const isInactive = error.response?.status === 403;
-    return (
-      <div className="dash-empty-state" style={{ minHeight: "100vh", background: "var(--white)" }}>
-        <div style={{ background: "rgba(34, 42, 53, 0.03)", padding: "32px", borderRadius: "50%", marginBottom: "24px" }}>
-          {isInactive ? <MapPin size={48} strokeWidth={1} color="var(--gray)" /> : <Sparkles size={48} strokeWidth={1} color="var(--gray)" />}
-        </div>
-        <h2 style={{ fontSize: "28px", fontWeight: "700", marginBottom: "16px", color: "var(--charcoal)" }}>
-          {isInactive ? "Profile is currently offline" : "Profile not found"}
-        </h2>
-        <p style={{ maxWidth: "420px", margin: "0 auto 32px", color: "var(--gray)", lineHeight: "1.6" }}>
-          {isInactive
-            ? "The user has temporarily deactivated their public profile. Please check back later or contact them directly."
-            : `We couldn't find a profile for "${username}". The link might be broken or the user may have changed their username.`}
-        </p>
-        <Link to="/" className="dash-edit-btn" style={{ padding: "12px 32px" }}>
-          <ChevronLeft size={16} />
-          Back to OpenResume
-        </Link>
-      </div>
-    );
+    return <NotFound />;
   }
 
   const activeTemplate = forceTemplate ?? resume.templateId;

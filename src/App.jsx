@@ -12,6 +12,7 @@ import VerifyEmail from "./pages/VerifyEmail";
 import Dashboard from "./pages/Dashboard";
 import UpdateResume from "./pages/UpdateResume";
 import PublicProfile from "./pages/PublicProfile";
+import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import { CurateResume, Versions, Settings } from "./pages/Placeholders";
@@ -59,6 +60,9 @@ function App() {
           <Route path="/:username" element={<PublicProfile />} />
           <Route path="/:username/links" element={<PublicProfile forceTemplate={1} />} />
           <Route path="/:username/form" element={<PublicProfile forceTemplate={2} />} />
+
+          {/* 404 Not Found — catch all at the end */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
     </Router>

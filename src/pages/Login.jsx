@@ -348,24 +348,31 @@ export default function Login() {
 
       const response = await api.post("/auth/login", formData);
       console.log("[Login Response Data]:", response.data);
-      
+
       const token =
-        response.data?.access_token || 
-        response.data?.accessToken || 
-        response.data?.token || 
-        response.data?.id_token || 
+        response.data?.access_token ||
+        response.data?.accessToken ||
+        response.data?.token ||
+        response.data?.id_token ||
         "";
 
       if (!token) {
-        console.error("Login failed: Token not found in response data", response.data);
-        throw new Error("Login token missing in response. Check console for details.");
+        console.error(
+          "Login failed: Token not found in response data",
+          response.data,
+        );
+        throw new Error(
+          "Login token missing in response. Check console for details.",
+        );
       }
 
       localStorage.setItem("access_token", token);
       api.defaults.headers.common.Authorization = `Bearer ${token}`;
       navigate("/dashboard");
     } catch (err) {
-      setError(getApiErrorMessage(err, "Invalid email or password. Please try again."));
+      setError(
+        getApiErrorMessage(err, "Invalid email or password. Please try again."),
+      );
     } finally {
       setIsLoading(false);
     }
