@@ -43,7 +43,6 @@ const FEMALE_NAMES = [
   "aarthi",
   "sita",
   "shruthi",
-  "aishwarya",
   "aadhya",
 ];
 
@@ -118,7 +117,7 @@ export default function ComingSoon() {
   const startAudio = useCallback(() => {
     if (audioPlaying) return;
     if (window.__audioCtx && window.__audioCtx.state === "suspended") {
-      window.__audioCtx.resume().catch(() => { });
+      window.__audioCtx.resume().catch(() => {});
     }
     const audio = window.__drumroll;
     if (audio) {
@@ -128,7 +127,7 @@ export default function ComingSoon() {
           window.__drumrollStarted = true;
           setAudioPlaying(true);
         })
-        .catch(() => { });
+        .catch(() => {});
     }
   }, [audioPlaying]);
 
@@ -232,7 +231,17 @@ export default function ComingSoon() {
 
         <motion.div className="coming-footer" variants={itemVariants}>
           <Sparkles size={14} />
-          <span>Build by <a href="https://instagram.com/thisisvichu" target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa", textDecoration: "none" }}>Vichu</a></span>
+          <span>
+            Build by{" "}
+            <a
+              href="https://instagram.com/thisisvichu"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#60a5fa", textDecoration: "none" }}
+            >
+              Vichu
+            </a>
+          </span>
         </motion.div>
       </motion.section>
     </main>
