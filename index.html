@@ -8,29 +8,58 @@
   </head>
   <body>
     <div id="root"></div>
+
+    <!-- Inline autoplay audio element (some browsers honor this) -->
+    <audio id="drumroll-el" src="/drumroll.mp3" autoplay loop preload="auto" style="display:none"></audio>
+
     <script>
-      // Start drumroll as early as possible — before React loads
       (function () {
-        var a = new Audio("/drumroll.mp3");
-        a.loop = true;
-        a.volume = 0.5;
-        a.preload = "auto";
-        window.__drumroll = a;
+        var el = document.getElementById("drumroll-el");
+        el.volume = 0.5;
+        window.__drumroll = el;
+        window.__drumrollStarted = false;
 
-        // Attempt immediate play (works if browser allows)
-        var p = a.play();
-        if (p && p.catch) p.catch(function () {});
+        function markStarted() { window.__drumrollStarted = true; }
 
-        // Fallback: start on very first user interaction
+        // Strategy 1: HTML autoplay attribute (already set above)
+        var p1 = el.play();
+        if (p1 && p1.then) p1.then(markStarted).catch(function () {});
+
+        // Strategy 2: Web Audio API unlock
+        try {
+          var ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === "suspended") ctx.resume().catch(function () {});
+          // Connect the audio element to AudioContext
+          var src = ctx.createMediaElementSource(el);
+          src.connect(ctx.destination);
+          window.__audioCtx = ctx;
+        } catch (e) {}
+
+        // Strategy 3: Synthetic user gesture attempt
+        setTimeout(function () {
+          if (!window.__drumrollStarted) {
+            document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            el.play().then(markStarted).catch(function () {});
+          }
+        }, 100);
+
+        // Strategy 4: Unlock on any real user interaction
         function start() {
-          a.play().catch(function () {});
+          if (window.__audioCtx && window.__audioCtx.state === "suspended") {
+            window.__audioCtx.resume().catch(function () {});
+          }
+          el.play().then(markStarted).catch(function () {});
           document.removeEventListener("click", start, true);
           document.removeEventListener("touchstart", start, true);
+          document.removeEventListener("touchend", start, true);
           document.removeEventListener("keydown", start, true);
+          document.removeEventListener("scroll", start, true);
         }
         document.addEventListener("click", start, true);
         document.addEventListener("touchstart", start, true);
+        document.addEventListener("touchend", start, true);
         document.addEventListener("keydown", start, true);
+        document.addEventListener("scroll", start, true);
       })();
     </script>
     <script type="module" src="/src/main.jsx"></script>
