@@ -30,61 +30,32 @@ const AVATAR_STYLES = [
   "pixel-art", "pixel-art-neutral", "thumbs", "toon-head",
 ];
 
-/** Pick a random item from an array */
-function pick(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-/** Generate a random person, alternating male → female → male … */
-function randomPerson(prev) {
-  const gender = prev ? (prev.gender === "m" ? "f" : "m") : "m";
-  const names = gender === "m" ? MALE_NAMES : FEMALE_NAMES;
-  let name, style;
-  do {
-    name = pick(names);
-    style = pick(AVATAR_STYLES);
-  } while (prev && name === prev.name);
+/**
+ * Derive a person from a tick number (pure — no side effects).
+ * Even ticks → male, odd ticks → female. Names go in array order.
+ */
+function getPersonForTick(tick) {
+  const isMale = tick % 2 === 0;
+  const idx = Math.floor(tick / 2);
+  const name = isMale
+    ? MALE_NAMES[idx % MALE_NAMES.length]
+    : FEMALE_NAMES[idx % FEMALE_NAMES.length];
+  const gender = isMale ? "m" : "f";
+  const style = AVATAR_STYLES[tick % AVATAR_STYLES.length];
   return { name, gender, style };
 }
 
-/** Build a DiceBear URL with gender-appropriate options per style */
-function buildAvatarUrl({ name, gender, style }) {
-  const base = `https://api.dicebear.com/9.x/${style}/svg?seed=${name}`;
-  const male = gender === "m";
-
-  const opts = [];
-  if (["avataaars", "avataaars-neutral"].includes(style)) {
-    opts.push(`facialHairProbability=${male ? 60 : 0}`);
-    if (!male) opts.push("top=longHair,longHairBigHair,longHairBob,longHairCurly,longHairStraight");
-  }
-  if (["adventurer", "adventurer-neutral"].includes(style)) {
-    opts.push(`earringsProbability=${male ? 0 : 50}`);
-  }
-  if (["big-ears", "big-ears-neutral"].includes(style)) {
-    opts.push(`hairProbability=100`);
-  }
-  if (["pixel-art", "pixel-art-neutral"].includes(style)) {
-    if (!male) opts.push("hair=long01,long02,long03,long04,long05");
-    else opts.push("hair=short01,short02,short03,short04,short05");
-  }
-  if (["open-peeps"].includes(style)) {
-    if (male) opts.push("face=smile,cute,calm");
-  }
-
-  return opts.length ? `${base}&${opts.join("&")}` : base;
-}
-
 export default function ComingSoon() {
-  const [person, setPerson] = useState(() => randomPerson(null));
   const [tick, setTick] = useState(0);
+  const person = getPersonForTick(tick);
+
   const [audioPlaying, setAudioPlaying] = useState(
     () => !!window.__drumrollStarted
   );
 
-  // Generate a new random person every second — never repeats
+  // Advance tick every second
   useEffect(() => {
     const interval = setInterval(() => {
-      setPerson((prev) => randomPerson(prev));
       setTick((t) => t + 1);
     }, 1000);
     return () => clearInterval(interval);
@@ -162,7 +133,7 @@ export default function ComingSoon() {
         <AnimatePresence mode="wait">
           <motion.img
             key={tick}
-            src={buildAvatarUrl(person)}
+            src={`https://api.dicebear.com/9.x/${person.style}/svg?seed=${person.name}`}
             alt={`${person.name} avatar`}
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
