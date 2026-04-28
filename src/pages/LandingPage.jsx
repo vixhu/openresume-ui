@@ -617,14 +617,13 @@ export default function LandingPage() {
   return (
     <>
       <style>{styles}</style>
-
       {/* BANNER */}
       <div className="lp-banner">
         <span className="lp-banner-dot" />
         New: AI bullet-point rewriter is now live —{" "}
         <a href="#">Try it free →</a>
       </div>
-
+      /* */
       {/* NAV */}
       <nav className="lp-nav">
         <a className="lp-nav-logo" href="#">
@@ -658,7 +657,6 @@ export default function LandingPage() {
           </button>
         </div>
       </nav>
-
       {/* HERO */}
       <section className="lp-hero">
         <div className="lp-hero-inner lp-reveal">
@@ -730,7 +728,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* MARQUEE */}
       <div className="lp-proof">
         <div className="lp-proof-label">
@@ -746,9 +743,7 @@ export default function LandingPage() {
           </div>
         </div>
       </div>
-
       <hr className="lp-divider" />
-
       {/* FEATURES */}
       <section className="lp-section" id="features">
         <div className="lp-container">
@@ -820,9 +815,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       <hr className="lp-divider" />
-
       {/* TEMPLATES */}
       <section className="lp-section" id="templates">
         <div className="lp-container">
@@ -860,9 +853,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       <hr className="lp-divider" />
-
       {/* HOW IT WORKS */}
       <section className="lp-section" id="how">
         <div className="lp-container">
@@ -901,9 +892,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       <hr className="lp-divider" />
-
       {/* ATS */}
       <section className="lp-section">
         <div className="lp-container">
@@ -944,9 +933,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       <hr className="lp-divider" />
-
       {/* TESTIMONIALS */}
       <section className="lp-section">
         <div className="lp-container">
@@ -1002,9 +989,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       <hr className="lp-divider" />
-
       {/* METRICS */}
       <section className="lp-section">
         <div className="lp-container">
@@ -1038,7 +1023,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* FINAL CTA */}
       <div className="lp-final-cta">
         <div className="lp-reveal">
@@ -1065,9 +1049,7 @@ export default function LandingPage() {
           </div>
         </div>
       </div>
-
       <hr className="lp-divider" />
-
       {/* FAQ */}
       <section className="lp-section">
         <div className="lp-container">
@@ -1113,7 +1095,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* FOOTER */}
       <footer className="lp-footer">
         <div className="lp-footer-top">
