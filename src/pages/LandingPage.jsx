@@ -620,7 +620,7 @@ export default function LandingPage() {
       {/* BANNER */}
       <div className="lp-banner">
         <span className="lp-banner-dot" />
-        New: AI bullet-point rewriter is now live —{" "}
+        New: Templates are now live —{" "}
         <a href="#">Try it free →</a>
       </div>
       {/* NAV */}
