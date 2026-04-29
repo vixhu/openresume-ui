@@ -489,8 +489,8 @@ export default function TemplateTypeform({ resume }) {
                   <div className="tf-entry-content">
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <p className="tf-position-name" style={{ flex: 1 }}>{proj.projectName}</p>
-                      {proj.projectURL && (
-                        <a href={proj.projectURL} target="_blank" rel="noopener noreferrer" className="tf-cert-arrow">
+                      {(proj.projectUrl || proj.projectURL) && (
+                        <a href={proj.projectUrl || proj.projectURL} target="_blank" rel="noopener noreferrer" className="tf-cert-arrow">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" transform="rotate(45)">
                             <path d="M7 17L17 7M17 7H7M17 7V17" />
                           </svg>
@@ -517,14 +517,18 @@ export default function TemplateTypeform({ resume }) {
           <div className="tf-block">
             <div className="tf-entry-block">
               <span className="tf-section-title">Education</span>
-              {resume.educations.map((edu, i) => (
+              {resume.educations.map((edu, i) => {
+                const degreeName = typeof edu.degreeLevel === "object" ? edu.degreeLevel?.name : edu.degreeLevel || edu.degreeLevelName;
+                const streamName = typeof edu.stream === "object" ? edu.stream?.name : edu.stream || edu.streamName;
+                const uniName = typeof edu.university === "object" ? edu.university?.name : edu.university || edu.universityName;
+                return (
                 <div key={i} className="tf-entry-row">
                   <div className="tf-entry-content">
                     <p className="tf-position-name">
-                      {edu.degreeLevelName && edu.streamName ? `${edu.degreeLevelName} — ${edu.streamName}` : edu.degreeLevelName || edu.streamName}
+                      {degreeName && streamName ? `${degreeName} — ${streamName}` : degreeName || streamName}
                     </p>
                     <div className="tf-meta-row">
-                      <span className="tf-meta-text">{edu.universityName}</span>
+                      <span className="tf-meta-text">{uniName}</span>
                     </div>
                     <div className="tf-meta-row">
                       <span className="tf-meta-text">
@@ -536,7 +540,7 @@ export default function TemplateTypeform({ resume }) {
                     )}
                   </div>
                 </div>
-              ))}
+              )})}
             </div>
           </div>
         )}
@@ -566,7 +570,7 @@ export default function TemplateTypeform({ resume }) {
               {resume.certifications.map((cert, i) => (
                 <a
                   key={i}
-                  href={cert.certificateURL || "#"}
+                  href={cert.certificateUrl || cert.certificateURL || "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="tf-cert-link"

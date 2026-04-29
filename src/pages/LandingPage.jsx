@@ -621,7 +621,7 @@ export default function LandingPage() {
       <div className="lp-banner">
         <span className="lp-banner-dot" />
         New: Templates are now live —{" "}
-        <a href="#">Try it free →</a>
+        <a href="/register">Try it free →</a>
       </div>
       {/* NAV */}
       <nav className="lp-nav">

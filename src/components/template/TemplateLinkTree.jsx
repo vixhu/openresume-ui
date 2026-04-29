@@ -6,12 +6,12 @@ export default function TemplateLinkTree({ resume }) {
   const fullName = `${resume.user.firstName} ${resume.user.lastName}`.trim();
   
   const socialLinks = [
-    { icon: Mail, label: "Email", href: resume.user.email ? `mailto:${resume.user.email}` : null },
-    { icon: Github, label: "GitHub", href: resume.profiles.githubURL },
-    { icon: Linkedin, label: "LinkedIn", href: resume.profiles.linkedinURL },
-    { icon: Twitter, label: "Twitter", href: resume.profiles.twitterURL },
-    { icon: Globe, label: "Behance", href: resume.profiles.behanceURL },
-    { icon: Phone, label: "Phone", href: resume.profiles.mobile ? `tel:${resume.profiles.mobile}` : null },
+    { icon: Mail, label: "Email", href: resume.user?.email ? `mailto:${resume.user.email}` : null },
+    { icon: Github, label: "GitHub", href: resume.profiles?.githubURL },
+    { icon: Linkedin, label: "LinkedIn", href: resume.profiles?.linkedinURL },
+    { icon: Twitter, label: "Twitter", href: resume.profiles?.twitterURL },
+    { icon: Globe, label: "Behance", href: resume.profiles?.behanceURL },
+    { icon: Phone, label: "Phone", href: resume.profiles?.mobile ? `tel:${resume.profiles.mobile}` : null },
   ].filter(link => link.href);
 
   return (
@@ -264,7 +264,7 @@ export default function TemplateLinkTree({ resume }) {
             <>
               <div className="lt-section-title">Projects <span>▼</span></div>
               {resume.projects.map((proj, i) => (
-                <a key={i} href={proj.projectURL} className="lt-item" target="_blank" rel="noopener noreferrer">
+                <a key={i} href={proj.projectUrl || proj.projectURL || "#"} className="lt-item" target="_blank" rel="noopener noreferrer">
                   <div className="lt-item-head">
                     <span className="lt-item-title">{proj.projectName}</span>
                     <ExternalLink size={12} />
@@ -282,16 +282,20 @@ export default function TemplateLinkTree({ resume }) {
           {resume.educations.length > 0 && (
             <>
               <div className="lt-section-title">Education <span>▼</span></div>
-              {resume.educations.map((edu, i) => (
+              {resume.educations.map((edu, i) => {
+                const degreeName = typeof edu.degreeLevel === "object" ? edu.degreeLevel?.name : edu.degreeLevel || edu.degreeLevelName;
+                const streamName = typeof edu.stream === "object" ? edu.stream?.name : edu.stream || edu.streamName;
+                const uniName = typeof edu.university === "object" ? edu.university?.name : edu.university || edu.universityName;
+                return (
                 <div key={i} className="lt-item">
-                  <div className="lt-item-title">{edu.university}</div>
-                  <div className="lt-item-desc">{edu.degreeLevel} — {edu.stream}</div>
+                  <div className="lt-item-title">{uniName}</div>
+                  <div className="lt-item-desc">{degreeName} — {streamName}</div>
                   <div className="lt-item-meta">
                     {formatResumeDate(edu.fromDate)} — {formatResumeDate(edu.toDate)}
                   </div>
                   {edu.cgpa && <div className="lt-item-meta">CGPA: {edu.cgpa}</div>}
                 </div>
-              ))}
+              )})}
             </>
           )}
 
@@ -325,7 +329,7 @@ export default function TemplateLinkTree({ resume }) {
             <>
               <div className="lt-section-title">Certifications <span>▼</span></div>
               {resume.certifications.map((cert, i) => (
-                <a key={i} href={cert.certificateURL} className="lt-item" target="_blank" rel="noopener noreferrer">
+                <a key={i} href={cert.certificateUrl || cert.certificateURL || "#"} className="lt-item" target="_blank" rel="noopener noreferrer">
                   <div className="lt-item-head">
                     <span className="lt-item-title">{cert.courseName}</span>
                     <ExternalLink size={12} />

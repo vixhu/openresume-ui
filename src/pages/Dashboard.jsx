@@ -237,9 +237,9 @@ export default function Dashboard() {
                         <div>
                           <h3 className="dash-card-title">
                             {proj.projectName}
-                            {proj.projectURL && (
+                            {(proj.projectUrl || proj.projectURL) && (
                               <a
-                                href={proj.projectURL}
+                                href={proj.projectUrl || proj.projectURL}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="dash-card-link"
@@ -358,9 +358,9 @@ export default function Dashboard() {
                         <div>
                           <h3 className="dash-card-title">
                             {cert.courseName}
-                            {cert.certificateURL && (
+                            {(cert.certificateUrl || cert.certificateURL) && (
                               <a
-                                href={cert.certificateURL}
+                                href={cert.certificateUrl || cert.certificateURL}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="dash-card-link"
