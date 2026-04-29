@@ -293,7 +293,6 @@ export default function Login() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPw, setShowPw] = useState(false);
-  const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -472,19 +471,7 @@ export default function Login() {
               {error && <div className="login-field-error">⚠ {error}</div>}
             </div>
 
-            {/* REMEMBER ME */}
-            <div className="login-remember">
-              <input
-                type="checkbox"
-                id="login-remember"
-                className="login-checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-              />
-              <label htmlFor="login-remember" className="login-remember-label">
-                Keep me signed in
-              </label>
-            </div>
+
 
             {/* SUBMIT */}
             <button type="submit" className="login-cta" disabled={isLoading}>

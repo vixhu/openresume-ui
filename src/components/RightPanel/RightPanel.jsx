@@ -2,7 +2,7 @@ import "./RightPanel.css";
 
 export default function RightPanel({ resume, analytics, versions, atsScore }) {
   const slug = resume?.name?.toLowerCase().replace(/\s+/g, "") ?? "yourname";
-  const publicUrl = `openresume.pro/${slug}`;
+  const publicUrl = `beta.openresume.pro/${slug}`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(`https://${publicUrl}`);

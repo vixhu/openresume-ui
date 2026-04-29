@@ -117,7 +117,7 @@ export default function NotFound() {
         </motion.button>
 
         <motion.div className="not-found-footer" variants={itemVariants}>
-          openresume.pro
+          beta.openresume.pro
         </motion.div>
       </motion.section>
     </main>

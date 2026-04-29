@@ -12,7 +12,7 @@ export default function Topbar({
 
   const handleCopy = () => {
     navigator.clipboard.writeText(
-      `https://openresume.pro/${resumeTitle?.toLowerCase().replace(/\s+/, "")}`,
+      `https://beta.openresume.pro/${resumeTitle?.toLowerCase().replace(/\s+/, "")}`,
     );
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

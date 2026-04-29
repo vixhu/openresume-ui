@@ -79,7 +79,7 @@ export default function Dashboard() {
     resume.user.username ||
     "Your Name";
   const publicSlug = resume.user.username || "yourusername";
-  const publicUrl = `openresume.pro/${publicSlug}`;
+  const publicUrl = `beta.openresume.pro/${publicSlug}`;
 
   const handleCopyPublicUrl = async () => {
     if (!publicUrl) return;
