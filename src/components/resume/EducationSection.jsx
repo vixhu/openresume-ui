@@ -105,24 +105,50 @@ export default function EducationSection({ educations, userId }) {
   }, []);
 
   useEffect(() => {
+    const repair = (list) => {
+      if (!degreeLevels.length) return list;
+      return list.map((item, idx) => {
+        let { degreeLevel, stream, streamName, degreeLevelName } = item;
+        
+        // If degreeLevel is empty but degreeLevelName exists, try to find its ID
+        if (!degreeLevel && degreeLevelName) {
+          const match = degreeLevels.find(d => getOptionLabel(d) === degreeLevelName);
+          if (match) {
+            degreeLevel = getOptionId(match);
+          }
+        }
+
+        // Same for stream if we have stream options for this index
+        const sOpts = streamOptions[idx] || [];
+        if (!stream && streamName && sOpts.length) {
+          const match = sOpts.find(s => getOptionLabel(s) === streamName);
+          if (match) stream = getOptionId(match);
+        }
+
+        return { ...item, degreeLevel, stream, degreeLevelName };
+      });
+    };
+
     const next = Array.isArray(educations)
       ? educations.map((item) => ({
           ...item,
-          universityName: item.universityName || "",
+          universityName: item.universityName || (typeof item.university === "string" ? item.university : ""),
         }))
       : [];
-    setItems(next);
-    setInitialItems(next);
+    
+    const repaired = repair(next);
+    setItems(repaired);
+    setInitialItems(repaired);
     setEditing({});
     setErrors({});
     
-    // Auto-fetch streams for existing items
-    next.forEach((item, i) => {
-      if (item.degreeLevel) {
+    // Auto-fetch streams for existing items if not already loaded
+    repaired.forEach((item, i) => {
+      if (item.degreeLevel && !streamLoaded[i]) {
         fetchStreamsFor(i, item.degreeLevel);
       }
     });
-  }, [educations, fetchStreamsFor]);
+  }, [educations, fetchStreamsFor, degreeLevels, streamOptions, streamLoaded]);
 
   const set = (i, field, value) => {
     setItems((p) => {
@@ -266,7 +292,7 @@ export default function EducationSection({ educations, userId }) {
         <div className="update-item" key={item.id || `edu-${i}`}>
           <div className="update-field-row-3">
             <div className="field-group">
-              
+              <label className="input-label">Degree Level</label>
               <select
                 className="input-field"
                 value={item.degreeLevel}
@@ -282,7 +308,7 @@ export default function EducationSection({ educations, userId }) {
               </select>
             </div>
             <div className="field-group">
-              
+              <label className="input-label">Stream</label>
               <select
                 className="input-field"
                 value={item.stream}
@@ -298,7 +324,7 @@ export default function EducationSection({ educations, userId }) {
               </select>
             </div>
             <div className="field-group">
-              
+              <label className="input-label">College / University</label>
               <div style={{ position: "relative" }}>
                 <input
                   className="input-field"
