@@ -4,7 +4,11 @@ function pickFirst(...values) {
 
 function pickEntityId(item, keys = []) {
   if (!item || typeof item !== "object") return null;
-  const candidates = keys.flatMap((key) => [item[key], item[`${key}Id`], item[`${key}_id`]]);
+  const candidates = keys.flatMap((key) => [
+    item[key],
+    item[`${key}Id`],
+    item[`${key}_id`],
+  ]);
   return pickFirst(item.id, item.Id, item.ID, ...candidates, null);
 }
 
@@ -23,7 +27,9 @@ function normalizeSummary(resume) {
   const summaries = asArray(resume?.summaries);
   const firstSummary = summaries[0] || null;
   const summaryObject =
-    typeof resume?.summary === "object" && resume.summary ? resume.summary : null;
+    typeof resume?.summary === "object" && resume.summary
+      ? resume.summary
+      : null;
   const source = firstSummary || summaryObject;
   const summaryText = pickFirst(
     typeof resume?.summary === "string" ? resume.summary : undefined,
@@ -40,7 +46,9 @@ function normalizeSummary(resume) {
 
 function normalizeProfiles(resume) {
   const rawProfiles = pickFirst(resume?.profiles, resume?.profile);
-  const raw = Array.isArray(rawProfiles) ? rawProfiles[0] || {} : rawProfiles || {};
+  const raw = Array.isArray(rawProfiles)
+    ? rawProfiles[0] || {}
+    : rawProfiles || {};
   return {
     id: pickEntityId(raw, ["profile"]),
     userId: pickFirst(raw.userId, raw.user_id, raw.UserId, null),
@@ -101,12 +109,24 @@ export function normalizeResumeData(payload) {
     })),
     educations: asArray(resume.educations).map((item) => ({
       id: pickEntityId(item, ["education"]),
-      degreeLevel: typeof item.degreeLevel === "number" ? item.degreeLevel : (item.degreeLevelId || ""),
-      degreeLevelName: item.degreeLevelName || (typeof item.degreeLevel === "string" ? item.degreeLevel : ""),
-      stream: typeof item.stream === "number" ? item.stream : (item.streamId || ""),
-      streamName: item.streamName || (typeof item.stream === "string" ? item.stream : ""),
-      university: typeof item.university === "number" ? item.university : (item.universityId || ""),
-      universityName: item.universityName || (typeof item.university === "string" ? item.university : ""),
+      degreeLevel:
+        typeof item.degreeLevel === "number"
+          ? item.degreeLevel
+          : item.degreeLevelId || "",
+      degreeLevelName:
+        item.degreeLevelName ||
+        (typeof item.degreeLevel === "string" ? item.degreeLevel : ""),
+      stream:
+        typeof item.stream === "number" ? item.stream : item.streamId || "",
+      streamName:
+        item.streamName || (typeof item.stream === "string" ? item.stream : ""),
+      university:
+        typeof item.university === "number"
+          ? item.university
+          : item.universityId || "",
+      universityName:
+        item.universityName ||
+        (typeof item.university === "string" ? item.university : ""),
       fromDate: item.fromDate || "",
       toDate: item.toDate || "",
       cgpa: pickFirst(item.cgpa, ""),
@@ -130,7 +150,8 @@ export function normalizeResumeData(payload) {
       id: pickEntityId(item, ["certification"]),
       courseName: item.courseName || "",
       issuedBy: item.issuedBy || "",
-      certificateURL: pickFirst(item.certificateURL, item.certificateUrl, "") || "",
+      certificateURL:
+        pickFirst(item.certificateURL, item.certificateUrl, "") || "",
       isPublic: item.isPublic,
     })),
     languages: asArray(resume.languages).map((item) => ({
@@ -181,19 +202,18 @@ export function mapResumeToPreview(data) {
     })),
     education: data.educations.map((education) => ({
       degree:
-        typeof education.stream === "object"
-          ? education.stream?.name || "Degree"
-          : String(education.stream || "Degree"),
-      institution:
-        typeof education.university === "object"
-          ? education.university?.name || "University"
-          : String(education.university || "University"),
+        education.degreeLevelName && education.streamName
+          ? `${education.degreeLevelName} — ${education.streamName}`
+          : education.degreeLevelName || education.streamName || "Degree",
+      institution: education.universityName || "University",
       duration: withDateRange(education.fromDate, education.toDate),
     })),
     skills: data.skills.map((skill) => skill.skillName).filter(Boolean),
     achievements: data.achievements.map((achievement) => ({
       title: achievement.achievementName,
-      description: achievement.date ? `${achievement.achievementName} (${achievement.date})` : achievement.achievementName,
+      description: achievement.date
+        ? `${achievement.achievementName} (${achievement.date})`
+        : achievement.achievementName,
     })),
     certifications: data.certifications.map((certification) => ({
       title: certification.courseName,
