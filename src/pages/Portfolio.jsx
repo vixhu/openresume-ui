@@ -6,13 +6,41 @@ import { useTemplates } from "../hooks/useResume";
 import "./Portfolio.css";
 
 const DETAIL_OPTIONS = [
-  { key: "summary", label: "Summary", description: "About section and intro text" },
-  { key: "skills", label: "Skills", description: "Skills and technologies list" },
-  { key: "experience", label: "Experience", description: "Work experience timeline" },
-  { key: "projects", label: "Projects", description: "Featured projects and links" },
-  { key: "education", label: "Education", description: "Education and qualifications" },
-  { key: "achievements", label: "Achievements", description: "Awards and highlights" },
-  { key: "certifications", label: "Certifications", description: "Courses and certificates" },
+  {
+    key: "summary",
+    label: "Summary",
+    description: "About section and intro text",
+  },
+  {
+    key: "skills",
+    label: "Skills",
+    description: "Skills and technologies list",
+  },
+  {
+    key: "experience",
+    label: "Experience",
+    description: "Work experience timeline",
+  },
+  {
+    key: "projects",
+    label: "Projects",
+    description: "Featured projects and links",
+  },
+  {
+    key: "education",
+    label: "Education",
+    description: "Education and qualifications",
+  },
+  {
+    key: "achievements",
+    label: "Achievements",
+    description: "Awards and highlights",
+  },
+  {
+    key: "certifications",
+    label: "Certifications",
+    description: "Courses and certificates",
+  },
 ];
 
 const DEFAULT_VISIBILITY = DETAIL_OPTIONS.reduce((acc, option) => {
@@ -58,23 +86,28 @@ export default function Portfolio() {
   const { data: templatesData, isLoading: templatesLoading } = useTemplates();
   const [selectedTemplateId, setSelectedTemplateId] = useState(null);
   const [visibleSections, setVisibleSections] = useState(DEFAULT_VISIBILITY);
-  const currentTemplateId = selectedTemplateId ?? (Number(resume?.templateId) || 1);
+  const currentTemplateId =
+    selectedTemplateId ?? (Number(resume?.templateId) || 1);
 
   const templates = useMemo(() => {
     if (!templatesData) return FALLBACK_TEMPLATES;
-    
-    const templateList = Array.isArray(templatesData) ? templatesData : templatesData.data || [];
+
+    const templateList = Array.isArray(templatesData)
+      ? templatesData
+      : templatesData.data || [];
     if (templateList.length === 0) return FALLBACK_TEMPLATES;
 
     return templateList.map((template) => ({
       id: template.id,
       name: template.name || "Template",
       description: template.description || "",
-      image: template.preview_image ? `${window.location.origin}${template.preview_image}` : createTemplatePreview(
-        template.name || "Template",
-        "#4f46e5",
-        "#eef2ff"
-      ),
+      image: template.preview_image
+        ? `${window.location.origin}${template.preview_image}`
+        : createTemplatePreview(
+            template.name || "Template",
+            "#4f46e5",
+            "#eef2ff",
+          ),
       templatePath: template.template_path,
     }));
   }, [templatesData]);
@@ -94,7 +127,9 @@ export default function Portfolio() {
   };
 
   const handleSave = () => {
-    toast.success("Portfolio UI is ready. Connect this action to your save API.");
+    toast.success(
+      "Portfolio UI is ready. Connect this action to your save API.",
+    );
   };
 
   if (isLoading || templatesLoading) {
@@ -121,7 +156,9 @@ export default function Portfolio() {
       <div className="portfolio-header">
         <div>
           <h1>Portfolio</h1>
-          <p>Select a template and control which sections are shown publicly.</p>
+          <p>
+            Select a template and control which sections are shown publicly.
+          </p>
         </div>
         <span className="portfolio-visible-count">
           {visibleCount}/{DETAIL_OPTIONS.length} sections visible
@@ -186,11 +223,15 @@ export default function Portfolio() {
                   <p>{option.description}</p>
                 </div>
                 <div className="portfolio-toggle-side">
-                  <span className={`portfolio-eye-badge ${isVisible ? "is-visible" : ""}`}>
+                  <span
+                    className={`portfolio-eye-badge ${isVisible ? "is-visible" : ""}`}
+                  >
                     {isVisible ? <Eye size={13} /> : <EyeOff size={13} />}
                     {isVisible ? "Visible" : "Hidden"}
                   </span>
-                  <span className={`portfolio-switch ${isVisible ? "is-on" : ""}`}>
+                  <span
+                    className={`portfolio-switch ${isVisible ? "is-on" : ""}`}
+                  >
                     <span className="portfolio-switch-thumb" />
                   </span>
                 </div>

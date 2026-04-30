@@ -7,13 +7,29 @@ import "./PortfolioItems.css";
 const getItemTitle = (categoryName, item) => {
   if (item.summary) return "Summary Content";
   if (item.projectName) return item.projectName;
-  if (item.jobRole) return `${item.jobRole}${item.company ? ` at ${item.company}` : ''}`;
+  if (item.jobRole)
+    return `${item.jobRole}${item.company ? ` at ${item.company}` : ""}`;
   if (item.skillName) return item.skillName;
-  if (item.degreeLevel) return `${item.degreeLevel}${item.university ? ` at ${item.university}` : ''}`;
+  if (item.degreeLevel)
+    return `${item.degreeLevel}${item.university ? ` at ${item.university}` : ""}`;
   if (item.achievementName) return item.achievementName;
   if (item.courseName) return item.courseName;
   if (categoryName === "Profile") return "Profile Details";
   return item.title || item.name || "Item";
+};
+
+const getTableName = (categoryName) => {
+  const map = {
+    summary: "summaries",
+    experience: "experiences",
+    projects: "projects",
+    profile: "profiles",
+    skills: "skills",
+    education: "educations",
+    achievements: "achievements",
+    certifications: "certifications",
+  };
+  return map[categoryName.toLowerCase()] || categoryName.toLowerCase();
 };
 
 export default function PortfolioItems() {
@@ -28,11 +44,22 @@ export default function PortfolioItems() {
     const items = Array.isArray(itemsData) ? itemsData : itemsData.data || [];
     if (!Array.isArray(items)) return [];
 
-    return items.map((category) => ({
-      id: category.id,
-      categoryName: category.category_name || category.name || "Category",
-      subsections: Array.isArray(category.subsections) ? category.subsections : [],
-    }));
+    return items
+      .filter((category) => {
+        const name = (
+          category.category_name ||
+          category.name ||
+          ""
+        ).toLowerCase();
+        return name !== "summary" && name !== "profile";
+      })
+      .map((category) => ({
+        id: category.id,
+        categoryName: category.category_name || category.name || "Category",
+        subsections: Array.isArray(category.subsections)
+          ? category.subsections
+          : [],
+      }));
   }, [itemsData]);
 
   const toggleCategory = (categoryId) => {
@@ -44,20 +71,21 @@ export default function PortfolioItems() {
 
   const toggleItemVisibility = (category, subsection) => {
     const key = `${category.id}-${subsection.id}`;
-    
-    const isCurrentlyVisible = visibleItemsOverride[key] !== undefined 
-      ? visibleItemsOverride[key] 
-      : (subsection.is_public !== false);
-    
+
+    const isCurrentlyVisible =
+      visibleItemsOverride[key] !== undefined
+        ? visibleItemsOverride[key]
+        : subsection.is_public !== false;
+
     const newIsVisible = !isCurrentlyVisible;
-    
+
     setVisibleItemsOverride((prev) => ({
       ...prev,
       [key]: newIsVisible,
     }));
-    
+
     toggleVisibility({
-      section: category.categoryName.toLowerCase(),
+      section: getTableName(category.categoryName),
       itemId: subsection.id,
       isPublic: newIsVisible,
     });
@@ -86,8 +114,8 @@ export default function PortfolioItems() {
     <div className="portfolio-items-page">
       <div className="portfolio-items-header">
         <div>
-          <h1>Portfolio items</h1>
-          <p>Control which items are shown on your public portfolio.</p>
+          <h1>Portfolio Items</h1>
+          <p>Curate what appears on your public portfolio.</p>
         </div>
       </div>
 
@@ -110,17 +138,23 @@ export default function PortfolioItems() {
                   <div className="portfolio-items-subsections">
                     {category.subsections.map((subsection) => {
                       const key = `${category.id}-${subsection.id}`;
-                      const isVisible = visibleItemsOverride[key] !== undefined 
-                        ? visibleItemsOverride[key] 
-                        : (subsection.is_public !== false);
-                      const title = getItemTitle(category.categoryName, subsection);
-                      
+                      const isVisible =
+                        visibleItemsOverride[key] !== undefined
+                          ? visibleItemsOverride[key]
+                          : subsection.is_public !== false;
+                      const title = getItemTitle(
+                        category.categoryName,
+                        subsection,
+                      );
+
                       return (
                         <button
                           type="button"
                           key={subsection.id}
                           className="portfolio-items-row"
-                          onClick={() => toggleItemVisibility(category, subsection)}
+                          onClick={() =>
+                            toggleItemVisibility(category, subsection)
+                          }
                         >
                           <div className="portfolio-items-meta">
                             <h4>{title}</h4>
@@ -129,11 +163,19 @@ export default function PortfolioItems() {
                             )}
                           </div>
                           <div className="portfolio-items-side">
-                            <span className={`portfolio-items-eye-badge ${isVisible ? "is-visible" : ""}`}>
-                              {isVisible ? <Eye size={13} /> : <EyeOff size={13} />}
+                            <span
+                              className={`portfolio-items-eye-badge ${isVisible ? "is-visible" : ""}`}
+                            >
+                              {isVisible ? (
+                                <Eye size={13} />
+                              ) : (
+                                <EyeOff size={13} />
+                              )}
                               {isVisible ? "Visible" : "Hidden"}
                             </span>
-                            <span className={`portfolio-items-switch ${isVisible ? "is-on" : ""}`}>
+                            <span
+                              className={`portfolio-items-switch ${isVisible ? "is-on" : ""}`}
+                            >
                               <span className="portfolio-items-switch-thumb" />
                             </span>
                           </div>

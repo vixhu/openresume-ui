@@ -25,7 +25,7 @@ const NAV = [
         to: "/dashboard/portfolio",
         submenu: [
           { label: "Templates", to: "/dashboard/portfolio/templates" },
-          { label: "Portfolio items", to: "/dashboard/portfolio/items" },
+          { label: "Portfolio Items", to: "/dashboard/portfolio/items" },
         ],
       },
       { label: "Curate resume", icon: Wand2, to: "/dashboard/curate" },
@@ -72,7 +72,11 @@ export default function Sidebar({ user, onLogout }) {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((prev) => !prev)}
         >
-          {menuOpen ? <X size={18} strokeWidth={2} /> : <Menu size={18} strokeWidth={2} />}
+          {menuOpen ? (
+            <X size={18} strokeWidth={2} />
+          ) : (
+            <Menu size={18} strokeWidth={2} />
+          )}
         </button>
       </div>
 
@@ -88,7 +92,9 @@ export default function Sidebar({ user, onLogout }) {
                       <button
                         type="button"
                         className={`nav-item nav-item--expandable${expandedMenu === to ? " is-expanded" : ""}`}
-                        onClick={() => setExpandedMenu(expandedMenu === to ? null : to)}
+                        onClick={() =>
+                          setExpandedMenu(expandedMenu === to ? null : to)
+                        }
                       >
                         <Icon size={15} strokeWidth={1.6} />
                         {label}
