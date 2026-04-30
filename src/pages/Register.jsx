@@ -584,6 +584,7 @@ export default function RegisterPage() {
 
   const [filteredUniversities, setFilteredUniversities] = useState([]); 
   const [activeEduIndex, setActiveEduIndex] = useState(null); // To track which education entry is being searched
+  const eduSearchTimer = useRef(null);
   // form data
   const [data, setData] = useState({
     username: "",
@@ -707,23 +708,28 @@ export default function RegisterPage() {
     }
 
     if (id === "experience") {
-      // duplicate check
-      const expKeys = data.experiences.map(
-        (exp) =>
-          `${exp.company.trim().toLowerCase()}|${exp.jobRole.trim().toLowerCase()}|${exp.fromDate}`,
+      const hasAnyExpData = data.experiences.some(
+        (exp) => exp.company.trim() || exp.jobRole.trim() || exp.fromDate
       );
-      expKeys.forEach((key, i) => {
-        if (expKeys.indexOf(key) !== i && key !== "||")
-          e[`exp_${i}_duplicate`] =
-            "This experience entry appears to be a duplicate.";
-      });
-      data.experiences.forEach((exp, i) => {
-        if (!exp.company.trim()) e[`exp_${i}_company`] = "Company is required";
-        if (!exp.jobRole.trim()) e[`exp_${i}_jobRole`] = "Job role is required";
-        if (!exp.fromDate) e[`exp_${i}_fromDate`] = "Start date is required";
-        if (exp.toDate && exp.fromDate && exp.toDate < exp.fromDate)
-          e[`exp_${i}_toDate`] = "End date cannot be before start date";
-      });
+      if (hasAnyExpData) {
+        // duplicate check
+        const expKeys = data.experiences.map(
+          (exp) =>
+            `${exp.company.trim().toLowerCase()}|${exp.jobRole.trim().toLowerCase()}|${exp.fromDate}`,
+        );
+        expKeys.forEach((key, i) => {
+          if (expKeys.indexOf(key) !== i && key !== "||")
+            e[`exp_${i}_duplicate`] =
+              "This experience entry appears to be a duplicate.";
+        });
+        data.experiences.forEach((exp, i) => {
+          if (!exp.company.trim()) e[`exp_${i}_company`] = "Company is required";
+          if (!exp.jobRole.trim()) e[`exp_${i}_jobRole`] = "Job role is required";
+          if (!exp.fromDate) e[`exp_${i}_fromDate`] = "Start date is required";
+          if (exp.toDate && exp.fromDate && exp.toDate < exp.fromDate)
+            e[`exp_${i}_toDate`] = "End date cannot be before start date";
+        });
+      }
     }
 
     if (id === "projects") {
@@ -755,23 +761,28 @@ export default function RegisterPage() {
     }
 
     if (id === "education") {
-      // duplicate check
-      const eduKeys = data.educations.map(
-        (edu) =>
-          `${edu.university}|${edu.degreeLevel}|${edu.stream}|${edu.fromDate}`,
+      const hasAnyEduData = data.educations.some(
+        (edu) => edu.university || edu.degreeLevel || edu.fromDate || edu.stream
       );
-      eduKeys.forEach((key, i) => {
-        if (eduKeys.indexOf(key) !== i && key !== "|||")
-          e[`edu_${i}_duplicate`] =
-            "This education entry appears to be a duplicate.";
-      });
-      data.educations.forEach((edu, i) => {
-        if (!edu.university)
-          e[`edu_${i}_university`] = "University selection is required";
-        if (!edu.degreeLevel) e[`edu_${i}_degree`] = "Degree level is required";
-        if (edu.toDate && edu.fromDate && edu.toDate < edu.fromDate)
-          e[`edu_${i}_toDate`] = "End date cannot be before start date";
-      });
+      if (hasAnyEduData) {
+        // duplicate check
+        const eduKeys = data.educations.map(
+          (edu) =>
+            `${edu.university}|${edu.degreeLevel}|${edu.stream}|${edu.fromDate}`,
+        );
+        eduKeys.forEach((key, i) => {
+          if (eduKeys.indexOf(key) !== i && key !== "|||")
+            e[`edu_${i}_duplicate`] =
+              "This education entry appears to be a duplicate.";
+        });
+        data.educations.forEach((edu, i) => {
+          if (!edu.university)
+            e[`edu_${i}_university`] = "University selection is required";
+          if (!edu.degreeLevel) e[`edu_${i}_degree`] = "Degree level is required";
+          if (edu.toDate && edu.fromDate && edu.toDate < edu.fromDate)
+            e[`edu_${i}_toDate`] = "End date cannot be before start date";
+        });
+      }
     }
 
     if (id === "skills") {
@@ -850,20 +861,33 @@ export default function RegisterPage() {
         firstname: data.firstname,
         lastname: data.lastname,
         summary: data.summary,
-        experiences: data.experiences,
-        projects: data.projects,
-        educations: data.educations.map(edu => {
-          const { universityName, ...rest } = edu;
-          return {
-            ...rest,
-            university: edu.university ? parseInt(edu.university, 10) : null,
-            degreeLevel: edu.degreeLevel ? parseInt(edu.degreeLevel, 10) : null,
-            stream: edu.stream ? parseInt(edu.stream, 10) : null,
-          };
-        }),
+        experiences: data.experiences.filter(
+          (exp) => exp.company.trim() || exp.jobRole.trim() || exp.fromDate
+        ),
+        projects: data.projects.filter(
+          (p) => p.projectName.trim() || p.description.trim() || p.fromDate
+        ).map(p => ({
+          ...p,
+          projectURL: p.projectURL?.trim() || null,
+        })),
+        educations: data.educations
+          .filter((edu) => edu.university || edu.degreeLevel || edu.fromDate || edu.stream)
+          .map(edu => {
+            const { universityName, ...rest } = edu;
+            return {
+              ...rest,
+              university: edu.university ? parseInt(edu.university, 10) : null,
+              degreeLevel: edu.degreeLevel ? parseInt(edu.degreeLevel, 10) : null,
+              stream: edu.stream ? parseInt(edu.stream, 10) : null,
+              cgpa: edu.cgpa?.trim() ? parseFloat(edu.cgpa) : null,
+            };
+          }),
         skills: data.skills.map((s) => ({ skillName: s })),
-        achievements: data.achievements.filter((a) => a.achievementName),
-        certifications: data.certifications.filter((c) => c.courseName),
+        achievements: data.achievements.filter((a) => a.achievementName?.trim()),
+        certifications: data.certifications.filter((c) => c.courseName?.trim()).map(c => ({
+          ...c,
+          certificateURL: c.certificateURL?.trim() || null,
+        })),
         profiles: data.profiles,
       },
     };
@@ -1044,12 +1068,20 @@ export default function RegisterPage() {
       return (
         <Field
           label="Summary / Bio"
+          required
           error={errors.summary}
           hint="Keep it to 2–4 sentences highlighting your expertise and goals."
         >
           <Textarea
             value={data.summary}
-            onChange={(e) => set("summary", e.target.value.slice(0, 150))}
+            onChange={(e) => {
+              set("summary", e.target.value.slice(0, 150));
+              setErrors((prev) => {
+                const newErrs = { ...prev };
+                delete newErrs.summary;
+                return newErrs;
+              });
+            }}
             placeholder="Passionate software engineer with 3+ years building scalable web applications…"
             autoFocus
             className={errors.summary ? "error" : ""}
@@ -1080,7 +1112,7 @@ export default function RegisterPage() {
                   )}
                 </div>
                 <div className="rg-field-row">
-                  <Field label="Company" error={errors[`exp_${i}_company`]}>
+                  <Field label="Company" optional error={errors[`exp_${i}_company`]}>
                     <Input
                       value={exp.company}
                       onChange={(e) =>
@@ -1096,7 +1128,7 @@ export default function RegisterPage() {
                       className={errors[`exp_${i}_company`] ? "error" : ""}
                     />
                   </Field>
-                  <Field label="Job Role" error={errors[`exp_${i}_jobRole`]}>
+                  <Field label="Job Role" optional error={errors[`exp_${i}_jobRole`]}>
                     <Input
                       value={exp.jobRole}
                       onChange={(e) =>
@@ -1129,7 +1161,7 @@ export default function RegisterPage() {
                   />
                 </Field>
                 <div className="rg-field-row">
-                  <Field label="From" error={errors[`exp_${i}_fromDate`]}>
+                  <Field label="From" optional error={errors[`exp_${i}_fromDate`]}>
                     <Input
                       type="date"
                       value={exp.fromDate}
@@ -1210,7 +1242,7 @@ export default function RegisterPage() {
                     </button>
                   )}
                 </div>
-                <Field label="Project Name" error={errors[`proj_${i}_name`]}>
+                <Field label="Project Name" optional error={errors[`proj_${i}_name`]}>
                   <Input
                     value={proj.projectName}
                     onChange={(e) =>
@@ -1242,7 +1274,7 @@ export default function RegisterPage() {
                     />
                   </Field>
                   <div className="rg-field-row">
-                    <Field label="From" error={errors[`proj_${i}_fromDate`]}>
+                    <Field label="From" optional error={errors[`proj_${i}_fromDate`]}>
                       <Input
                         type="date"
                         value={proj.fromDate}
@@ -1271,6 +1303,7 @@ export default function RegisterPage() {
                 </div>
                 <Field
                   label="Description"
+                  optional
                   error={errors[`proj_${i}_description`]}
                 >
                   <Textarea
@@ -1328,6 +1361,7 @@ export default function RegisterPage() {
                 </div>
                 <Field
                   label="University / Institution"
+                  optional
                   error={errors[`edu_${i}_university`]}
                 >
                   <div style={{ position: "relative" }}>
@@ -1342,14 +1376,17 @@ export default function RegisterPage() {
                         });
                         setActiveEduIndex(i);
 
+                        clearTimeout(eduSearchTimer.current);
                         if (val.length > 1) {
-                          api.get(`/profiles/university?search=${encodeURIComponent(val)}`)
-                            .then((r) => {
-                              if (r.data && r.data.universities) {
-                                setFilteredUniversities(r.data.universities);
-                              }
-                            })
-                            .catch(() => {});
+                          eduSearchTimer.current = setTimeout(() => {
+                            api.get(`/profiles/university?search=${encodeURIComponent(val)}`)
+                              .then((r) => {
+                                if (r.data && r.data.universities) {
+                                  setFilteredUniversities(r.data.universities);
+                                }
+                              })
+                              .catch(() => {});
+                          }, 300);
                         } else {
                           setFilteredUniversities([]);
                         }
@@ -1394,7 +1431,7 @@ export default function RegisterPage() {
                   </div>
                 </Field>
                 <div className="rg-field-row">
-                  <Field label="Degree Level" error={errors[`edu_${i}_degree`]}>
+                  <Field label="Degree Level" optional error={errors[`edu_${i}_degree`]}>
                     <select
                       className={`rg-input ${errors[`edu_${i}_degree`] ? "error" : ""}`}
                       value={edu.degreeLevel}
@@ -1440,7 +1477,7 @@ export default function RegisterPage() {
                   </Field>
                 </div>
                 <div className="rg-field-row">
-                  <Field label="From" error={errors[`edu_${i}_fromDate`]}>
+                  <Field label="From" optional error={errors[`edu_${i}_fromDate`]}>
                     <Input
                       type="date"
                       value={edu.fromDate}
