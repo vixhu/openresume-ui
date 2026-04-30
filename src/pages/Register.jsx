@@ -538,12 +538,13 @@ function emptyCertification() {
 
 // ─── sub-components ──────────────────────────────────────────────────────────
 
-function Field({ label, optional, error, hint, children }) {
+function Field({ label, optional, required, error, hint, children }) {
   return (
     <div className="rg-field">
       {label && (
         <label className="rg-label">
           {label}
+          {required && <span style={{ color: "#e53e3e", marginLeft: "4px" }}>*</span>}
           {optional && <span className="rg-label-opt">(optional)</span>}
         </label>
       )}
@@ -957,6 +958,7 @@ export default function RegisterPage() {
       return (
         <Field
           label="Username"
+          required
           // Priority: 1. Manual validation error, 2. Live API error
           error={errors.username || usernameError}
           hint="Only letters, numbers, and underscores."
@@ -964,10 +966,13 @@ export default function RegisterPage() {
           <Input
             value={data.username}
             onChange={(e) => {
-              const filtered = e.target.value
-                .toLowerCase()
-                .replace(/[^a-z0-9_]/g, "");
+              const filtered = e.target.value.replace(/[^a-zA-Z0-9_]/g, "");
               set("username", filtered.slice(0, 16));
+              setErrors((prev) => {
+                const newErrs = { ...prev };
+                delete newErrs.username;
+                return newErrs;
+              });
             }}
             placeholder="e.g. vichu"
             autoFocus
