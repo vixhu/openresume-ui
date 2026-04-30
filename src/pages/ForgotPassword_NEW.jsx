@@ -203,7 +203,7 @@ export default function ForgotPassword() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="input-field"
-              placeholder="you@example.com"
+              placeholder="steve@apple.com"
               required
             />
             {error ? (

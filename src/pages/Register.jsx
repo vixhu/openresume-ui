@@ -580,7 +580,7 @@ export default function RegisterPage() {
 
   // password policy check
   const [pwPolicyStatus, setPwPolicyStatus] = useState("idle");
-  const [pwPolicyError, setPwPolicyError] = useState("");
+  const [pwPolicyErrors, setPwPolicyErrors] = useState([]);
   const pwTimer = useRef(null);
 
   // education dropdown options
@@ -697,7 +697,7 @@ export default function RegisterPage() {
   useEffect(() => {
     if (!data.password) {
       setPwPolicyStatus("idle");
-      setPwPolicyError("");
+      setPwPolicyErrors([]);
       return;
     }
     setPwPolicyStatus("checking");
@@ -711,22 +711,22 @@ export default function RegisterPage() {
         
         if (res.data?.is_valid) {
           setPwPolicyStatus("ok");
-          setPwPolicyError("");
+          setPwPolicyErrors([]);
         } else {
           setPwPolicyStatus("error");
           const msgs = res.data?.errors;
-          setPwPolicyError(
+          setPwPolicyErrors(
             Array.isArray(msgs) && msgs.length > 0
-              ? msgs[0]
-              : "Password does not meet policy requirements"
+              ? msgs
+              : ["Password does not meet policy requirements"]
           );
         }
       } catch (err) {
         if (currentPw !== data.password) return;
         setPwPolicyStatus("error");
-        setPwPolicyError(
+        setPwPolicyErrors([
           err.response?.data?.detail || err.response?.data?.message || "Password does not meet policy requirements"
-        );
+        ]);
       }
     }, 600);
     return () => clearTimeout(pwTimer.current);
@@ -869,7 +869,7 @@ export default function RegisterPage() {
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
         e.email = "Enter a valid email";
       if (!data.password) e.password = "Password is required";
-      else if (pwPolicyStatus === "error") e.password = pwPolicyError;
+      else if (pwPolicyStatus === "error") e.password = pwPolicyErrors[0];
       else if (data.password.length < 8) e.password = "Minimum 8 characters";
     }
 
@@ -2004,9 +2004,40 @@ export default function RegisterPage() {
                   ))}
                 </div>
                 <div className="rg-hint">
-                  {pwPolicyStatus === "checking" && "Checking password..."}
-                  {pwPolicyStatus === "error" && <span style={{ color: "#e53e3e" }}>{pwPolicyError}</span>}
-                  {pwPolicyStatus === "idle" && `${pwLabel} password`}
+                  <div style={{ 
+                    display: "grid", 
+                    gridTemplateColumns: "1fr 1fr", 
+                    gap: "8px 16px",
+                    marginTop: "8px"
+                  }}>
+                    {[
+                      { id: 'len', label: '8+ Characters', match: ['length', 'character', '8'] },
+                      { id: 'up', label: 'Uppercase', match: ['uppercase'] },
+                      { id: 'low', label: 'Lowercase', match: ['lowercase'] },
+                      { id: 'spec', label: 'Digit or Special', match: ['digit', 'number', 'special', 'symbol'] }
+                    ].map(p => {
+                      const isError = pwPolicyStatus === "error" && pwPolicyErrors.some(err => 
+                        p.match.some(m => err.toLowerCase().includes(m))
+                      );
+                      const isPass = pwPolicyStatus === "ok" || (pwPolicyStatus === "error" && !isError);
+                      const color = isPass ? "#10b981" : (pwPolicyStatus === "error" ? "#ef4444" : "var(--gray)");
+                      
+                      return (
+                        <div key={p.id} style={{ 
+                          display: 'flex', 
+                          alignItems: 'center', 
+                          gap: '6px', 
+                          fontSize: '11px',
+                          color: color,
+                          fontWeight: isPass ? 500 : 400,
+                          transition: 'color 0.2s'
+                        }}>
+                          <span style={{ fontSize: '10px' }}>{isPass ? "✓" : "●"}</span>
+                          {p.label}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </>
             )}

@@ -222,7 +222,13 @@ export default function ForgotPassword() {
                 required
               />
               {error ? (
-                <div style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "#9b1c1c" }}>
+                <div
+                  style={{
+                    marginTop: "0.5rem",
+                    fontSize: "0.8rem",
+                    color: "#9b1c1c",
+                  }}
+                >
                   {error}
                 </div>
               ) : null}
@@ -365,12 +371,18 @@ export default function ForgotPassword() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="input-field"
                 style={{ paddingLeft: "3rem" }}
-                placeholder="you@example.com"
+                placeholder="steve@apple.com"
                 required
               />
             </div>
             {error ? (
-              <div style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "#9b1c1c" }}>
+              <div
+                style={{
+                  marginTop: "0.5rem",
+                  fontSize: "0.8rem",
+                  color: "#9b1c1c",
+                }}
+              >
                 {error}
               </div>
             ) : null}
