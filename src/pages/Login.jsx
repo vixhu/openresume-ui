@@ -471,8 +471,6 @@ export default function Login() {
               {error && <div className="login-field-error">⚠ {error}</div>}
             </div>
 
-
-
             {/* SUBMIT */}
             <button type="submit" className="login-cta" disabled={isLoading}>
               {isLoading ? (
@@ -524,7 +522,7 @@ export default function Login() {
 
         {/* FOOTER */}
         <div className="login-footer" style={{ marginTop: 20 }}>
-          © 2025 OpenResume · <a href="#">Privacy</a> · <a href="#">Terms</a> ·{" "}
+          © 2026 OpenResume · <a href="#">Privacy</a> · <a href="#">Terms</a> ·{" "}
           <a href="#">Help</a>
         </div>
       </div>

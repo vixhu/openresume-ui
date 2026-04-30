@@ -1156,7 +1156,7 @@ export default function LandingPage() {
         </div>
         <div className="lp-footer-bottom">
           <div className="lp-footer-copy">
-            © 2025 OpenResume. All rights reserved.
+            © 2026 OpenResume. All rights reserved.
           </div>
           <div className="lp-footer-links">
             <a href="#">Twitter</a>
