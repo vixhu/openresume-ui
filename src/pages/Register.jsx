@@ -538,9 +538,9 @@ function emptyCertification() {
 
 // ─── sub-components ──────────────────────────────────────────────────────────
 
-function Field({ label, optional, required, error, hint, children }) {
+function Field({ label, optional, required, error, hint, style, children }) {
   return (
-    <div className="rg-field">
+    <div className="rg-field" style={style}>
       {label && (
         <label className="rg-label">
           {label}
@@ -578,12 +578,19 @@ export default function RegisterPage() {
   const usernameTimer = useRef(null);
   const [usernameError, setUsernameError] = useState("");
 
+  // password policy check
+  const [pwPolicyStatus, setPwPolicyStatus] = useState("idle");
+  const [pwPolicyError, setPwPolicyError] = useState("");
+  const pwTimer = useRef(null);
+
   // education dropdown options
   const [degreeLevels, setDegreeLevels] = useState([]);
   const [streams, setStreams] = useState([]);
 
   const [filteredUniversities, setFilteredUniversities] = useState([]); 
   const [activeEduIndex, setActiveEduIndex] = useState(null); // To track which education entry is being searched
+  const [activeDegreeIndex, setActiveDegreeIndex] = useState(null);
+  const [activeStreamIndex, setActiveStreamIndex] = useState(null);
   const eduSearchTimer = useRef(null);
   // form data
   const [data, setData] = useState({
@@ -610,7 +617,14 @@ export default function RegisterPage() {
     confirmPassword: "",
   });
 
-  const set = (key, val) => setData((prev) => ({ ...prev, [key]: val }));
+  const set = (key, val) => {
+    setData((prev) => ({ ...prev, [key]: val }));
+    setErrors((prev) => {
+      const newErrs = { ...prev };
+      delete newErrs[key];
+      return newErrs;
+    });
+  };
 
   // ── username debounce check ─────────────────────────────────────────────
   useEffect(() => {
@@ -667,6 +681,7 @@ export default function RegisterPage() {
 
   // ── password strength ───────────────────────────────────────────────────
   const pwStrength = (() => {
+    if (pwPolicyStatus === "ok") return 4;
     const p = data.password;
     let s = 0;
     if (p.length >= 8) s++;
@@ -676,8 +691,46 @@ export default function RegisterPage() {
     return s;
   })();
 
-  const pwLabel = ["", "Weak", "Fair", "Good", "Strong"][pwStrength];
-  const pwColor = ["", "weak", "medium", "medium", "strong"][pwStrength];
+  const pwLabel = pwPolicyStatus === "ok" ? "" : ["", "Weak", "Fair", "Good", "Strong"][pwStrength];
+  const pwColor = pwPolicyStatus === "ok" ? "strong" : ["", "weak", "medium", "medium", "strong"][pwStrength];
+
+  useEffect(() => {
+    if (!data.password) {
+      setPwPolicyStatus("idle");
+      setPwPolicyError("");
+      return;
+    }
+    setPwPolicyStatus("checking");
+    clearTimeout(pwTimer.current);
+
+    const currentPw = data.password;
+    pwTimer.current = setTimeout(async () => {
+      try {
+        const res = await api.post("/auth/password-policy-check", { password: currentPw });
+        if (currentPw !== data.password) return;
+        
+        if (res.data?.is_valid) {
+          setPwPolicyStatus("ok");
+          setPwPolicyError("");
+        } else {
+          setPwPolicyStatus("error");
+          const msgs = res.data?.errors;
+          setPwPolicyError(
+            Array.isArray(msgs) && msgs.length > 0
+              ? msgs[0]
+              : "Password does not meet policy requirements"
+          );
+        }
+      } catch (err) {
+        if (currentPw !== data.password) return;
+        setPwPolicyStatus("error");
+        setPwPolicyError(
+          err.response?.data?.detail || err.response?.data?.message || "Password does not meet policy requirements"
+        );
+      }
+    }, 600);
+    return () => clearTimeout(pwTimer.current);
+  }, [data.password]);
 
   // ── validation per step ─────────────────────────────────────────────────
   const validate = () => {
@@ -708,81 +761,68 @@ export default function RegisterPage() {
     }
 
     if (id === "experience") {
-      const hasAnyExpData = data.experiences.some(
-        (exp) => exp.company.trim() || exp.jobRole.trim() || exp.fromDate
+      // duplicate check
+      const expKeys = data.experiences.map(
+        (exp) =>
+          `${exp.company.trim().toLowerCase()}|${exp.jobRole.trim().toLowerCase()}|${exp.fromDate}`,
       );
-      if (hasAnyExpData) {
-        // duplicate check
-        const expKeys = data.experiences.map(
-          (exp) =>
-            `${exp.company.trim().toLowerCase()}|${exp.jobRole.trim().toLowerCase()}|${exp.fromDate}`,
-        );
-        expKeys.forEach((key, i) => {
-          if (expKeys.indexOf(key) !== i && key !== "||")
-            e[`exp_${i}_duplicate`] =
-              "This experience entry appears to be a duplicate.";
-        });
-        data.experiences.forEach((exp, i) => {
+      expKeys.forEach((key, i) => {
+        if (expKeys.indexOf(key) !== i && key !== "||")
+          e[`exp_${i}_duplicate`] = "This experience entry appears to be a duplicate.";
+      });
+      data.experiences.forEach((exp, i) => {
+        if (exp.company.trim() || exp.jobRole.trim() || exp.fromDate || exp.description?.trim()) {
           if (!exp.company.trim()) e[`exp_${i}_company`] = "Company is required";
           if (!exp.jobRole.trim()) e[`exp_${i}_jobRole`] = "Job role is required";
           if (!exp.fromDate) e[`exp_${i}_fromDate`] = "Start date is required";
+          if (!exp.description?.trim()) e[`exp_${i}_description`] = "Description is required";
           if (exp.toDate && exp.fromDate && exp.toDate < exp.fromDate)
             e[`exp_${i}_toDate`] = "End date cannot be before start date";
-        });
-      }
+        }
+      });
     }
 
     if (id === "projects") {
-      // Allow proceeding if all projects are empty (skills optional-like behavior for projects page)
-      const hasAnyProjectData = data.projects.some(
-        (p) => p.projectName.trim() || p.description.trim() || p.fromDate,
+      // duplicate check
+      const projKeys = data.projects.map(
+        (p) =>
+          `${p.projectName.trim().toLowerCase()}|${p.fromDate}|${p.description.trim().toLowerCase().slice(0, 30)}`,
       );
-      if (hasAnyProjectData) {
-        // duplicate check
-        const projKeys = data.projects.map(
-          (p) =>
-            `${p.projectName.trim().toLowerCase()}|${p.fromDate}|${p.description.trim().toLowerCase().slice(0, 30)}`,
-        );
-        projKeys.forEach((key, i) => {
-          if (projKeys.indexOf(key) !== i && key !== "||")
-            e[`proj_${i}_duplicate`] =
-              "This project entry appears to be a duplicate.";
-        });
-        data.projects.forEach((p, i) => {
-          if (!p.projectName.trim())
-            e[`proj_${i}_name`] = "Project name is required";
+      projKeys.forEach((key, i) => {
+        if (projKeys.indexOf(key) !== i && key !== "||")
+          e[`proj_${i}_duplicate`] = "This project entry appears to be a duplicate.";
+      });
+      data.projects.forEach((p, i) => {
+        if (p.projectName.trim() || p.description.trim() || p.fromDate || p.projectURL?.trim()) {
+          if (!p.projectName.trim()) e[`proj_${i}_name`] = "Project name is required";
           if (!p.fromDate) e[`proj_${i}_fromDate`] = "Start date is required";
-          if (!p.description.trim())
-            e[`proj_${i}_description`] = "Description is required";
+          if (!p.description.trim()) e[`proj_${i}_description`] = "Description is required";
           if (p.toDate && p.fromDate && p.toDate < p.fromDate)
             e[`proj_${i}_toDate`] = "End date cannot be before start date";
-        });
-      }
+        }
+      });
     }
 
     if (id === "education") {
-      const hasAnyEduData = data.educations.some(
-        (edu) => edu.university || edu.degreeLevel || edu.fromDate || edu.stream
+      // duplicate check
+      const eduKeys = data.educations.map(
+        (edu) =>
+          `${edu.university}|${edu.degreeLevel}|${edu.stream}|${edu.fromDate}`,
       );
-      if (hasAnyEduData) {
-        // duplicate check
-        const eduKeys = data.educations.map(
-          (edu) =>
-            `${edu.university}|${edu.degreeLevel}|${edu.stream}|${edu.fromDate}`,
-        );
-        eduKeys.forEach((key, i) => {
-          if (eduKeys.indexOf(key) !== i && key !== "|||")
-            e[`edu_${i}_duplicate`] =
-              "This education entry appears to be a duplicate.";
-        });
-        data.educations.forEach((edu, i) => {
-          if (!edu.university)
-            e[`edu_${i}_university`] = "University selection is required";
+      eduKeys.forEach((key, i) => {
+        if (eduKeys.indexOf(key) !== i && key !== "|||")
+          e[`edu_${i}_duplicate`] = "This education entry appears to be a duplicate.";
+      });
+      data.educations.forEach((edu, i) => {
+        if (edu.university || edu.degreeLevel || edu.stream || edu.fromDate || edu.cgpa?.trim() || edu.universityName?.trim()) {
+          if (!edu.university) e[`edu_${i}_university`] = "University selection is required";
           if (!edu.degreeLevel) e[`edu_${i}_degree`] = "Degree level is required";
+          if (!edu.stream) e[`edu_${i}_stream`] = "Stream is required";
+          if (!edu.fromDate) e[`edu_${i}_fromDate`] = "Start date is required";
           if (edu.toDate && edu.fromDate && edu.toDate < edu.fromDate)
             e[`edu_${i}_toDate`] = "End date cannot be before start date";
-        });
-      }
+        }
+      });
     }
 
     if (id === "skills") {
@@ -791,32 +831,36 @@ export default function RegisterPage() {
     }
 
     if (id === "achievements") {
-      // achievements are optional — only validate if something was filled in
-      const filled = data.achievements.filter((a) => a.achievementName.trim());
+      const filled = data.achievements.filter((a) => a.achievementName.trim() || a.date);
       const names = filled.map((a) => a.achievementName.trim().toLowerCase());
       data.achievements.forEach((ach, i) => {
-        if (!ach.achievementName.trim()) return;
-        const lower = ach.achievementName.trim().toLowerCase();
-        const firstIdx = data.achievements.findIndex(
-          (a) => a.achievementName.trim().toLowerCase() === lower,
-        );
-        if (firstIdx !== i)
-          e[`ach_${i}_duplicate`] = "This achievement is already added.";
+        if (ach.achievementName.trim() || ach.date) {
+          if (!ach.achievementName.trim()) e[`ach_${i}_name`] = "Achievement name is required";
+          if (!ach.date) e[`ach_${i}_date`] = "Date is required";
+          const lower = ach.achievementName.trim().toLowerCase();
+          const firstIdx = data.achievements.findIndex(
+            (a) => a.achievementName.trim().toLowerCase() === lower && lower !== "",
+          );
+          if (firstIdx !== i && lower !== "")
+            e[`ach_${i}_duplicate`] = "This achievement is already added.";
+        }
       });
     }
 
     if (id === "certifications") {
-      // certifications are optional — only validate if something was filled in
       data.certifications.forEach((cert, i) => {
-        if (!cert.courseName.trim()) return;
-        const key = `${cert.courseName.trim().toLowerCase()}|${cert.issuedBy.trim().toLowerCase()}`;
-        const firstIdx = data.certifications.findIndex(
-          (c) =>
-            `${c.courseName.trim().toLowerCase()}|${c.issuedBy.trim().toLowerCase()}` ===
-            key,
-        );
-        if (firstIdx !== i)
-          e[`cert_${i}_duplicate`] = "This certification is already added.";
+        if (cert.courseName.trim() || cert.issuedBy.trim() || cert.certificateURL?.trim()) {
+          if (!cert.courseName.trim()) e[`cert_${i}_name`] = "Course name is required";
+          if (!cert.issuedBy.trim()) e[`cert_${i}_issuedBy`] = "Issuer is required";
+          const key = `${cert.courseName.trim().toLowerCase()}|${cert.issuedBy.trim().toLowerCase()}`;
+          const firstIdx = data.certifications.findIndex(
+            (c) =>
+              `${c.courseName.trim().toLowerCase()}|${c.issuedBy.trim().toLowerCase()}` ===
+              key && key !== "|",
+          );
+          if (firstIdx !== i && key !== "|")
+            e[`cert_${i}_duplicate`] = "This certification is already added.";
+        }
       });
     }
 
@@ -825,9 +869,8 @@ export default function RegisterPage() {
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
         e.email = "Enter a valid email";
       if (!data.password) e.password = "Password is required";
+      else if (pwPolicyStatus === "error") e.password = pwPolicyError;
       else if (data.password.length < 8) e.password = "Minimum 8 characters";
-      if (data.password !== data.confirmPassword)
-        e.confirmPassword = "Passwords don't match";
     }
 
     setErrors(e);
@@ -888,7 +931,13 @@ export default function RegisterPage() {
           ...c,
           certificateURL: c.certificateURL?.trim() || null,
         })),
-        profiles: data.profiles,
+        profiles: {
+          mobile: data.profiles.mobile,
+          githubURL: data.profiles.githubURL ? `https://github.com/${data.profiles.githubURL}` : "",
+          linkedinURL: data.profiles.linkedinURL ? `https://linkedin.com/in/${data.profiles.linkedinURL}` : "",
+          twitterURL: data.profiles.twitterURL ? `https://x.com/${data.profiles.twitterURL}` : "",
+          behanceURL: data.profiles.behanceURL ? `https://behance.net/${data.profiles.behanceURL}` : "",
+        },
       },
     };
 
@@ -932,6 +981,17 @@ export default function RegisterPage() {
       newArr[idx] = { ...newArr[idx], [field]: val };
       return { ...prev, [key]: newArr };
     });
+    setErrors((prev) => {
+      const newErrs = { ...prev };
+      const pre3 = key.substring(0, 3);
+      const pre4 = key.substring(0, 4);
+      Object.keys(newErrs).forEach(errKey => {
+         if (errKey.startsWith(`${pre3}_${idx}_`) || errKey.startsWith(`${pre4}_${idx}_`)) {
+             delete newErrs[errKey];
+         }
+      });
+      return newErrs;
+    });
   };
 
   const updateArrFields = (key, idx, fields) => {
@@ -939,6 +999,17 @@ export default function RegisterPage() {
       const newArr = [...prev[key]];
       newArr[idx] = { ...newArr[idx], ...fields };
       return { ...prev, [key]: newArr };
+    });
+    setErrors((prev) => {
+      const newErrs = { ...prev };
+      const pre3 = key.substring(0, 3);
+      const pre4 = key.substring(0, 4);
+      Object.keys(newErrs).forEach(errKey => {
+         if (errKey.startsWith(`${pre3}_${idx}_`) || errKey.startsWith(`${pre4}_${idx}_`)) {
+             delete newErrs[errKey];
+         }
+      });
+      return newErrs;
     });
   };
   const addArr = (key, empty) => set(key, [...data[key], empty()]);
@@ -1313,16 +1384,16 @@ export default function RegisterPage() {
                         "projects",
                         i,
                         "description",
-                        e.target.value.slice(0, 500),
+                        e.target.value.slice(0, 2000),
                       )
                     }
                     placeholder="What did you build and what problems did it solve?"
                     rows={3}
-                    maxLength={500}
+                    maxLength={2000}
                     className={errors[`proj_${i}_description`] ? "error" : ""}
                   />
                   <div className="rg-hint" style={{ textAlign: "right" }}>
-                    {proj.description.length} / 500
+                    {proj.description.length} / 2000
                   </div>
                 </Field>
                 {errors[`proj_${i}_duplicate`] && (
@@ -1363,11 +1434,17 @@ export default function RegisterPage() {
                   label="University / Institution"
                   optional
                   error={errors[`edu_${i}_university`]}
+                  style={{ position: "relative", zIndex: 50 }}
                 >
-                  <div style={{ position: "relative" }}>
+                  <div style={{ position: "relative", zIndex: 50 }}>
                     <Input
                       placeholder="Search university / institution..."
                       value={edu.universityName || ""}
+                      onClick={() => {
+                        setActiveEduIndex(i);
+                        setActiveDegreeIndex(null);
+                        setActiveStreamIndex(null);
+                      }}
                       onChange={(e) => {
                         const val = e.target.value;
                         updateArrFields("educations", i, {
@@ -1375,6 +1452,8 @@ export default function RegisterPage() {
                           university: ""
                         });
                         setActiveEduIndex(i);
+                        setActiveDegreeIndex(null);
+                        setActiveStreamIndex(null);
 
                         clearTimeout(eduSearchTimer.current);
                         if (val.length > 1) {
@@ -1397,83 +1476,192 @@ export default function RegisterPage() {
                     {activeEduIndex === i && filteredUniversities.length > 0 && (
                       <div style={{
                         position: "absolute",
-                        zIndex: 10,
+                        top: "100%",
                         left: 0,
                         right: 0,
+                        zIndex: 999,
                         border: "1px solid #ccc",
-                        borderRadius: "6px",
-                        marginTop: "4px",
-                        maxHeight: "150px",
+                        borderTop: "none",
+                        borderRadius: "0 0 6px 6px",
+                        marginTop: "0",
+                        maxHeight: "200px",
                         overflowY: "auto",
                         background: "#fff",
-                        boxShadow: "0 4px 6px rgba(0,0,0,0.1)"
+                        boxShadow: "0 10px 15px rgba(0,0,0,0.2)"
                       }}>
-                        {filteredUniversities.map((u) => (
-                          <div
-                            key={u.id}
-                            style={{ padding: "8px", cursor: "pointer" }}
-                            onClick={() => {
-                              updateArrFields("educations", i, {
-                                universityName: u.name,
-                                university: u.id
-                              });
-                              setFilteredUniversities([]);
-                              setActiveEduIndex(null);
-                            }}
-                            onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
-                            onMouseLeave={(e) => e.target.style.background = "#fff"}
-                          >
-                            {u.name}
-                          </div>
-                        ))}
+                        {filteredUniversities.map((u) => {
+                          const uId = u.id || u.universityId || u.value;
+                          const uLabel = u.name || u.universityName || u.label || uId;
+                          return (
+                            <div
+                              key={uId}
+                              style={{ padding: "8px", cursor: "pointer" }}
+                              onClick={() => {
+                                updateArrFields("educations", i, {
+                                  universityName: uLabel,
+                                  university: uId
+                                });
+                                setFilteredUniversities([]);
+                                setActiveEduIndex(null);
+                              }}
+                              onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
+                              onMouseLeave={(e) => e.target.style.background = "#fff"}
+                            >
+                              {uLabel}
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
                 </Field>
                 <div className="rg-field-row">
-                  <Field label="Degree Level" optional error={errors[`edu_${i}_degree`]}>
-                    <select
-                      className={`rg-input ${errors[`edu_${i}_degree`] ? "error" : ""}`}
-                      value={edu.degreeLevel}
-                      onChange={(e) => {
-                        const deg = e.target.value ? parseInt(e.target.value, 10) : "";
-                        updateArr("educations", i, "degreeLevel", deg);
-                        if (deg) {
-                          api.get(`/profiles/stream?degree_level=${encodeURIComponent(deg)}`)
-                            .then((r) => {
-                              const streamData = r.data.streams || r.data.universities || (Array.isArray(r.data) ? r.data : []);
-                              setStreams(streamData);
-                            })
-                            .catch(() => {});
-                        } else {
-                          setStreams([]);
-                        }
-                      }}
-                    >
-                      <option value="">Select degree…</option>
-                      {degreeLevels.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name || d.degreeName || d.label || d.id}
-                        </option>
-                      ))}
-                    </select>
+                  <Field
+                    label="Degree Level"
+                    optional
+                    error={errors[`edu_${i}_degree`]}
+                    style={{ position: "relative", zIndex: activeDegreeIndex === i ? 50 : 1 }}
+                  >
+                    <div style={{ position: "relative", zIndex: activeDegreeIndex === i ? 50 : 1 }}>
+                      <Input
+                        readOnly
+                        className={errors[`edu_${i}_degree`] ? "error" : ""}
+                        style={{ cursor: "pointer", textOverflow: "ellipsis" }}
+                        onClick={() => {
+                           setActiveDegreeIndex(activeDegreeIndex === i ? null : i);
+                           setActiveStreamIndex(null);
+                           setActiveEduIndex(null);
+                        }}
+                        value={degreeLevels.find(d => d.id === edu.degreeLevel)?.name || degreeLevels.find(d => d.id === edu.degreeLevel)?.degreeName || degreeLevels.find(d => d.id === edu.degreeLevel)?.label || ""}
+                        placeholder="Select degree…"
+                      />
+                      
+                      {activeDegreeIndex === i && (
+                        <div style={{
+                          position: "absolute",
+                          top: "100%",
+                          left: 0,
+                          right: 0,
+                          zIndex: 999,
+                          border: "1px solid #ccc",
+                          borderTop: "none",
+                          borderRadius: "0 0 6px 6px",
+                          marginTop: "0",
+                          maxHeight: "200px",
+                          overflowY: "auto",
+                          background: "#fff",
+                          boxShadow: "0 10px 15px rgba(0,0,0,0.2)"
+                        }}>
+                          <div
+                            style={{ padding: "8px", cursor: "pointer", color: "#666" }}
+                            onClick={() => {
+                              updateArr("educations", i, "degreeLevel", "");
+                              updateArr("educations", i, "stream", "");
+                              setStreams([]);
+                              setActiveDegreeIndex(null);
+                            }}
+                            onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
+                            onMouseLeave={(e) => e.target.style.background = "#fff"}
+                          >
+                            Select degree...
+                          </div>
+                          {degreeLevels.map((d) => {
+                            const dId = d.id;
+                            const dLabel = d.name || d.degreeName || d.label || dId;
+                            return (
+                              <div
+                                key={dId}
+                                style={{ padding: "8px", cursor: "pointer" }}
+                                onClick={() => {
+                                  updateArr("educations", i, "degreeLevel", dId);
+                                  updateArr("educations", i, "stream", ""); // Clear stream!
+                                  setActiveDegreeIndex(null);
+                                  api.get(`/profiles/stream?degree_level=${encodeURIComponent(dId)}`)
+                                    .then((r) => {
+                                      const streamData = r.data.streams || r.data.universities || (Array.isArray(r.data) ? r.data : []);
+                                      setStreams(streamData);
+                                    })
+                                    .catch(() => {});
+                                }}
+                                onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
+                                onMouseLeave={(e) => e.target.style.background = "#fff"}
+                              >
+                                {dLabel}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </Field>
-                  <Field label="Stream / Major" optional>
-                    <select
-                      className="rg-input"
-                      value={edu.stream}
-                      onChange={(e) => {
-                        const val = e.target.value ? parseInt(e.target.value, 10) : "";
-                        updateArr("educations", i, "stream", val);
-                      }}
-                    >
-                      <option value="">Select stream…</option>
-                      {streams.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name || s.streamName || s.label || s.id}
-                        </option>
-                      ))}
-                    </select>
+                  <Field
+                    label="Stream / Major"
+                    optional
+                    error={errors[`edu_${i}_stream`]}
+                    style={{ position: "relative", zIndex: activeStreamIndex === i ? 50 : 1 }}
+                  >
+                    <div style={{ position: "relative", zIndex: activeStreamIndex === i ? 50 : 1 }}>
+                      <Input
+                        readOnly
+                        className={errors[`edu_${i}_stream`] ? "error" : ""}
+                        style={{ cursor: "pointer", textOverflow: "ellipsis" }}
+                        onClick={() => {
+                           setActiveStreamIndex(activeStreamIndex === i ? null : i);
+                           setActiveDegreeIndex(null);
+                           setActiveEduIndex(null);
+                        }}
+                        value={streams.find(s => s.id === edu.stream)?.name || streams.find(s => s.id === edu.stream)?.streamName || streams.find(s => s.id === edu.stream)?.label || ""}
+                        placeholder="Select stream…"
+                      />
+                      
+                      {activeStreamIndex === i && streams.length > 0 && (
+                        <div style={{
+                          position: "absolute",
+                          top: "100%",
+                          left: 0,
+                          right: 0,
+                          zIndex: 999,
+                          border: "1px solid #ccc",
+                          borderTop: "none",
+                          borderRadius: "0 0 6px 6px",
+                          marginTop: "0",
+                          maxHeight: "200px",
+                          overflowY: "auto",
+                          background: "#fff",
+                          boxShadow: "0 10px 15px rgba(0,0,0,0.2)"
+                        }}>
+                          <div
+                            style={{ padding: "8px", cursor: "pointer", color: "#666" }}
+                            onClick={() => {
+                              updateArr("educations", i, "stream", "");
+                              setActiveStreamIndex(null);
+                            }}
+                            onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
+                            onMouseLeave={(e) => e.target.style.background = "#fff"}
+                          >
+                            Select stream...
+                          </div>
+                          {streams.map((s) => {
+                            const sId = s.id;
+                            const sLabel = s.name || s.streamName || s.label || sId;
+                            return (
+                              <div
+                                key={sId}
+                                style={{ padding: "8px", cursor: "pointer" }}
+                                onClick={() => {
+                                  updateArr("educations", i, "stream", sId);
+                                  setActiveStreamIndex(null);
+                                }}
+                                onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
+                                onMouseLeave={(e) => e.target.style.background = "#fff"}
+                              >
+                                {sLabel}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </Field>
                 </div>
                 <div className="rg-field-row">
@@ -1584,7 +1772,7 @@ export default function RegisterPage() {
                     </button>
                   )}
                 </div>
-                <Field label="Achievement Name" optional>
+                <Field label="Achievement Name" optional error={errors[`ach_${i}_name`]}>
                   <Input
                     value={ach.achievementName}
                     onChange={(e) =>
@@ -1599,8 +1787,9 @@ export default function RegisterPage() {
                     maxLength={100}
                   />
                 </Field>
-                <Field label="Date" optional>
+                <Field label="Date" optional error={errors[`ach_${i}_date`]}>
                   <Input
+                    className={errors[`ach_${i}_date`] ? "error" : ""}
                     type="date"
                     value={ach.date}
                     onChange={(e) =>
@@ -1642,7 +1831,7 @@ export default function RegisterPage() {
                     </button>
                   )}
                 </div>
-                <Field label="Course Name" optional>
+                <Field label="Course Name" optional error={errors[`cert_${i}_name`]}>
                   <Input
                     value={cert.courseName}
                     onChange={(e) =>
@@ -1657,7 +1846,7 @@ export default function RegisterPage() {
                     maxLength={100}
                   />
                 </Field>
-                <Field label="Issued By" optional>
+                <Field label="Issued By" optional error={errors[`cert_${i}_issuedBy`]}>
                   <Input
                     value={cert.issuedBy}
                     onChange={(e) =>
@@ -1672,7 +1861,7 @@ export default function RegisterPage() {
                     maxLength={50}
                   />
                 </Field>
-                <Field label="Certificate URL" optional>
+                <Field label="Certificate URL" optional error={errors[`cert_${i}_certificateURL`]}>
                   <Input
                     value={cert.certificateURL}
                     onChange={(e) =>
@@ -1680,11 +1869,11 @@ export default function RegisterPage() {
                         "certifications",
                         i,
                         "certificateURL",
-                        e.target.value.slice(0, 1000),
+                        e.target.value.slice(0, 200),
                       )
                     }
                     placeholder="https://cert.link/…"
-                    maxLength={1000}
+                    maxLength={200}
                   />
                 </Field>
                 {errors[`cert_${i}_duplicate`] && (
@@ -1722,57 +1911,61 @@ export default function RegisterPage() {
               inputMode="numeric"
             />
           </Field>
-          <Field label="GitHub URL" optional>
-            <Input
-              value={data.profiles.githubURL}
-              onChange={(e) =>
-                set("profiles", {
-                  ...data.profiles,
-                  githubURL: e.target.value.slice(0, 100),
-                })
-              }
-              placeholder="https://github.com/username"
-              maxLength={100}
-            />
+          <Field label="GitHub Username" optional>
+            <div className="rg-input" style={{ display: "flex", alignItems: "center", padding: "0 12px" }}>
+              <span style={{ color: "#888" }}>github.com/</span>
+              <input
+                style={{ border: "none", background: "transparent", outline: "none", flex: 1, padding: "10px 0 10px 4px", fontSize: "14px" }}
+                value={data.profiles.githubURL}
+                onChange={(e) =>
+                  set("profiles", { ...data.profiles, githubURL: e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) })
+                }
+                placeholder="username"
+                maxLength={16}
+              />
+            </div>
           </Field>
-          <Field label="LinkedIn URL" optional>
-            <Input
-              value={data.profiles.linkedinURL}
-              onChange={(e) =>
-                set("profiles", {
-                  ...data.profiles,
-                  linkedinURL: e.target.value.slice(0, 100),
-                })
-              }
-              placeholder="https://linkedin.com/in/username"
-              maxLength={100}
-            />
+          <Field label="LinkedIn Username" optional>
+            <div className="rg-input" style={{ display: "flex", alignItems: "center", padding: "0 12px" }}>
+              <span style={{ color: "#888" }}>linkedin.com/in/</span>
+              <input
+                style={{ border: "none", background: "transparent", outline: "none", flex: 1, padding: "10px 0 10px 4px", fontSize: "14px" }}
+                value={data.profiles.linkedinURL}
+                onChange={(e) =>
+                  set("profiles", { ...data.profiles, linkedinURL: e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) })
+                }
+                placeholder="username"
+                maxLength={16}
+              />
+            </div>
           </Field>
-          <Field label="Twitter / X URL" optional>
-            <Input
-              value={data.profiles.twitterURL}
-              onChange={(e) =>
-                set("profiles", {
-                  ...data.profiles,
-                  twitterURL: e.target.value.slice(0, 100),
-                })
-              }
-              placeholder="https://x.com/username"
-              maxLength={100}
-            />
+          <Field label="Twitter / X Username" optional>
+            <div className="rg-input" style={{ display: "flex", alignItems: "center", padding: "0 12px" }}>
+              <span style={{ color: "#888" }}>x.com/</span>
+              <input
+                style={{ border: "none", background: "transparent", outline: "none", flex: 1, padding: "10px 0 10px 4px", fontSize: "14px" }}
+                value={data.profiles.twitterURL}
+                onChange={(e) =>
+                  set("profiles", { ...data.profiles, twitterURL: e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) })
+                }
+                placeholder="username"
+                maxLength={16}
+              />
+            </div>
           </Field>
-          <Field label="Behance URL" optional>
-            <Input
-              value={data.profiles.behanceURL}
-              onChange={(e) =>
-                set("profiles", {
-                  ...data.profiles,
-                  behanceURL: e.target.value.slice(0, 100),
-                })
-              }
-              placeholder="https://behance.net/username"
-              maxLength={100}
-            />
+          <Field label="Behance Username" optional>
+            <div className="rg-input" style={{ display: "flex", alignItems: "center", padding: "0 12px" }}>
+              <span style={{ color: "#888" }}>behance.net/</span>
+              <input
+                style={{ border: "none", background: "transparent", outline: "none", flex: 1, padding: "10px 0 10px 4px", fontSize: "14px" }}
+                value={data.profiles.behanceURL}
+                onChange={(e) =>
+                  set("profiles", { ...data.profiles, behanceURL: e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) })
+                }
+                placeholder="username"
+                maxLength={16}
+              />
+            </div>
           </Field>
         </>
       );
@@ -1780,7 +1973,7 @@ export default function RegisterPage() {
     if (id === "credentials")
       return (
         <>
-          <Field label="Email address" error={errors.email}>
+          <Field label="Email address" required error={errors.email}>
             <Input
               type="email"
               value={data.email}
@@ -1791,7 +1984,7 @@ export default function RegisterPage() {
               className={errors.email ? "error" : ""}
             />
           </Field>
-          <Field label="Password" error={errors.password}>
+          <Field label="Password" required error={errors.password}>
             <Input
               type="password"
               value={data.password}
@@ -1810,23 +2003,15 @@ export default function RegisterPage() {
                     />
                   ))}
                 </div>
-                <div className="rg-hint">{pwLabel} password</div>
+                <div className="rg-hint">
+                  {pwPolicyStatus === "checking" && "Checking password..."}
+                  {pwPolicyStatus === "error" && <span style={{ color: "#e53e3e" }}>{pwPolicyError}</span>}
+                  {pwPolicyStatus === "idle" && `${pwLabel} password`}
+                </div>
               </>
             )}
           </Field>
-          <Field
-            label="Confirm password"
-            error={errors.confirmPassword || apiError}
-          >
-            <Input
-              type="password"
-              value={data.confirmPassword}
-              onChange={(e) => set("confirmPassword", e.target.value)}
-              placeholder="Repeat password"
-              autoComplete="new-password"
-              className={errors.confirmPassword || apiError ? "error" : ""}
-            />
-          </Field>
+
         </>
       );
   };
@@ -1854,13 +2039,14 @@ export default function RegisterPage() {
               </div>
               <div className="rg-step-section">Welcome aboard</div>
               <div className="rg-step-title">Account created!</div>
-              <p className="rg-step-sub">
-                We've sent a verification email to <strong>{data.email}</strong>
-                . Verify your address to activate your account.
+              <p className="rg-step-sub" style={{ lineHeight: "1.6" }}>
+                We've sent a verification email to <br />
+                <strong>{data.email}</strong> <br />
+                Verify your address to activate your account.
               </p>
               <button
                 className="rg-btn-next"
-                style={{ margin: "0 auto", padding: "12px 28px" }}
+                style={{ margin: "0 auto", padding: "12px 28px", marginTop: "24px" }}
                 onClick={() => navigate("/login")}
               >
                 Go to login →
@@ -1928,6 +2114,11 @@ export default function RegisterPage() {
                 {renderStep()}
               </div>
 
+              {apiError && (
+                <div className="rg-error" style={{ marginBottom: "1rem", textAlign: "center", fontSize: "14px" }}>
+                  ⚠ {apiError}
+                </div>
+              )}
               <div className="rg-footer">
                 <button
                   className="rg-btn-prev"

@@ -323,32 +323,31 @@ export default function EducationSection({ educations, userId }) {
                   }}
                   readOnly={!isNewItem(item) && !editing[i]}
                 />
+                {(uniResults[i] || []).length > 0 && (
+                  <div className="update-result-list">
+                    {uniResults[i].map((u) => (
+                      <button
+                        key={getOptionId(u)}
+                        className="update-result-item"
+                        onClick={() => {
+                          set(i, "university", getOptionId(u));
+                          set(i, "universityName", getOptionLabel(u));
+                          setUniQueries((p) => ({
+                            ...p,
+                            [i]: getOptionLabel(u),
+                          }));
+                          setUniResults((p) => ({ ...p, [i]: [] }));
+                        }}
+                        disabled={!isNewItem(item) && !editing[i]}
+                      >
+                        {getOptionLabel(u) || getOptionId(u)}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
-
-          {(uniResults[i] || []).length > 0 && (
-            <div className="update-result-list">
-              {uniResults[i].map((u) => (
-                <button
-                  key={getOptionId(u)}
-                  className="update-result-item"
-                  onClick={() => {
-                    set(i, "university", getOptionId(u));
-                    set(i, "universityName", getOptionLabel(u));
-                    setUniQueries((p) => ({
-                      ...p,
-                      [i]: getOptionLabel(u),
-                    }));
-                    setUniResults((p) => ({ ...p, [i]: [] }));
-                  }}
-                  disabled={!isNewItem(item) && !editing[i]}
-                >
-                  {getOptionLabel(u) || getOptionId(u)}
-                </button>
-              ))}
-            </div>
-          )}
 
           <div className="update-field-row-3">
             <div className="field-group">

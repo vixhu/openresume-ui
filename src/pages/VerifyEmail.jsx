@@ -14,9 +14,7 @@ export default function VerifyEmail() {
 
     if (token) {
       api
-        .get("/auth/verify-email", {
-          params: { token },
-        })
+        .post(`/auth/verify-email?token=${encodeURIComponent(token)}`)
         .then(() => {
           setStatus("success");
           setMessage("Email verified successfully. Redirecting to login...");

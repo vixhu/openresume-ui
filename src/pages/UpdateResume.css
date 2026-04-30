@@ -236,10 +236,18 @@
 
 /* ── University search results ───────────────────────────────────────────── */
 .update-result-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
   border: 1px solid rgba(34, 42, 53, 0.12);
-  border-radius: var(--r);
-  max-height: 160px;
-  overflow: auto;
+  border-top: none;
+  border-radius: 0 0 var(--r) var(--r);
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--white);
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .update-result-item {
