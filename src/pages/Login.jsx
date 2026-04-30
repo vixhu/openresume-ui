@@ -291,17 +291,23 @@ export default function Login() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((f) => ({ ...f, [name]: value }));
-    if (touched[name])
-      setFieldErrors((fe) => ({ ...fe, [name]: validate(name, value) }));
+    
+    // Clear global error on any change
     if (error) setError("");
+
+    // Clear field-specific error immediately when user types or clears the field
+    setFieldErrors((fe) => ({ ...fe, [name]: "" }));
   };
 
   const handleBlur = (field) => {
     setTouched((t) => ({ ...t, [field]: true }));
-    setFieldErrors((fe) => ({
-      ...fe,
-      [field]: validate(field, formData[field]),
-    }));
+    // Only trigger validation on blur if the field has a value
+    if (formData[field]) {
+      setFieldErrors((fe) => ({
+        ...fe,
+        [field]: validate(field, formData[field]),
+      }));
+    }
   };
 
   const handleSubmit = async (e) => {
