@@ -101,12 +101,12 @@ export function normalizeResumeData(payload) {
     })),
     educations: asArray(resume.educations).map((item) => ({
       id: pickEntityId(item, ["education"]),
-      degreeLevel:
+      degreeLevelName:
         item.degreeLevelName ||
         (typeof item.degreeLevel === "string" ? item.degreeLevel : ""),
-      stream:
+      streamName:
         item.streamName || (typeof item.stream === "string" ? item.stream : ""),
-      university:
+      universityName:
         item.universityName ||
         (typeof item.university === "string" ? item.university : ""),
       fromDate: item.fromDate || "",

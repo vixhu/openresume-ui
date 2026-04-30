@@ -62,12 +62,12 @@ export default function PublicProfile({ forceTemplate }) {
 
   const publicResume = {
     ...resume,
-    skills: (resume.skills || []).filter(i => i.isPublic !== false),
-    experiences: (resume.experiences || []).filter(i => i.isPublic !== false),
-    projects: (resume.projects || []).filter(i => i.isPublic !== false),
-    educations: (resume.educations || []).filter(i => i.isPublic !== false),
-    achievements: (resume.achievements || []).filter(i => i.isPublic !== false),
-    certifications: (resume.certifications || []).filter(i => i.isPublic !== false),
+    skills: resume.skills?.filter(i => i.isPublic) || [],
+    experiences: resume.experiences?.filter(i => i.isPublic) || [],
+    projects: resume.projects?.filter(i => i.isPublic) || [],
+    educations: resume.educations?.filter(i => i.isPublic) || [],
+    achievements: resume.achievements?.filter(i => i.isPublic) || [],
+    certifications: resume.certifications?.filter(i => i.isPublic) || [],
   };
 
   const activeTemplate = forceTemplate ?? resume.templateId;
