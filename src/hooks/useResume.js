@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchResume, fetchTemplates, fetchDegreeLevels, fetchStreams, searchUniversities } from "../api/resumeApi";
+import { fetchResume, fetchTemplates, fetchDegreeLevels, fetchStreams, searchUniversities, fetchPortfolioItems } from "../api/resumeApi";
 import { normalizeResumeData } from "../resumeData";
 
 export function useResume() {

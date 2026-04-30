@@ -52,6 +52,11 @@ export const toggleVisibility = async () => {
   return data;
 };
 
+export const toggleItemVisibility = async (payload) => {
+  const { data } = await api.post("/portfolio/toggle-visibility", payload);
+  return data;
+};
+
 // ─── Skills ─────────────────────────────────────────────────────────────────────
 export const addSkill = async (skillName) => {
   const { data } = await api.post("/skills/", { skillName });

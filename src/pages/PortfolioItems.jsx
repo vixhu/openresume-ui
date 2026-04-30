@@ -1,13 +1,26 @@
 import { useMemo, useState } from "react";
 import { Eye, EyeOff, Sparkles, ChevronDown } from "lucide-react";
-import { toast } from "sonner";
 import { usePortfolioItems } from "../hooks/useResume";
+import { useToggleItemVisibility } from "../hooks/useMutations";
 import "./PortfolioItems.css";
+
+const getItemTitle = (categoryName, item) => {
+  if (item.summary) return "Summary Content";
+  if (item.projectName) return item.projectName;
+  if (item.jobRole) return `${item.jobRole}${item.company ? ` at ${item.company}` : ''}`;
+  if (item.skillName) return item.skillName;
+  if (item.degreeLevel) return `${item.degreeLevel}${item.university ? ` at ${item.university}` : ''}`;
+  if (item.achievementName) return item.achievementName;
+  if (item.courseName) return item.courseName;
+  if (categoryName === "Profile") return "Profile Details";
+  return item.title || item.name || "Item";
+};
 
 export default function PortfolioItems() {
   const { data: itemsData, isLoading, error } = usePortfolioItems();
+  const { mutate: toggleVisibility } = useToggleItemVisibility();
   const [expandedCategories, setExpandedCategories] = useState({});
-  const [visibleItems, setVisibleItems] = useState({});
+  const [visibleItemsOverride, setVisibleItemsOverride] = useState({});
 
   const categories = useMemo(() => {
     if (!itemsData) return [];
@@ -29,13 +42,24 @@ export default function PortfolioItems() {
     }));
   };
 
-  const toggleItemVisibility = (categoryId, subsectionId) => {
-    const key = `${categoryId}-${subsectionId}`;
-    setVisibleItems((prev) => {
-      const newState = { ...prev, [key]: !prev[key] };
-      toast.success("Visibility updated");
-      // Your API call will go here
-      return newState;
+  const toggleItemVisibility = (category, subsection) => {
+    const key = `${category.id}-${subsection.id}`;
+    
+    const isCurrentlyVisible = visibleItemsOverride[key] !== undefined 
+      ? visibleItemsOverride[key] 
+      : (subsection.is_public !== false);
+    
+    const newIsVisible = !isCurrentlyVisible;
+    
+    setVisibleItemsOverride((prev) => ({
+      ...prev,
+      [key]: newIsVisible,
+    }));
+    
+    toggleVisibility({
+      section: category.categoryName.toLowerCase(),
+      itemId: subsection.id,
+      isPublic: newIsVisible,
     });
   };
 
@@ -86,16 +110,20 @@ export default function PortfolioItems() {
                   <div className="portfolio-items-subsections">
                     {category.subsections.map((subsection) => {
                       const key = `${category.id}-${subsection.id}`;
-                      const isVisible = visibleItems[key] !== false;
+                      const isVisible = visibleItemsOverride[key] !== undefined 
+                        ? visibleItemsOverride[key] 
+                        : (subsection.is_public !== false);
+                      const title = getItemTitle(category.categoryName, subsection);
+                      
                       return (
                         <button
                           type="button"
                           key={subsection.id}
                           className="portfolio-items-row"
-                          onClick={() => toggleItemVisibility(category.id, subsection.id)}
+                          onClick={() => toggleItemVisibility(category, subsection)}
                         >
                           <div className="portfolio-items-meta">
-                            <h4>{subsection.title || subsection.name || "Item"}</h4>
+                            <h4>{title}</h4>
                             {subsection.description && (
                               <p>{subsection.description}</p>
                             )}

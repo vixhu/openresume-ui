@@ -63,6 +63,19 @@ export function useToggleVisibility() {
   });
 }
 
+export function useToggleItemVisibility() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => resumeApi.toggleItemVisibility(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["portfolioItems"] });
+    },
+    onError: (err) => {
+      console.error("Could not toggle item visibility:", err);
+    },
+  });
+}
+
 // ─── Skills ─────────────────────────────────────────────────────────────────────
 export function useAddSkill() {
   return useResumeMutation((name) => resumeApi.addSkill(name), {
