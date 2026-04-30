@@ -88,6 +88,7 @@ export function normalizeResumeData(payload) {
       fromDate: item.fromDate || "",
       toDate: item.toDate || "",
       location: item.location || "",
+      isPublic: item.isPublic,
     })),
     projects: asArray(resume.projects).map((item) => ({
       id: pickEntityId(item, ["project"]),
@@ -96,6 +97,7 @@ export function normalizeResumeData(payload) {
       description: item.description || "",
       fromDate: item.fromDate || "",
       toDate: item.toDate || "",
+      isPublic: item.isPublic,
     })),
     educations: asArray(resume.educations).map((item) => ({
       id: pickEntityId(item, ["education"]),
@@ -110,6 +112,7 @@ export function normalizeResumeData(payload) {
       fromDate: item.fromDate || "",
       toDate: item.toDate || "",
       cgpa: pickFirst(item.cgpa, ""),
+      isPublic: item.isPublic,
     })),
     skills: asArray(resume.skills).map((item) => ({
       id: pickEntityId(item, ["skill"]),
@@ -117,17 +120,20 @@ export function normalizeResumeData(payload) {
         typeof item === "string"
           ? item
           : pickFirst(item.skillName, item.skill_name, ""),
+      isPublic: item.isPublic,
     })),
     achievements: asArray(resume.achievements).map((item) => ({
       id: pickEntityId(item, ["achievement"]),
       achievementName: item.achievementName || "",
       date: item.date || "",
+      isPublic: item.isPublic,
     })),
     certifications: asArray(resume.certifications).map((item) => ({
       id: pickEntityId(item, ["certification"]),
       courseName: item.courseName || "",
       issuedBy: item.issuedBy || "",
       certificateURL: pickFirst(item.certificateURL, item.certificateUrl, "") || "",
+      isPublic: item.isPublic,
     })),
     languages: asArray(resume.languages).map((item) => ({
       id: pickEntityId(item, ["language"]),

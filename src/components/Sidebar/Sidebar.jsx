@@ -117,16 +117,29 @@ export default function Sidebar({ user, onLogout }) {
                       )}
                     </>
                   ) : (
-                    <NavLink
-                      to={to}
-                      end={to === "/dashboard"}
-                      className={({ isActive }) =>
-                        `nav-item${isActive ? " nav-item--active" : ""}`
-                      }
-                    >
-                      <Icon size={15} strokeWidth={1.6} />
-                      {label}
-                    </NavLink>
+                    to === "/dashboard" ? (
+                      <a
+                        href={to}
+                        className={`nav-item${
+                          location.pathname === "/dashboard"
+                            ? " nav-item--active"
+                            : ""
+                        }`}
+                      >
+                        <Icon size={15} strokeWidth={1.6} />
+                        {label}
+                      </a>
+                    ) : (
+                      <NavLink
+                        to={to}
+                        className={({ isActive }) =>
+                          `nav-item${isActive ? " nav-item--active" : ""}`
+                        }
+                      >
+                        <Icon size={15} strokeWidth={1.6} />
+                        {label}
+                      </NavLink>
+                    )
                   )}
                 </div>
               ))}

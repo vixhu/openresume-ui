@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Eye, EyeOff, Sparkles, ChevronDown } from "lucide-react";
-import { usePortfolioItems } from "../hooks/useResume";
+import { useResume } from "../hooks/useResume";
 import { useToggleItemVisibility } from "../hooks/useMutations";
 import "./PortfolioItems.css";
 
@@ -10,8 +10,9 @@ const getItemTitle = (categoryName, item) => {
   if (item.jobRole)
     return `${item.jobRole}${item.company ? ` at ${item.company}` : ""}`;
   if (item.skillName) return item.skillName;
-  if (item.degreeLevel)
-    return `${item.degreeLevel}${item.university ? ` at ${item.university}` : ""}`;
+  if (item.degreeLevelName || item.degreeLevel || item.universityName || item.university) {
+    return item.universityName || item.university || item.degreeLevelName || item.degreeLevel || "Education";
+  }
   if (item.achievementName) return item.achievementName;
   if (item.courseName) return item.courseName;
   if (categoryName === "Profile") return "Profile Details";
@@ -33,34 +34,26 @@ const getTableName = (categoryName) => {
 };
 
 export default function PortfolioItems() {
-  const { data: itemsData, isLoading, error } = usePortfolioItems();
+  const { data: resume, isLoading, error } = useResume();
+
   const { mutate: toggleVisibility } = useToggleItemVisibility();
   const [expandedCategories, setExpandedCategories] = useState({});
   const [visibleItemsOverride, setVisibleItemsOverride] = useState({});
 
   const categories = useMemo(() => {
-    if (!itemsData) return [];
+    if (!resume) return [];
 
-    const items = Array.isArray(itemsData) ? itemsData : itemsData.data || [];
-    if (!Array.isArray(items)) return [];
+    const builtCategories = [
+      { id: "experience", categoryName: "Experience", subsections: resume.experiences || [] },
+      { id: "projects", categoryName: "Projects", subsections: resume.projects || [] },
+      { id: "skills", categoryName: "Skills", subsections: resume.skills || [] },
+      { id: "education", categoryName: "Education", subsections: resume.educations || [] },
+      { id: "achievements", categoryName: "Achievements", subsections: resume.achievements || [] },
+      { id: "certifications", categoryName: "Certifications", subsections: resume.certifications || [] },
+    ];
 
-    return items
-      .filter((category) => {
-        const name = (
-          category.category_name ||
-          category.name ||
-          ""
-        ).toLowerCase();
-        return name !== "summary" && name !== "profile";
-      })
-      .map((category) => ({
-        id: category.id,
-        categoryName: category.category_name || category.name || "Category",
-        subsections: Array.isArray(category.subsections)
-          ? category.subsections
-          : [],
-      }));
-  }, [itemsData]);
+    return builtCategories.filter(cat => cat.subsections.length > 0);
+  }, [resume]);
 
   const toggleCategory = (categoryId) => {
     setExpandedCategories((prev) => ({
@@ -75,7 +68,7 @@ export default function PortfolioItems() {
     const isCurrentlyVisible =
       visibleItemsOverride[key] !== undefined
         ? visibleItemsOverride[key]
-        : subsection.is_public !== false;
+        : (subsection.isPublic !== false);
 
     const newIsVisible = !isCurrentlyVisible;
 
@@ -138,10 +131,9 @@ export default function PortfolioItems() {
                   <div className="portfolio-items-subsections">
                     {category.subsections.map((subsection) => {
                       const key = `${category.id}-${subsection.id}`;
-                      const isVisible =
-                        visibleItemsOverride[key] !== undefined
-                          ? visibleItemsOverride[key]
-                          : subsection.is_public !== false;
+                      const isVisible = visibleItemsOverride[key] !== undefined 
+                        ? visibleItemsOverride[key] 
+                        : (subsection.isPublic !== false);
                       const title = getItemTitle(
                         category.categoryName,
                         subsection,

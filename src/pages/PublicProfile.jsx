@@ -60,19 +60,29 @@ export default function PublicProfile({ forceTemplate }) {
     return <NotFound />;
   }
 
+  const publicResume = {
+    ...resume,
+    skills: resume.skills?.filter(i => i.isPublic) || [],
+    experiences: resume.experiences?.filter(i => i.isPublic) || [],
+    projects: resume.projects?.filter(i => i.isPublic) || [],
+    educations: resume.educations?.filter(i => i.isPublic) || [],
+    achievements: resume.achievements?.filter(i => i.isPublic) || [],
+    certifications: resume.certifications?.filter(i => i.isPublic) || [],
+  };
+
   const activeTemplate = forceTemplate ?? resume.templateId;
 
   if (activeTemplate === 1) {
-    return <TemplateLinkTree resume={resume} />;
+    return <TemplateLinkTree resume={publicResume} />;
   }
 
   if (activeTemplate === 2) {
-    return <TemplateTypeform resume={resume} />;
+    return <TemplateTypeform resume={publicResume} />;
   }
 
   const fullName = `${resume.user.firstName} ${resume.user.lastName}`.trim();
-  const title = resume.experiences?.[0]?.jobRole || "";
-  const location = resume.experiences?.[0]?.location || "";
+  const title = publicResume.experiences?.[0]?.jobRole || "";
+  const location = publicResume.experiences?.[0]?.location || "";
 
   const socialLinks = [
     { icon: Mail, value: resume.user.email, href: `mailto:${resume.user.email}`, label: "Email" },
@@ -134,14 +144,14 @@ export default function PublicProfile({ forceTemplate }) {
         )}
 
         {/* Skills */}
-        {resume.skills.length > 0 && (
+        {publicResume.skills.length > 0 && (
           <section className="dash-section" id="section-skills">
             <div className="dash-section-head">
               <Sparkles size={16} strokeWidth={1.6} />
               <h2>Expertise & Skills</h2>
             </div>
             <div className="dash-skill-grid">
-              {resume.skills.map((skill, i) => (
+              {publicResume.skills.map((skill, i) => (
                 <span key={i} className="dash-skill-chip">
                   {skill.skillName}
                 </span>
@@ -151,14 +161,14 @@ export default function PublicProfile({ forceTemplate }) {
         )}
 
         {/* Experience */}
-        {resume.experiences.length > 0 && (
+        {publicResume.experiences.length > 0 && (
           <section className="dash-section" id="section-experience">
             <div className="dash-section-head">
               <Briefcase size={16} strokeWidth={1.6} />
               <h2>Work Experience</h2>
             </div>
             <div className="dash-card-list">
-              {resume.experiences.map((exp, i) => (
+              {publicResume.experiences.map((exp, i) => (
                 <div key={i} className="dash-card">
                   <div className="dash-card-top dash-card-top--experience">
                     <div>
@@ -187,14 +197,14 @@ export default function PublicProfile({ forceTemplate }) {
         )}
 
         {/* Projects */}
-        {resume.projects.length > 0 && (
+        {publicResume.projects.length > 0 && (
           <section className="dash-section" id="section-projects">
             <div className="dash-section-head">
               <FolderKanban size={16} strokeWidth={1.6} />
               <h2>Key Projects</h2>
             </div>
             <div className="dash-card-list">
-              {resume.projects.map((proj, i) => (
+              {publicResume.projects.map((proj, i) => (
                 <div key={i} className="dash-card">
                   <div className="dash-card-top">
                     <div>
@@ -226,14 +236,14 @@ export default function PublicProfile({ forceTemplate }) {
         )}
 
         {/* Education */}
-        {resume.educations.length > 0 && (
+        {publicResume.educations.length > 0 && (
           <section className="dash-section" id="section-education">
             <div className="dash-section-head">
               <GraduationCap size={16} strokeWidth={1.6} />
               <h2>Education</h2>
             </div>
             <div className="dash-card-list">
-              {resume.educations.map((edu, i) => {
+              {publicResume.educations.map((edu, i) => {
                  const degreeName =
                  typeof edu.degreeLevel === "object"
                    ? edu.degreeLevel?.name || "Degree"
@@ -270,14 +280,14 @@ export default function PublicProfile({ forceTemplate }) {
         )}
 
         {/* Achievements */}
-        {resume.achievements.length > 0 && (
+        {publicResume.achievements.length > 0 && (
           <section className="dash-section" id="section-achievements">
             <div className="dash-section-head">
               <Award size={16} strokeWidth={1.6} />
               <h2>Achievements</h2>
             </div>
             <div className="dash-card-list">
-              {resume.achievements.map((ach, i) => (
+              {publicResume.achievements.map((ach, i) => (
                 <div key={i} className="dash-card dash-card--compact">
                   <div className="dash-card-top">
                     <h3 className="dash-card-title">{ach.achievementName}</h3>
@@ -292,14 +302,14 @@ export default function PublicProfile({ forceTemplate }) {
         )}
 
         {/* Certifications */}
-        {resume.certifications.length > 0 && (
+        {publicResume.certifications.length > 0 && (
           <section className="dash-section" id="section-certifications">
             <div className="dash-section-head">
               <ScrollText size={16} strokeWidth={1.6} />
               <h2>Certifications</h2>
             </div>
             <div className="dash-card-list">
-              {resume.certifications.map((cert, i) => (
+              {publicResume.certifications.map((cert, i) => (
                 <div key={i} className="dash-card dash-card--compact">
                   <div className="dash-card-top">
                     <div>

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchResume, fetchTemplates, fetchDegreeLevels, fetchStreams, searchUniversities, fetchPortfolioItems } from "../api/resumeApi";
+import { fetchResume, fetchTemplates, fetchDegreeLevels, fetchStreams, searchUniversities } from "../api/resumeApi";
 import { normalizeResumeData } from "../resumeData";
 
 export function useResume() {
@@ -13,6 +13,7 @@ export function useResume() {
     retry: 1,
   });
 }
+
 
 export function useDegreeLevels() {
   return useQuery({
@@ -48,10 +49,4 @@ export function useTemplates() {
   });
 }
 
-export function usePortfolioItems() {
-  return useQuery({
-    queryKey: ["portfolioItems"],
-    queryFn: fetchPortfolioItems,
-    staleTime: 1000 * 60 * 5,
-  });
-}
+

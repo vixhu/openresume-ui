@@ -68,7 +68,7 @@ export function useToggleItemVisibility() {
   return useMutation({
     mutationFn: (payload) => resumeApi.toggleItemVisibility(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["portfolioItems"] });
+      queryClient.invalidateQueries({ queryKey: ["resume"] });
     },
     onError: (err) => {
       console.error("Could not toggle item visibility:", err);

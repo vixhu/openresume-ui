@@ -154,10 +154,7 @@ export const fetchTemplates = async () => {
   return data;
 };
 
-export const fetchPortfolioItems = async () => {
-  const { data } = await api.get("/portfolio/items");
-  return data;
-};
+
 
 // ─── Lookups (Education dropdowns) ──────────────────────────────────────────────
 export const fetchDegreeLevels = async () => {
