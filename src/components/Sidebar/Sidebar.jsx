@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
+  Image,
   Wand2,
   FileEdit,
   History,
@@ -9,6 +10,7 @@ import {
   LogOut,
   Menu,
   X,
+  ChevronDown,
 } from "lucide-react";
 import "./Sidebar.css";
 
@@ -17,6 +19,15 @@ const NAV = [
     section: "Workspace",
     items: [
       { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
+      {
+        label: "Portfolio",
+        icon: Image,
+        to: "/dashboard/portfolio",
+        submenu: [
+          { label: "Templates", to: "/dashboard/portfolio/templates" },
+          { label: "Portfolio items", to: "/dashboard/portfolio/items" },
+        ],
+      },
       { label: "Curate resume", icon: Wand2, to: "/dashboard/curate" },
       { label: "Update resume", icon: FileEdit, to: "/dashboard/update" },
     ],
@@ -34,6 +45,7 @@ const NAV = [
 export default function Sidebar({ user, onLogout }) {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [expandedMenu, setExpandedMenu] = useState(null);
   const initials =
     user?.name
       ?.split(" ")
@@ -69,18 +81,48 @@ export default function Sidebar({ user, onLogout }) {
           {NAV.map(({ section, items }) => (
             <div key={section} className="nav-group">
               <span className="nav-section-label">{section}</span>
-              {items.map(({ label, icon: Icon, to }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={to === "/dashboard"}
-                  className={({ isActive }) =>
-                    `nav-item${isActive ? " nav-item--active" : ""}`
-                  }
-                >
-                  <Icon size={15} strokeWidth={1.6} />
-                  {label}
-                </NavLink>
+              {items.map(({ label, icon: Icon, to, submenu }) => (
+                <div key={to}>
+                  {submenu ? (
+                    <>
+                      <button
+                        type="button"
+                        className={`nav-item nav-item--expandable${expandedMenu === to ? " is-expanded" : ""}`}
+                        onClick={() => setExpandedMenu(expandedMenu === to ? null : to)}
+                      >
+                        <Icon size={15} strokeWidth={1.6} />
+                        {label}
+                        <ChevronDown size={14} className="nav-item-chevron" />
+                      </button>
+                      {expandedMenu === to && (
+                        <div className="nav-submenu">
+                          {submenu.map(({ label: subLabel, to: subTo }) => (
+                            <NavLink
+                              key={subTo}
+                              to={subTo}
+                              className={({ isActive }) =>
+                                `nav-subitem${isActive ? " nav-subitem--active" : ""}`
+                              }
+                            >
+                              {subLabel}
+                            </NavLink>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <NavLink
+                      to={to}
+                      end={to === "/dashboard"}
+                      className={({ isActive }) =>
+                        `nav-item${isActive ? " nav-item--active" : ""}`
+                      }
+                    >
+                      <Icon size={15} strokeWidth={1.6} />
+                      {label}
+                    </NavLink>
+                  )}
+                </div>
               ))}
             </div>
           ))}

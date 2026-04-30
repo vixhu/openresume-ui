@@ -87,6 +87,73 @@
   transition:
     background 0.12s,
     color 0.12s;
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: var(--sans);
+  text-align: left;
+  width: 100%;
+}
+
+.nav-item:hover {
+  background: var(--light-gray);
+  color: var(--charcoal);
+}
+
+.nav-item--active {
+  background: var(--light-gray);
+  color: var(--charcoal);
+  box-shadow: rgba(34, 42, 53, 0.06) 0px 0px 0px 1px;
+}
+
+.nav-item--expandable {
+  justify-content: space-between;
+}
+
+.nav-item-chevron {
+  transition: transform 0.2s ease;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.nav-item.is-expanded .nav-item-chevron {
+  transform: rotate(180deg);
+}
+
+.nav-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 8px;
+}
+
+.nav-subitem {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--r);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--gray);
+  text-decoration: none;
+  margin-left: 12px;
+  border-left: 2px solid transparent;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
+}
+
+.nav-subitem:hover {
+  background: var(--light-gray);
+  color: var(--charcoal);
+}
+
+.nav-subitem--active {
+  color: var(--charcoal);
+  border-left-color: var(--charcoal);
+  background: var(--light-gray);
 }
 
 .nav-item:hover {

@@ -143,6 +143,17 @@ export const deleteCertification = async (id) => {
   return data;
 };
 
+// ─── Templates ──────────────────────────────────────────────────────────────────
+export const fetchTemplates = async () => {
+  const { data } = await api.get("/portfolio/templates");
+  return data;
+};
+
+export const fetchPortfolioItems = async () => {
+  const { data } = await api.get("/portfolio/items");
+  return data;
+};
+
 // ─── Lookups (Education dropdowns) ──────────────────────────────────────────────
 export const fetchDegreeLevels = async () => {
   const { data } = await api.get("/profiles/degree-levels");

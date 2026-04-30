@@ -10,6 +10,9 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
 import Dashboard from "./pages/Dashboard";
+import PortfolioLayout from "./pages/PortfolioLayout";
+import Templates from "./pages/Templates";
+import PortfolioItems from "./pages/PortfolioItems";
 import UpdateResume from "./pages/UpdateResume";
 import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
@@ -40,6 +43,11 @@ function App() {
             }
           >
             <Route index element={<Dashboard />} />
+            <Route path="portfolio" element={<PortfolioLayout />}>
+              <Route index element={<Templates />} />
+              <Route path="templates" element={<Templates />} />
+              <Route path="items" element={<PortfolioItems />} />
+            </Route>
             <Route path="curate" element={<CurateResume />} />
             <Route path="update" element={<UpdateResume />} />
             <Route path="versions" element={<Versions />} />
