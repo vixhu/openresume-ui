@@ -241,6 +241,7 @@ export default function TemplateTypeform({ resume }) {
           line-height: 24px;
           color: var(--tf-muted);
           margin: 0;
+          white-space: pre-line;
         }
         .tf-cgpa {
           font-family: 'Geist Mono', monospace;

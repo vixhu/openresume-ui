@@ -168,6 +168,7 @@ export default function TemplateLinkTree({ resume }) {
           opacity: 0.8;
           margin-top: 4px;
           line-height: 1.4;
+          white-space: pre-line;
         }
         
         .lt-skills {

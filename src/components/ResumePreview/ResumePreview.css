@@ -167,6 +167,7 @@
   padding-left: 14px;
   position: relative;
   font-weight: 300;
+  white-space: pre-line;
 }
 
 .entry-bullets li::before {
