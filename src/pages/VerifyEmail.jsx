@@ -8,29 +8,68 @@ export default function VerifyEmail() {
   const navigate = useNavigate();
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("Verifying your email...");
+  const [mode, setMode] = useState("jwt"); // jwt or otp
+  const [otp, setOtp] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const token = searchParams.get("token");
 
     if (token) {
-      api
-        .post(`/auth/verify-email`, null, {
-          params: { token: token }
-        })
-        .then(() => {
-          setStatus("success");
-          setMessage("Email verified successfully. Redirecting to login...");
-          setTimeout(() => navigate("/login"), 1800);
-        })
-        .catch((err) => {
-          setStatus("error");
-          setMessage(getApiErrorMessage(err, "Invalid or expired token"));
-        });
+      // Determine if it's a JWT or OTP verification
+      // JWT tokens are typically longer and contain dots (eyJ...)
+      if (token.includes(".")) {
+        // JWT verification
+        setMode("jwt");
+        api
+          .post(`/auth/verify-email`, null, {
+            params: { token: token }
+          })
+          .then(() => {
+            setStatus("success");
+            setMessage("Email verified successfully. Redirecting to login...");
+            setTimeout(() => navigate("/login"), 1800);
+          })
+          .catch((err) => {
+            setStatus("error");
+            setMessage(getApiErrorMessage(err, "Invalid or expired token"));
+          });
+      } else {
+        // OTP verification - show OTP input form
+        setMode("otp");
+        setStatus("otp-input");
+        setMessage("Enter the 6-digit code sent to your email");
+      }
     } else {
       setStatus("error");
       setMessage("This link appears to be invalid. Please check your email for the correct verification link.");
     }
   }, [navigate, searchParams]);
+
+  const handleOtpSubmit = async (e) => {
+    e.preventDefault();
+    if (otp.length !== 6 || !/^\d+$/.test(otp)) {
+      setMessage("Please enter a valid 6-digit code");
+      return;
+    }
+
+    setIsSubmitting(true);
+    const token = searchParams.get("token");
+
+    try {
+      await api.post(`/auth/verify-email-otp`, {
+        token: token,
+        otpCode: otp
+      });
+      setStatus("success");
+      setMessage("Email verified successfully. Redirecting to login...");
+      setTimeout(() => navigate("/login"), 1800);
+    } catch (err) {
+      setMessage(getApiErrorMessage(err, "Invalid or expired code"));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <>
@@ -45,8 +84,8 @@ export default function VerifyEmail() {
       <div className="rg-page">
         <div className="rg-card" style={{ maxWidth: 440 }}>
           <div className="rg-success">
-            <div className={`ve-icon-circle ${status}`}>
-              {status === "loading" && <div className="ve-spinner" />}
+            <div className={`ve-icon-circle ${status === "loading" ? "loading" : status === "success" ? "success" : "error"}`}>
+              {(status === "loading" || status === "otp-input") && <div className="ve-spinner" />}
               {status === "success" && (
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
@@ -61,10 +100,10 @@ export default function VerifyEmail() {
             </div>
 
             <div className="rg-step-section">
-              {status === "loading" ? "Verification" : "Account Status"}
+              {status === "loading" || status === "otp-input" ? "Verification" : "Account Status"}
             </div>
             <div className="rg-step-title" style={{ fontSize: 24, marginBottom: 12 }}>
-              {status === "loading" && "Verifying email..."}
+              {(status === "loading" || status === "otp-input") && "Verify your email"}
               {status === "success" && "Email verified!"}
               {status === "error" && "Verification failed"}
             </div>
@@ -73,7 +112,42 @@ export default function VerifyEmail() {
               {message}
             </p>
 
-            {status !== "loading" && (
+            {status === "otp-input" && (
+              <form onSubmit={handleOtpSubmit} style={{ marginBottom: 24 }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength="6"
+                  placeholder="000000"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  style={{
+                    width: "100%",
+                    padding: "12px",
+                    fontSize: "24px",
+                    letterSpacing: "12px",
+                    textAlign: "center",
+                    border: "2px solid #e5e7eb",
+                    borderRadius: "8px",
+                    marginBottom: "16px",
+                    fontFamily: "monospace",
+                    fontWeight: "600",
+                  }}
+                  disabled={isSubmitting}
+                  autoFocus
+                />
+                <button 
+                  type="submit"
+                  className="rg-btn-next"
+                  style={{ margin: "0 auto", padding: "12px 28px", width: "100%" }}
+                  disabled={isSubmitting || otp.length !== 6}
+                >
+                  {isSubmitting ? "Verifying..." : "Verify Code"}
+                </button>
+              </form>
+            )}
+
+            {status !== "loading" && status !== "otp-input" && (
               <button 
                 className="rg-btn-next" 
                 style={{ margin: "0 auto", padding: "12px 28px" }}
