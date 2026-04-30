@@ -1002,28 +1002,38 @@ export default function RegisterPage() {
     if (id === "name")
       return (
         <div className="rg-field-row">
-          <Field label="First name" error={errors.firstname}>
+          <Field label="First name" required error={errors.firstname}>
             <Input
               value={data.firstname}
               onChange={(e) => {
                 const filtered = e.target.value.replace(/[^a-zA-Z0-9]/g, "");
-                set("firstname", filtered.slice(0, 100));
+                set("firstname", filtered.slice(0, 50));
+                setErrors((prev) => {
+                  const newErrs = { ...prev };
+                  delete newErrs.firstname;
+                  return newErrs;
+                });
               }}
               placeholder="Steve"
               autoFocus
-              maxLength={100}
+              maxLength={50}
               className={errors.firstname ? "error" : ""}
             />
           </Field>
-          <Field label="Last name" error={errors.lastname}>
+          <Field label="Last name" required error={errors.lastname}>
             <Input
               value={data.lastname}
               onChange={(e) => {
                 const filtered = e.target.value.replace(/[^a-zA-Z0-9]/g, "");
-                set("lastname", filtered.slice(0, 100));
+                set("lastname", filtered.slice(0, 50));
+                setErrors((prev) => {
+                  const newErrs = { ...prev };
+                  delete newErrs.lastname;
+                  return newErrs;
+                });
               }}
               placeholder="Jobs"
-              maxLength={100}
+              maxLength={50}
               className={errors.lastname ? "error" : ""}
             />
           </Field>
