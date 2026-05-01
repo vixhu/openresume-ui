@@ -3,23 +3,30 @@ import { toast } from "sonner";
 import { getApiErrorMessage } from "../utils/apiError";
 import * as resumeApi from "../api/resumeApi";
 
-function useResumeMutation(mutationFn, { successMessage, errorFallback } = {}) {
+function useResumeMutation(
+  mutationFn,
+  { successMessage, errorFallback, showToast = true, showErrorToast = true } = {},
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn,
     onSuccess: (res) => {
-      const message = res?.message || successMessage || "Saved successfully.";
-      toast.success(message);
+      if (showToast) {
+        const message = res?.message || successMessage || "Saved successfully.";
+        toast.success(message);
+      }
       queryClient.invalidateQueries({ queryKey: ["resume"] });
       queryClient.invalidateQueries({ queryKey: ["settings"] });
     },
     onError: (err) => {
-      const message = getApiErrorMessage(
-        err,
-        errorFallback || "Something went wrong.",
-      );
-      toast.error(message);
+      if (showErrorToast) {
+        const message = getApiErrorMessage(
+          err,
+          errorFallback || "Something went wrong.",
+        );
+        toast.error(message);
+      }
     },
   });
 }
@@ -223,6 +230,8 @@ export function useUpdateUsername() {
   return useResumeMutation((username) => resumeApi.updateUsername(username), {
     successMessage: "Username updated.",
     errorFallback: "Could not update username.",
+    showToast: true,
+    showErrorToast: false,
   });
 }
 
@@ -230,6 +239,8 @@ export function useUpdateEmail() {
   return useResumeMutation((email) => resumeApi.updateEmail(email), {
     successMessage: "Email updated.",
     errorFallback: "Could not update email.",
+    showToast: true,
+    showErrorToast: false,
   });
 }
 
@@ -237,6 +248,8 @@ export function useUpdatePassword() {
   return useResumeMutation((password) => resumeApi.updatePassword(password), {
     successMessage: "Password updated.",
     errorFallback: "Could not update password.",
+    showToast: true,
+    showErrorToast: false,
   });
 }
 
@@ -246,6 +259,8 @@ export function useUpdateFirstname() {
     {
       successMessage: "First name updated.",
       errorFallback: "Could not update first name.",
+      showToast: true,
+      showErrorToast: false,
     },
   );
 }
@@ -254,5 +269,7 @@ export function useUpdateLastname() {
   return useResumeMutation((lastname) => resumeApi.updateLastname(lastname), {
     successMessage: "Last name updated.",
     errorFallback: "Could not update last name.",
+    showToast: true,
+    showErrorToast: false,
   });
 }

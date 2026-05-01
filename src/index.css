@@ -272,3 +272,17 @@ a {
 .lp-footer-links a:hover {
   color: var(--charcoal);
 }
+
+/* Custom Toast Animation - Slide from right to left and back to right */
+[data-sonner-toast][data-position="top-right"] {
+  --x-offset: 100%;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+[data-sonner-toast][data-position="top-right"][data-mounted="true"] {
+  transform: translateX(0);
+}
+
+[data-sonner-toast][data-position="top-right"][data-removed="true"] {
+  transform: translateX(100%);
+}

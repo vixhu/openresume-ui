@@ -26,12 +26,15 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <App />
       <Toaster
         position="top-right"
+        duration={2000}
+        expand={true}
         toastOptions={{
           style: {
             fontFamily: "var(--sans)",
             fontSize: "13px",
             borderRadius: "var(--r)",
           },
+          className: "sonner-toast-custom",
         }}
         richColors
         closeButton

@@ -51,19 +51,9 @@ function App() {
             </Route>
             <Route path="curate" element={<CurateResume />} />
             <Route path="versions" element={<Versions />} />
-          </Route>
-
-          {/* Account — nested layout */}
-          <Route
-            path="/account"
-            element={
-              <ProtectedRoute>
-                <DashboardLayout />
-              </ProtectedRoute>
-            }
-          >
             <Route path="settings" element={<Settings />} />
           </Route>
+
 
           {/* Resume — nested layout for specific resume actions */}
           <Route

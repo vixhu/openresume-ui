@@ -181,7 +181,7 @@ export const searchUniversities = async (query) => {
 
 // ─── Settings ──────────────────────────────────────────────────────────────────
 export const fetchSettings = async () => {
-  const { data } = await api.get("/settings/");
+  const { data } = await api.get("/settings");
   return data;
 };
 
