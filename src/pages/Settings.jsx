@@ -1,5 +1,7 @@
-import { useState, useEffect, useRef } from "react";
-import { Loader2, AlertCircle, Eye, EyeOff, Camera, RefreshCw, Trash2 } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Loader2, AlertCircle, Eye, EyeOff, Camera, RefreshCw, Trash2, X } from "lucide-react";
+import Cropper from "react-easy-crop";
+import getCroppedImg from "../utils/cropImage";
 import { useSettings } from "../hooks/useSettings";
 import { 
   useUpdateUsername, 
@@ -25,8 +27,14 @@ export default function Settings() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const [editingField, setEditingField] = useState(null); // 'name', 'username', 'password'
-  const [fieldError, setFieldError] = useState(null); // Local validation errors
+  const [editingField, setEditingField] = useState(null); 
+  const [fieldError, setFieldError] = useState(null);
+
+  // Cropper states
+  const [imageToCrop, setImageToCrop] = useState(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
 
   const updateUsernameMut = useUpdateUsername();
   const updatePasswordMut = useUpdatePassword();
@@ -45,21 +53,14 @@ export default function Settings() {
     }
   }, [settings]);
 
-  // Clear field error and password visibility when switching fields
   useEffect(() => {
     setFieldError(null);
     setShowPassword(false);
   }, [editingField]);
 
-  if (isLoading) {
-    return (
-      <div className="settings-page">
-        <div className="settings-container" style={{ display: 'flex', justifyContent: 'center', paddingTop: '100px' }}>
-          <Loader2 className="spin" size={32} color="#666" />
-        </div>
-      </div>
-    );
-  }
+  const onCropComplete = useCallback((_croppedArea, croppedAreaPixels) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
 
   const handleUpdateUsername = (e) => {
     e?.preventDefault();
@@ -113,7 +114,27 @@ export default function Settings() {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      uploadImageMut.mutate(file);
+      const reader = new FileReader();
+      reader.onload = () => {
+        setImageToCrop(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSaveCrop = async () => {
+    try {
+      const croppedImage = await getCroppedImg(imageToCrop, croppedAreaPixels);
+      const file = new File([croppedImage], "profile-image.jpg", { type: "image/jpeg" });
+      uploadImageMut.mutate(file, {
+        onSuccess: () => {
+          setImageToCrop(null);
+          setZoom(1);
+          setCrop({ x: 0, y: 0 });
+        }
+      });
+    } catch (e) {
+      console.error("Cropping failed:", e);
     }
   };
 
@@ -124,7 +145,16 @@ export default function Settings() {
 
   const initials = `${firstname[0] || ""}${lastname[0] || ""}`.toUpperCase() || "??";
   const profileImageUrl = settings?.profile_image_url;
-  const showPlaceholder = !profileImageUrl || (settings?.avatar_type === 'dicebear' && !settings?.profile_image_url);
+
+  if (isLoading) {
+    return (
+      <div className="settings-page">
+        <div className="settings-container" style={{ display: 'flex', justifyContent: 'center', paddingTop: '100px' }}>
+          <Loader2 className="spin" size={32} color="#666" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="settings-page fade-in">
@@ -147,7 +177,7 @@ export default function Settings() {
                 <span className="settings-label">PROFILE PICTURE</span>
                 <div className="profile-pic-container">
                   <div className="profile-pic-preview">
-                    {uploadImageMut.isPending || setAvatarMut.isPending ? (
+                    {uploadImageMut.isPending || setAvatarMut.isPending || deleteImageMut.isPending ? (
                       <div className="pic-loader-overlay">
                         <Loader2 className="spin" size={20} />
                       </div>
@@ -307,6 +337,52 @@ export default function Settings() {
 
         </div>
       </div>
+
+      {/* Crop Modal */}
+      {imageToCrop && (
+        <div className="crop-modal-overlay">
+          <div className="crop-modal">
+            <header className="crop-modal-header">
+              <h3>Crop Profile Picture</h3>
+              <button className="btn-close-modal" onClick={() => setImageToCrop(null)}><X size={20} /></button>
+            </header>
+            <div className="crop-container-wrapper">
+              <div className="crop-container">
+                <Cropper
+                  image={imageToCrop}
+                  crop={crop}
+                  zoom={zoom}
+                  aspect={1}
+                  cropShape="round"
+                  showGrid={false}
+                  onCropChange={setCrop}
+                  onCropComplete={onCropComplete}
+                  onZoomChange={setZoom}
+                />
+              </div>
+            </div>
+            <div className="crop-controls">
+              <div className="zoom-control">
+                <span>Zoom</span>
+                <input 
+                  type="range" 
+                  min={1} 
+                  max={3} 
+                  step={0.1} 
+                  value={zoom} 
+                  onChange={(e) => setZoom(parseFloat(e.target.value))} 
+                />
+              </div>
+              <div className="crop-modal-actions">
+                <button className="btn-cancel-legacy" onClick={() => setImageToCrop(null)}>Cancel</button>
+                <button className="btn-save-legacy" onClick={handleSaveCrop} disabled={uploadImageMut.isPending}>
+                  {uploadImageMut.isPending ? <Loader2 className="spin" size={14} /> : "Save Profile Picture"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
