@@ -87,18 +87,35 @@ export default function PortfolioItems() {
   if (isLoading) {
     return (
       <div className="portfolio-items-empty-state">
-        <Sparkles size={38} strokeWidth={1.2} />
+        <div className="rg-spinner" style={{ width: 32, height: 32, marginBottom: 16 }} />
         <h2>Loading portfolio items</h2>
       </div>
     );
   }
 
-  if (error || !categories || categories.length === 0) {
+  if (error) {
     return (
       <div className="portfolio-items-empty-state">
         <Sparkles size={38} strokeWidth={1.2} />
         <h2>Could not load portfolio items</h2>
         <p>{error?.message || "Please try again later."}</p>
+      </div>
+    );
+  }
+
+  if (!categories || categories.length === 0) {
+    return (
+      <div className="portfolio-items-empty-state">
+        <Sparkles size={38} strokeWidth={1.2} />
+        <h2>Your portfolio is empty</h2>
+        <p>Add some items to your resume to start curating your public portfolio.</p>
+        <button 
+          onClick={() => window.location.href = "/resume/update"}
+          className="btn-primary" 
+          style={{ marginTop: 20 }}
+        >
+          Add items to Resume
+        </button>
       </div>
     );
   }

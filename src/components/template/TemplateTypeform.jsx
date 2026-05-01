@@ -436,7 +436,7 @@ export default function TemplateTypeform({ resume }) {
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, width: "100%" }}>
               <h1 className="tf-name">{fullName}</h1>
               <h2 className="tf-role">
-                {resume.experiences?.[0]?.jobRole || "Professional"}
+                {resume.experiences?.[0]?.jobRole}
                 {resume.experiences?.[0]?.company ? ` at ${resume.experiences[0].company}` : ""}
               </h2>
             </div>
@@ -523,25 +523,26 @@ export default function TemplateTypeform({ resume }) {
                 const streamName = edu.streamName || (typeof edu.stream === "string" && edu.stream ? edu.stream : "Stream");
                 const uniName = edu.universityName || (typeof edu.university === "string" && edu.university ? edu.university : "University");
                 return (
-                <div key={i} className="tf-entry-row">
-                  <div className="tf-entry-content">
-                    <p className="tf-position-name">
-                      {degreeName && streamName ? `${degreeName} — ${streamName}` : degreeName || streamName}
-                    </p>
-                    <div className="tf-meta-row">
-                      <span className="tf-meta-text">{uniName}</span>
+                  <div key={i} className="tf-entry-row">
+                    <div className="tf-entry-content">
+                      <p className="tf-position-name">
+                        {degreeName && streamName ? `${degreeName} — ${streamName}` : degreeName || streamName}
+                      </p>
+                      <div className="tf-meta-row">
+                        <span className="tf-meta-text">{uniName}</span>
+                      </div>
+                      <div className="tf-meta-row">
+                        <span className="tf-meta-text">
+                          {formatResumeDate(edu.fromDate)} — {formatResumeDate(edu.toDate)}
+                        </span>
+                      </div>
+                      {edu.cgpa && (
+                        <p className="tf-cgpa">CGPA: {edu.cgpa}</p>
+                      )}
                     </div>
-                    <div className="tf-meta-row">
-                      <span className="tf-meta-text">
-                        {formatResumeDate(edu.fromDate)} — {formatResumeDate(edu.toDate)}
-                      </span>
-                    </div>
-                    {edu.cgpa && (
-                      <p className="tf-cgpa">CGPA: {edu.cgpa}</p>
-                    )}
                   </div>
-                </div>
-              )})}
+                )
+              })}
             </div>
           </div>
         )}
@@ -650,7 +651,7 @@ export default function TemplateTypeform({ resume }) {
               <div>© {new Date().getFullYear()} {fullName}</div>
               <div>Built with OpenResume</div>
             </div>
-            
+
             <Link to="/register" className="tf-cta-btn">
               <span className="tf-cta-star">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
