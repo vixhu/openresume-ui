@@ -22,6 +22,7 @@ import { fetchPublicResume } from "../api/resumeApi";
 import { formatResumeDate, normalizeResumeData } from "../resumeData";
 import TemplateLinkTree from "../components/template/TemplateLinkTree";
 import TemplateTypeform from "../components/template/TemplateTypeform";
+import TemplateInk from "../components/template/TemplateInk";
 import NotFound from "./NotFound";
 import "./Dashboard.css";
 
@@ -78,6 +79,10 @@ export default function PublicProfile({ forceTemplate }) {
 
   if (activeTemplate === 2) {
     return <TemplateTypeform resume={publicResume} />;
+  }
+
+  if (activeTemplate === 3) {
+    return <TemplateInk resume={publicResume} />;
   }
 
   const fullName = `${resume.user.firstName} ${resume.user.lastName}`.trim();

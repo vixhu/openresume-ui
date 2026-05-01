@@ -36,6 +36,12 @@ const FALLBACK_TEMPLATES = [
     description: "Sleek and simple link-focused design.",
     image: "/template_images/minimal.svg",
   },
+  {
+    id: 3,
+    name: "Ink",
+    description: "Type-heavy, minimalist indie aesthetic.",
+    image: "/template_images/ink.svg",
+  },
 ];
 
 export default function Templates() {

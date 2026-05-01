@@ -18,6 +18,7 @@ import { useToggleVisibility } from "../hooks/useMutations";
 import { formatResumeDate } from "../resumeData";
 import TemplateLinkTree from "../components/template/TemplateLinkTree";
 import TemplateTypeform from "../components/template/TemplateTypeform";
+import TemplateInk from "../components/template/TemplateInk";
 import "./Dashboard.css";
 
 function SkeletonBlock({ width = "100%", height = "16px", className = "" }) {
@@ -66,7 +67,7 @@ export default function Dashboard() {
   }
 
   const activeTemplate = Number(resume.templateId) || 1;
-  const showLiveTemplate = activeTemplate === 1 || activeTemplate === 2;
+  const showLiveTemplate = activeTemplate === 1 || activeTemplate === 2 || activeTemplate === 3;
 
   const publicResume = {
     ...resume,
@@ -83,6 +84,8 @@ export default function Dashboard() {
       <TemplateLinkTree resume={publicResume} />
     ) : activeTemplate === 2 ? (
       <TemplateTypeform resume={publicResume} />
+    ) : activeTemplate === 3 ? (
+      <TemplateInk resume={publicResume} />
     ) : null;
 
   const profileName =

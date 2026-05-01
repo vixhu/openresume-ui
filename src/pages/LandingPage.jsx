@@ -831,10 +831,10 @@ export default function LandingPage() {
             </p>
           </div>
           <div className="lp-templates-grid lp-reveal">
-            {["Nova", "Atlas", "Serif", "Minimal"].map((name, i) => (
+            {["Nova", "Atlas", "Ink", "Minimal"].map((name, i) => (
               <div className="lp-template-card" key={name}>
                 <span className="lp-tc-badge">
-                  {i === 0 ? "Popular" : i === 1 ? "New" : "Free"}
+                  {i === 2 ? "Popular" : i === 1 ? "New" : "Free"}
                 </span>
                 <div className="lp-tc-name">{name}</div>
                 <div className="lp-tc-role">Template Style</div>
