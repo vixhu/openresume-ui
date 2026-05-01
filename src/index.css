@@ -140,6 +140,11 @@ a {
 .input-field::placeholder {
   color: var(--gray);
 }
+.input-field[readonly] {
+  background: var(--light-gray);
+  border-color: rgba(34, 42, 53, 0.08);
+  cursor: default;
+}
 
 .input-label {
   display: block;

@@ -322,6 +322,51 @@
   100% { background-position: -200% 0; }
 }
 
+/* ── Input with Prefix ─────────────────────────────────────────────────── */
+.input-with-prefix {
+  display: flex;
+  align-items: center;
+  background: var(--light-gray);
+  border: 1px solid rgba(34, 42, 53, 0.1);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input-with-prefix:focus-within {
+  border-color: var(--charcoal);
+  box-shadow: 0 0 0 3px rgba(36, 36, 36, 0.05);
+}
+
+.input-prefix {
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--gray);
+  background: rgba(34, 42, 53, 0.03);
+  height: 42px;
+  display: flex;
+  align-items: center;
+  border-right: 1px solid rgba(34, 42, 53, 0.08);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.input-with-prefix .input-field {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  flex: 1;
+}
+
+.input-with-prefix:has(.input-field[readonly]) {
+  background: var(--light-gray);
+  border-color: rgba(34, 42, 53, 0.08);
+}
+
+.input-with-prefix:has(.input-field[readonly]) .input-prefix {
+  opacity: 0.6;
+}
+
 /* ── Field groups & validation ───────────────────────────────────────────── */
 .field-group {
   display: flex;
