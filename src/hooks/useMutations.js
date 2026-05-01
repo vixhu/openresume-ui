@@ -273,3 +273,24 @@ export function useUpdateLastname() {
     showErrorToast: false,
   });
 }
+
+export function useUploadProfileImage() {
+  return useResumeMutation((file) => resumeApi.uploadProfileImage(file), {
+    successMessage: "Profile image uploaded.",
+    errorFallback: "Could not upload image.",
+  });
+}
+
+export function useSetAvatar() {
+  return useResumeMutation((seed) => resumeApi.setAvatar(seed), {
+    successMessage: "Avatar updated.",
+    errorFallback: "Could not update avatar.",
+  });
+}
+
+export function useDeleteProfileImage() {
+  return useResumeMutation(() => resumeApi.deleteProfileImage(), {
+    successMessage: "Profile image removed.",
+    errorFallback: "Could not remove image.",
+  });
+}

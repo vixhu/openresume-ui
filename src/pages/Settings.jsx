@@ -1,17 +1,21 @@
-import { useState, useEffect } from "react";
-import { Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Loader2, AlertCircle, Eye, EyeOff, Camera, RefreshCw, Trash2 } from "lucide-react";
 import { useSettings } from "../hooks/useSettings";
 import { 
   useUpdateUsername, 
   useUpdatePassword, 
   useUpdateFirstname, 
-  useUpdateLastname 
+  useUpdateLastname,
+  useUploadProfileImage,
+  useSetAvatar,
+  useDeleteProfileImage
 } from "../hooks/useMutations";
 import { getApiErrorMessage } from "../utils/apiError";
 import "./Settings.css";
 
 export default function Settings() {
   const { data: settings, isLoading } = useSettings();
+  const fileInputRef = useRef(null);
 
   // State for forms
   const [username, setUsername] = useState("");
@@ -28,6 +32,9 @@ export default function Settings() {
   const updatePasswordMut = useUpdatePassword();
   const updateFirstnameMut = useUpdateFirstname();
   const updateLastnameMut = useUpdateLastname();
+  const uploadImageMut = useUploadProfileImage();
+  const setAvatarMut = useSetAvatar();
+  const deleteImageMut = useDeleteProfileImage();
 
   useEffect(() => {
     if (settings) {
@@ -103,6 +110,22 @@ export default function Settings() {
     });
   };
 
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      uploadImageMut.mutate(file);
+    }
+  };
+
+  const handleRandomizeAvatar = () => {
+    const seed = Math.random().toString(36).substring(7);
+    setAvatarMut.mutate(seed);
+  };
+
+  const initials = `${firstname[0] || ""}${lastname[0] || ""}`.toUpperCase() || "??";
+  const profileImageUrl = settings?.profile_image_url;
+  const showPlaceholder = !profileImageUrl || (settings?.avatar_type === 'dicebear' && !settings?.profile_image_url);
+
   return (
     <div className="settings-page fade-in">
       <div className="settings-container">
@@ -118,6 +141,48 @@ export default function Settings() {
           <div className="settings-card">
             <h2 className="settings-card-title">Account Information</h2>
             
+            {/* Profile Picture Row */}
+            <div className="settings-row profile-pic-row">
+              <div className="settings-row-content">
+                <span className="settings-label">PROFILE PICTURE</span>
+                <div className="profile-pic-container">
+                  <div className="profile-pic-preview">
+                    {uploadImageMut.isPending || setAvatarMut.isPending ? (
+                      <div className="pic-loader-overlay">
+                        <Loader2 className="spin" size={20} />
+                      </div>
+                    ) : null}
+                    
+                    {profileImageUrl ? (
+                      <img src={profileImageUrl} alt="Profile" />
+                    ) : (
+                      <div className="profile-initials-placeholder">{initials}</div>
+                    )}
+                  </div>
+                  <div className="profile-pic-actions">
+                    <input 
+                      type="file" 
+                      ref={fileInputRef} 
+                      onChange={handleFileChange} 
+                      accept="image/*" 
+                      style={{ display: 'none' }} 
+                    />
+                    <button className="btn-modern-pic" onClick={() => fileInputRef.current.click()}>
+                      <Camera size={14} /> Upload
+                    </button>
+                    <button className="btn-modern-pic" onClick={handleRandomizeAvatar}>
+                      <RefreshCw size={14} /> Randomize
+                    </button>
+                    {settings?.avatar_type === 'uploaded' && (
+                      <button className="btn-modern-pic btn-danger-pic" onClick={() => deleteImageMut.mutate()}>
+                        <Trash2 size={14} /> Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Full Name Row */}
             <div className="settings-row">
               <div className="settings-row-content">

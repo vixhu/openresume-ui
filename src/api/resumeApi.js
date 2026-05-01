@@ -209,3 +209,29 @@ export const updateLastname = async (lastname) => {
   const { data } = await api.post("/settings/update-lastname", { lastname });
   return data;
 };
+
+export const uploadProfileImage = async (file) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await api.post("/settings/upload-profile-image", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data;
+};
+
+export const setAvatar = async (seed) => {
+  const { data } = await api.post("/settings/set-avatar", null, {
+    params: { seed },
+  });
+  return data;
+};
+
+export const fetchProfileImage = async () => {
+  const { data } = await api.get("/settings/profile-image");
+  return data;
+};
+
+export const deleteProfileImage = async () => {
+  const { data } = await api.delete("/settings/profile-image");
+  return data;
+};
