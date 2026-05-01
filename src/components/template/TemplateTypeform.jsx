@@ -519,9 +519,9 @@ export default function TemplateTypeform({ resume }) {
             <div className="tf-entry-block">
               <span className="tf-section-title">Education</span>
               {resume.educations.map((edu, i) => {
-                const degreeName = typeof edu.degreeLevel === "object" ? edu.degreeLevel?.name : (typeof edu.degreeLevel === "string" ? edu.degreeLevel : edu.degreeLevelName);
-                const streamName = typeof edu.stream === "object" ? edu.stream?.name : (typeof edu.stream === "string" ? edu.stream : edu.streamName);
-                const uniName = typeof edu.university === "object" ? edu.university?.name : (typeof edu.university === "string" ? edu.university : edu.universityName);
+                const degreeName = edu.degreeLevelName || (typeof edu.degreeLevel === "string" && edu.degreeLevel ? edu.degreeLevel : "Degree");
+                const streamName = edu.streamName || (typeof edu.stream === "string" && edu.stream ? edu.stream : "Stream");
+                const uniName = edu.universityName || (typeof edu.university === "string" && edu.university ? edu.university : "University");
                 return (
                 <div key={i} className="tf-entry-row">
                   <div className="tf-entry-content">

@@ -244,18 +244,9 @@ export default function PublicProfile({ forceTemplate }) {
             </div>
             <div className="dash-card-list">
               {publicResume.educations.map((edu, i) => {
-                 const degreeName =
-                 typeof edu.degreeLevel === "object"
-                   ? edu.degreeLevel?.name || "Degree"
-                   : `${edu.degreeLevel || ""}`;
-               const streamName =
-                 typeof edu.stream === "object"
-                   ? edu.stream?.name || "Stream"
-                   : `${edu.stream || ""}`;
-               const uniName =
-                 typeof edu.university === "object"
-                   ? edu.university?.name || "University"
-                   : `${edu.university || ""}`;
+                const degreeName = edu.degreeLevelName || (typeof edu.degreeLevel === "string" && edu.degreeLevel ? edu.degreeLevel : "Degree");
+                const streamName = edu.streamName || (typeof edu.stream === "string" && edu.stream ? edu.stream : "Stream");
+                const uniName = edu.universityName || (typeof edu.university === "string" && edu.university ? edu.university : "University");
                 return (
                   <div key={i} className="dash-card">
                     <div className="dash-card-top">

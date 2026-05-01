@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Plus, Pencil, Trash2, Loader2, Search } from "lucide-react";
 import { useAddEducation, useUpdateEducation, useDeleteEducation } from "../../hooks/useMutations";
 import { useDegreeLevels } from "../../hooks/useResume";
@@ -40,6 +40,7 @@ function getOptionLabel(option) {
   return (
     option?.name ??
     option?.label ??
+    option?.degreeName ??
     option?.degreeLevel ??
     option?.degree_level ??
     option?.streamName ??
@@ -84,7 +85,7 @@ export default function EducationSection({ educations, userId }) {
   const deleteMut = useDeleteEducation();
 
   const { data: degreeLevelsData } = useDegreeLevels();
-  const degreeLevels = toOptions(degreeLevelsData, "degree_levels", "degreeLevels", "universities");
+  const degreeLevels = toOptions(degreeLevelsData, "universities", "degree_levels", "degreeLevels", "results");
 
   const fetchStreamsFor = useCallback(async (i, degreeLevel) => {
     if (!degreeLevel) {
@@ -96,7 +97,8 @@ export default function EducationSection({ educations, userId }) {
       const res = await api.get("/profiles/stream", {
         params: { degree_level: degreeLevel, degreeLevelId: degreeLevel },
       });
-      setStreamOptions((p) => ({ ...p, [i]: toOptions(res.data, "streams", "streams_data") }));
+      const streams = toOptions(res.data, "streams", "streams_data", "universities", "results");
+      setStreamOptions((p) => ({ ...p, [i]: streams }));
     } catch {
       setStreamOptions((p) => ({ ...p, [i]: [] }));
     } finally {
@@ -104,51 +106,71 @@ export default function EducationSection({ educations, userId }) {
     }
   }, []);
 
+  const prevEducationsRef = useRef(educations);
+
+  const repair = useCallback((list) => {
+    if (!degreeLevels.length) return list;
+    return list.map((item) => {
+      let { degreeLevel, degreeLevelName } = item;
+      
+      // If degreeLevel is empty but degreeLevelName exists, try to find its ID
+      if (!degreeLevel && degreeLevelName) {
+        const match = degreeLevels.find(d => getOptionLabel(d) === degreeLevelName);
+        if (match) {
+          degreeLevel = getOptionId(match);
+        }
+      }
+      return { ...item, degreeLevel };
+    });
+  }, [degreeLevels]);
+
   useEffect(() => {
-    const repair = (list) => {
-      if (!degreeLevels.length) return list;
-      return list.map((item, idx) => {
-        let { degreeLevel, stream, streamName, degreeLevelName } = item;
-        
-        // If degreeLevel is empty but degreeLevelName exists, try to find its ID
-        if (!degreeLevel && degreeLevelName) {
-          const match = degreeLevels.find(d => getOptionLabel(d) === degreeLevelName);
-          if (match) {
-            degreeLevel = getOptionId(match);
+    const isNewData = JSON.stringify(educations) !== JSON.stringify(prevEducationsRef.current);
+    
+    if (isNewData || items.length === 0) {
+      const next = Array.isArray(educations)
+        ? educations.map((item) => ({
+            ...item,
+            universityName: item.universityName || (typeof item.university === "string" ? item.university : ""),
+          }))
+        : [];
+      
+      const repaired = repair(next);
+      setItems(repaired);
+      setInitialItems(repaired);
+      setEditing({});
+      setErrors({});
+      prevEducationsRef.current = educations;
+      
+      // Auto-fetch streams for existing items if not already loaded
+      repaired.forEach((item, i) => {
+        if (item.degreeLevel && !streamLoaded[i]) {
+          fetchStreamsFor(i, item.degreeLevel);
+        }
+      });
+    }
+  }, [educations, fetchStreamsFor, repair, streamLoaded, items.length]);
+
+  // Separate effect to repair missing stream IDs when options arrive
+  useEffect(() => {
+    setItems((current) => {
+      let changed = false;
+      const updated = current.map((item, i) => {
+        if (item.id && !item.stream && item.streamName) {
+          const sOpts = streamOptions[i] || [];
+          if (sOpts.length) {
+            const match = sOpts.find(s => getOptionLabel(s) === item.streamName);
+            if (match) {
+              changed = true;
+              return { ...item, stream: getOptionId(match) };
+            }
           }
         }
-
-        // Same for stream if we have stream options for this index
-        const sOpts = streamOptions[idx] || [];
-        if (!stream && streamName && sOpts.length) {
-          const match = sOpts.find(s => getOptionLabel(s) === streamName);
-          if (match) stream = getOptionId(match);
-        }
-
-        return { ...item, degreeLevel, stream, degreeLevelName };
+        return item;
       });
-    };
-
-    const next = Array.isArray(educations)
-      ? educations.map((item) => ({
-          ...item,
-          universityName: item.universityName || (typeof item.university === "string" ? item.university : ""),
-        }))
-      : [];
-    
-    const repaired = repair(next);
-    setItems(repaired);
-    setInitialItems(repaired);
-    setEditing({});
-    setErrors({});
-    
-    // Auto-fetch streams for existing items if not already loaded
-    repaired.forEach((item, i) => {
-      if (item.degreeLevel && !streamLoaded[i]) {
-        fetchStreamsFor(i, item.degreeLevel);
-      }
+      return changed ? updated : current;
     });
-  }, [educations, fetchStreamsFor, degreeLevels, streamOptions, streamLoaded]);
+  }, [streamOptions]);
 
   const set = (i, field, value) => {
     setItems((p) => {
