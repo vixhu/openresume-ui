@@ -119,23 +119,36 @@
 
 .settings-input {
   flex: 1;
-  padding: 8px 12px;
-  border: 1px solid #ced4da;
-  border-radius: 6px;
+  padding: 10px 14px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
   font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
   outline: none;
-  transition: all 0.2s;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.settings-input:hover {
+  border-color: #cbd5e1;
   background-color: #fff;
 }
 
 .settings-input:focus {
-  border-color: #000;
-  box-shadow: 0 0 0 2px rgba(0,0,0,0.05);
+  background-color: #fff;
+  border-color: #0f172a;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
 }
 
 .settings-input.is-invalid {
-  border-color: #e53e3e;
-  background-color: #fffaf0;
+  border-color: #f87171;
+  background-color: #fef2f2;
+}
+
+.settings-input.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.15);
 }
 
 .btn-toggle-password {
