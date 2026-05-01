@@ -50,15 +50,13 @@ export default function TemplateInk({ resume }) {
         .ink-avatar {
           width: 80px;
           height: 80px;
-          border-radius: 50%;
-          background: #1a1a1a;
           display: flex;
           align-items: center;
           justify-content: center;
           overflow: hidden;
           margin-bottom: 20px;
           font-size: 28px;
-          color: #fff;
+          color: #1a1a1a;
           letter-spacing: -1px;
         }
 
