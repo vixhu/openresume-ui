@@ -1,9 +1,15 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, Clock } from "lucide-react";
 import { formatResumeDate } from "../../resumeData";
 
 export default function TemplateTypeform({ resume }) {
+  const [imageError, setImageError] = useState(false);
   const fullName = `${resume.user.firstName} ${resume.user.lastName}`.trim();
+
+  useEffect(() => {
+    setImageError(false);
+  }, [resume.user?.profile_image_url]);
 
   const currentTime = new Date().toLocaleTimeString("en-US", {
     hour: "2-digit",
@@ -420,11 +426,13 @@ export default function TemplateTypeform({ resume }) {
         {/* ── Intro ── */}
         <div className="tf-block">
           <div className="tf-intro">
-            {resume.user?.avatar ? (
+            {resume.user?.profile_image_url && !imageError ? (
               <img
-                src={resume.user.avatar}
-                alt="Profile Image"
+                src={resume.user.profile_image_url}
+                alt={fullName}
                 className="tf-avatar"
+                crossOrigin="anonymous"
+                onError={() => setImageError(true)}
               />
             ) : (
               <img

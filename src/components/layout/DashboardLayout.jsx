@@ -25,10 +25,18 @@ export default function DashboardLayout() {
         const u = profile.user || {};
         const firstName = u.firstName || u.firstname || u.first_name || "";
         const lastName = u.lastName || u.lastname || u.last_name || "";
+        const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+        const rawImageUrl = u.profile_image_url || u.profileImageUrl;
+        const profile_image_url = rawImageUrl?.startsWith("/") 
+          ? `${API_BASE_URL}${rawImageUrl}` 
+          : rawImageUrl;
+
         setUser({
           name: `${firstName} ${lastName}`.trim() || u.email || "You",
           email: u.email || "",
           plan: "Pro plan",
+          profile_image_url,
+          avatar_type: u.avatar_type,
         });
       })
       .catch((err) => {

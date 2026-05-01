@@ -85,6 +85,15 @@ export function normalizeResumeData(payload) {
       firstName: pickFirst(user.firstName, user.firstname, user.first_name, ""),
       lastName: pickFirst(user.lastName, user.lastname, user.last_name, ""),
       gender: user.gender || null,
+      profile_image_url: (() => {
+        const raw = pickFirst(user.profile_image_url, user.profileImageUrl, null);
+        if (raw?.startsWith("/")) {
+          const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+          return `${API_BASE_URL}${raw}`;
+        }
+        return raw;
+      })(),
+      avatar_type: user.avatar_type || null,
     },
     profiles: normalizeProfiles(resume),
     summary: normalizeSummary(resume),

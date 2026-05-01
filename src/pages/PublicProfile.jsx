@@ -1,5 +1,5 @@
-import React from "react";
-import { useParams } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Mail,
@@ -84,6 +84,19 @@ export default function PublicProfile({ forceTemplate }) {
   const title = publicResume.experiences?.[0]?.jobRole || "";
   const location = publicResume.experiences?.[0]?.location || "";
 
+  const [imageError, setImageError] = useState(false);
+  const initials = `${resume.user.firstName[0] || ""}${resume.user.lastName[0] || ""}`.toUpperCase() || "??";
+  
+  const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+  const rawImageUrl = resume.user.profile_image_url;
+  const profileImageUrl = rawImageUrl?.startsWith("/")
+    ? `${API_BASE_URL}${rawImageUrl}`
+    : rawImageUrl;
+
+  useEffect(() => {
+    setImageError(false);
+  }, [profileImageUrl]);
+
   const socialLinks = [
     { icon: Mail, value: resume.user.email, href: `mailto:${resume.user.email}`, label: "Email" },
     { icon: Phone, value: resume.profiles.mobile, href: `tel:${resume.profiles.mobile}`, label: "Phone" },
@@ -99,15 +112,31 @@ export default function PublicProfile({ forceTemplate }) {
       <div className="dash-hero">
         <div className="dash-hero-inner">
           <div className="dash-hero-profile">
-            <div className="dash-hero-top">
-              <h1 className="dash-name">{fullName || "Your Name"}</h1>
-              {title && <p className="dash-title">{title}</p>}
-              {location && (
-                <p className="dash-location">
-                  <MapPin size={13} strokeWidth={1.6} />
-                  {location}
-                </p>
-              )}
+            <div className="dash-hero-top" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+              <div className="profile-pic-preview" style={{ width: '100px', height: '100px', flexShrink: 0, margin: 0 }}>
+                 {profileImageUrl && !imageError ? (
+                  <img 
+                    src={profileImageUrl} 
+                    alt={fullName} 
+                    crossOrigin="anonymous"
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <div className="profile-initials-placeholder" style={{ fontSize: '32px' }}>
+                    {initials}
+                  </div>
+                )}
+              </div>
+              <div className="dash-hero-info">
+                <h1 className="dash-name">{fullName || "Your Name"}</h1>
+                {title && <p className="dash-title">{title}</p>}
+                {location && (
+                  <p className="dash-location">
+                    <MapPin size={13} strokeWidth={1.6} />
+                    {location}
+                  </p>
+                )}
+              </div>
             </div>
 
             {socialLinks.length > 0 && (

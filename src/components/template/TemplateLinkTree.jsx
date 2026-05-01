@@ -1,9 +1,15 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Mail, Github, Linkedin, Twitter, Phone, Globe, ExternalLink, MapPin, Briefcase, GraduationCap, Award, ScrollText, Sparkles } from "lucide-react";
 import { formatResumeDate } from "../../resumeData";
 
 export default function TemplateLinkTree({ resume }) {
+  const [imageError, setImageError] = useState(false);
   const fullName = `${resume.user.firstName} ${resume.user.lastName}`.trim();
+
+  useEffect(() => {
+    setImageError(false);
+  }, [resume.user?.profile_image_url]);
   
   const socialLinks = [
     { icon: Mail, label: "Email", href: resume.user?.email ? `mailto:${resume.user.email}` : null },
@@ -224,11 +230,21 @@ export default function TemplateLinkTree({ resume }) {
       <div className="linktree-container">
         <div className="lt-profile">
           <div className="lt-tape"></div>
-          <img 
-            src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${(resume.user.gender === 'M' ? 'male' : resume.user.gender === 'F' ? 'female' : 'neutral')}-${resume.user.username}`} 
-            alt="Profile" 
-            className="lt-img" 
-          />
+          {resume.user.profile_image_url && !imageError ? (
+            <img 
+              src={resume.user.profile_image_url} 
+              alt={fullName} 
+              className="lt-img"
+              crossOrigin="anonymous"
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <img 
+              src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${(resume.user.gender === 'M' ? 'male' : resume.user.gender === 'F' ? 'female' : 'neutral')}-${resume.user.username}`} 
+              alt="Profile" 
+              className="lt-img" 
+            />
+          )}
           <h1 className="lt-name">{fullName}</h1>
           <span className="lt-username">@{resume.user.username}</span>
           <p className="lt-bio">{resume.summary.summary}</p>

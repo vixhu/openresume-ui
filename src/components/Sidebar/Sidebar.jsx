@@ -46,6 +46,7 @@ export default function Sidebar({ user, onLogout }) {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedMenu, setExpandedMenu] = useState(null);
+  const [imageError, setImageError] = useState(false);
   const initials =
     user?.name
       ?.split(" ")
@@ -53,6 +54,10 @@ export default function Sidebar({ user, onLogout }) {
       .join("")
       .slice(0, 2)
       .toUpperCase() ?? "…";
+
+  useEffect(() => {
+    setImageError(false);
+  }, [user?.profile_image_url]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -149,7 +154,19 @@ export default function Sidebar({ user, onLogout }) {
 
         <div className="sidebar-footer">
           <div className="user-row">
-            <div className="user-avatar">{initials}</div>
+            <div className="user-avatar">
+              {user?.profile_image_url && !imageError ? (
+                <img 
+                  src={user.profile_image_url} 
+                  alt={user.name} 
+                  crossOrigin="anonymous"
+                  onError={() => setImageError(true)}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+                />
+              ) : (
+                initials
+              )}
+            </div>
             <div className="user-meta">
               <span className="user-name">{user?.name ?? "Loading…"}</span>
               <span className="user-plan">{user?.plan ?? "Pro plan"}</span>
