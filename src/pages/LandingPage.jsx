@@ -574,6 +574,7 @@ const companies = [
   "LinkedIn",
   "GitHub",
   "HubSpot",
+  "Tesla",
 ];
 
 export default function LandingPage() {
@@ -1156,7 +1157,7 @@ export default function LandingPage() {
         </div>
         <div className="lp-footer-bottom">
           <div className="lp-footer-copy">
-            © 2026 OpenResume. All rights reserved.
+            © {new Date().getFullYear()} OpenResume. All rights reserved.
           </div>
           <div className="lp-footer-links">
             <a href="#">Twitter</a>

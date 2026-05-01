@@ -29,7 +29,7 @@ export default function TemplateInk({ resume }) {
           --ink-text: #1a1a1a;
           --ink-muted: #888;
           --ink-divider: #e8e8e8;
-          --font-body: "Inter", sans-serif;
+          --font-body: 'Inter', sans-serif;
           
           background: var(--ink-bg);
           color: var(--ink-text);
@@ -68,8 +68,8 @@ export default function TemplateInk({ resume }) {
 
         .ink-h1 {
           font-weight: 800;
-          font-size: clamp(1.8rem, 8vw, 2rem);
-          letter-spacing: -0.03em;
+          font-size: clamp(1.8rem, 8vw, 2.2rem);
+          letter-spacing: -0.05em;
           margin-bottom: 40px;
           color: var(--ink-text);
           text-transform: lowercase;
@@ -82,7 +82,7 @@ export default function TemplateInk({ resume }) {
         .ink-h2 {
           font-weight: 700;
           font-size: 1.2rem;
-          letter-spacing: 0.01em;
+          letter-spacing: -0.02em;
           margin-bottom: 18px;
           color: var(--ink-text);
           text-transform: lowercase;
@@ -90,7 +90,7 @@ export default function TemplateInk({ resume }) {
 
         .ink-bio {
           color: var(--ink-muted);
-          font-size: 1.05rem;
+          font-size: 1.1rem;
           font-weight: 500;
           margin-bottom: 24px;
           text-transform: lowercase;
@@ -232,32 +232,53 @@ export default function TemplateInk({ resume }) {
         }
 
         .ink-footer {
-          margin-top: 60px;
-          font-size: 13px;
-          color: var(--ink-muted);
+          margin-top: 140px;
+          padding: 40px 0;
+          border-top: 1.5px solid var(--ink-text);
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 15px;
-          text-align: center;
-          text-transform: lowercase;
+          gap: 20px;
         }
 
-        .ink-cta-btn {
-          background: var(--ink-text);
-          color: #fff;
-          padding: 8px 16px;
-          border-radius: 4px;
-          text-decoration: none;
-          font-weight: 600;
-          display: inline-flex;
+        .ink-footer-meta {
+          font-size: 10px;
+          color: var(--ink-muted);
+          text-transform: lowercase;
+          letter-spacing: 0.05em;
+          display: flex;
+          flex-direction: column;
           align-items: center;
-          gap: 8px;
-          transition: opacity 0.2s;
+          gap: 6px;
+        }
+
+
+        .ink-cta-btn {
+          color: var(--ink-text);
+          text-decoration: none;
+          font-weight: 700;
+          font-size: 11px;
+          text-transform: lowercase;
+          letter-spacing: -0.01em;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.2s ease;
+          padding: 6px 16px;
+          background: #f4f4f4;
+          border-radius: 4px;
         }
 
         .ink-cta-btn:hover {
-          opacity: 0.9;
+          background: var(--ink-text);
+          color: #fff;
+          transform: translateY(-2px);
+        }
+
+        .ink-cta-btn::before {
+          content: "$";
+          opacity: 0.5;
+          margin-right: 2px;
         }
 
         /* Animations */
@@ -407,13 +428,11 @@ export default function TemplateInk({ resume }) {
         </section>
 
         <footer className="ink-footer">
-          <div>
-            &copy; {new Date().getFullYear()} {fullName}
-            <br />
-            built with openresume
+          <div className="ink-footer-meta">
+            <span>&copy; {new Date().getFullYear()} {fullName}</span>
+            <span>built with openresume</span>
           </div>
           <Link to="/register" className="ink-cta-btn">
-            <Sparkles size={14} />
             make your own
           </Link>
         </footer>

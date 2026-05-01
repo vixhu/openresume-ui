@@ -478,7 +478,7 @@ export default function Login() {
 
         {/* FOOTER */}
         <div className="login-footer" style={{ marginTop: 20 }}>
-          © 2026 OpenResume · <a href="#">Privacy</a> · <a href="#">Terms</a> ·{" "}
+          © {new Date().getFullYear()} OpenResume · <a href="#">Privacy</a> · <a href="#">Terms</a> ·{" "}
           <a href="#">Help</a>
         </div>
       </div>
