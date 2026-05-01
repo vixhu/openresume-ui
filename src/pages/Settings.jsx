@@ -144,7 +144,19 @@ export default function Settings() {
   };
 
   const initials = `${firstname[0] || ""}${lastname[0] || ""}`.toUpperCase() || "??";
-  const profileImageUrl = settings?.profile_image_url;
+  
+  const [imageError, setImageError] = useState(false);
+
+  // Resolve profile image URL
+  const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+  const profileImageUrl = settings?.profile_image_url?.startsWith("/")
+    ? `${API_BASE_URL}${settings.profile_image_url}`
+    : settings?.profile_image_url;
+
+  // Reset image error when URL changes
+  useEffect(() => {
+    setImageError(false);
+  }, [profileImageUrl]);
 
   if (isLoading) {
     return (
@@ -183,8 +195,12 @@ export default function Settings() {
                       </div>
                     ) : null}
                     
-                    {profileImageUrl ? (
-                      <img src={profileImageUrl} alt="Profile" />
+                    {profileImageUrl && !imageError ? (
+                      <img 
+                        src={profileImageUrl} 
+                        alt="Profile" 
+                        onError={() => setImageError(true)} 
+                      />
                     ) : (
                       <div className="profile-initials-placeholder">{initials}</div>
                     )}
