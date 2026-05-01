@@ -5,7 +5,7 @@ import { getApiErrorMessage } from "../../utils/apiError";
 
 const blank = () => ({ id: null, company: "", jobRole: "", description: "", fromDate: "", toDate: "", location: "" });
 
-export default function ExperienceSection({ experiences, userId }) {
+export default function ExperienceSection({ experiences, userId, isAddingAny, setIsAddingAny }) {
   const [items, setItems] = useState([]);
   const [initialItems, setInitialItems] = useState([]);
   const [editing, setEditing] = useState({});
@@ -69,6 +69,7 @@ export default function ExperienceSection({ experiences, userId }) {
       addMut.mutate(payload, {
         onSuccess: () => {
           setErrors((p) => { const e = { ...p }; delete e[i]; return e; });
+          setIsAddingAny(false);
         },
         onError: (err) => {
           setErrors((p) => ({ ...p, [i]: getApiErrorMessage(err, "Could not add experience.") }));
@@ -92,6 +93,7 @@ export default function ExperienceSection({ experiences, userId }) {
     if (!window.confirm("Delete this experience?")) return;
     if (!item?.id) {
       setItems((p) => p.filter((_, idx) => idx !== i));
+      setIsAddingAny(false);
       return;
     }
     deleteMut.mutate(item.id, {
@@ -114,8 +116,9 @@ export default function ExperienceSection({ experiences, userId }) {
             setInitialItems((p) => [blank(), ...p]);
             setEditing({});
             setErrors({});
+            setIsAddingAny(true);
           }}
-          disabled={isPending}
+          disabled={isPending || isAddingAny}
           title="Add Experience"
           aria-label="Add Experience"
         >

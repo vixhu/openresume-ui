@@ -12,7 +12,7 @@ const normalize = (item) => ({
   toDate: item?.toDate || "",
 });
 
-export default function ProjectsSection({ projects, userId }) {
+export default function ProjectsSection({ projects, userId, isAddingAny, setIsAddingAny }) {
   const [items, setItems] = useState([]);
   const [initialItems, setInitialItems] = useState([]);
   const [editing, setEditing] = useState({});
@@ -75,6 +75,7 @@ export default function ProjectsSection({ projects, userId }) {
       addMut.mutate(payload, {
         onSuccess: () => {
           setErrors((p) => { const e = { ...p }; delete e[i]; return e; });
+          setIsAddingAny(false);
         },
         onError: (err) => {
           setErrors((p) => ({ ...p, [i]: getApiErrorMessage(err, "Could not add project.") }));
@@ -86,7 +87,11 @@ export default function ProjectsSection({ projects, userId }) {
   const handleDelete = (i) => {
     const item = items[i];
     if (!window.confirm("Delete this project?")) return;
-    if (!item.id) { setItems((p) => p.filter((_, idx) => idx !== i)); return; }
+    if (!item.id) {
+      setItems((p) => p.filter((_, idx) => idx !== i));
+      setIsAddingAny(false);
+      return;
+    }
     deleteMut.mutate(item.id, {
       onError: (err) => {
         setErrors((p) => ({ ...p, [i]: getApiErrorMessage(err, "Could not delete project.") }));
@@ -107,8 +112,9 @@ export default function ProjectsSection({ projects, userId }) {
             setInitialItems((p) => [blank(), ...p]);
             setEditing({});
             setErrors({});
+            setIsAddingAny(true);
           }}
-          disabled={isPending}
+          disabled={isPending || isAddingAny}
           title="Add Project"
           aria-label="Add Project"
         >

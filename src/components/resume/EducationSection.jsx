@@ -69,7 +69,7 @@ const normalize = (item) => ({
   cgpa: item?.cgpa || "",
 });
 
-export default function EducationSection({ educations, userId }) {
+export default function EducationSection({ educations, userId, isAddingAny, setIsAddingAny }) {
   const [items, setItems] = useState([]);
   const [initialItems, setInitialItems] = useState([]);
   const [editing, setEditing] = useState({});
@@ -257,6 +257,9 @@ export default function EducationSection({ educations, userId }) {
       );
     } else {
       addMut.mutate(payload, {
+        onSuccess: () => {
+          setIsAddingAny(false);
+        },
         onError: (err) => {
           setErrors((p) => ({ ...p, [i]: getApiErrorMessage(err, "Could not add education.") }));
         },
@@ -270,6 +273,7 @@ export default function EducationSection({ educations, userId }) {
 
     if (!item.id) {
       setItems((p) => p.filter((_, idx) => idx !== i));
+      setIsAddingAny(false);
       return;
     }
 
@@ -297,8 +301,9 @@ export default function EducationSection({ educations, userId }) {
             setUniResults({});
             setStreamOptions({});
             setStreamLoaded({});
+            setIsAddingAny(true);
           }}
-          disabled={isPending}
+          disabled={isPending || isAddingAny}
           title="Add Education"
           aria-label="Add Education"
         >

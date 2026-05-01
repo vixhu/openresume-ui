@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { useResume } from "../hooks/useResume";
@@ -23,6 +24,7 @@ function SkeletonCard() {
 
 export default function UpdateResume() {
   const { data: resume, isLoading, error } = useResume();
+  const [globalAdding, setGlobalAdding] = useState(false);
 
   if (isLoading) {
     return (
@@ -82,11 +84,36 @@ export default function UpdateResume() {
             userId={resume.user?.id}
           />
           <SkillsSection skills={resume.skills} userId={resume.user?.id} />
-          <ExperienceSection experiences={resume.experiences} userId={resume.user?.id} />
-          <ProjectsSection projects={resume.projects} userId={resume.user?.id} />
-          <EducationSection educations={resume.educations} userId={resume.user?.id} />
-          <AchievementsSection achievements={resume.achievements} userId={resume.user?.id} />
-          <CertificationsSection certifications={resume.certifications} userId={resume.user?.id} />
+          <ExperienceSection
+            experiences={resume.experiences}
+            userId={resume.user?.id}
+            isAddingAny={globalAdding}
+            setIsAddingAny={setGlobalAdding}
+          />
+          <ProjectsSection
+            projects={resume.projects}
+            userId={resume.user?.id}
+            isAddingAny={globalAdding}
+            setIsAddingAny={setGlobalAdding}
+          />
+          <EducationSection
+            educations={resume.educations}
+            userId={resume.user?.id}
+            isAddingAny={globalAdding}
+            setIsAddingAny={setGlobalAdding}
+          />
+          <AchievementsSection
+            achievements={resume.achievements}
+            userId={resume.user?.id}
+            isAddingAny={globalAdding}
+            setIsAddingAny={setGlobalAdding}
+          />
+          <CertificationsSection
+            certifications={resume.certifications}
+            userId={resume.user?.id}
+            isAddingAny={globalAdding}
+            setIsAddingAny={setGlobalAdding}
+          />
         </div>
 
       </div>

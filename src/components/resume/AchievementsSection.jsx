@@ -9,7 +9,7 @@ const normalize = (item) => ({
   date: item?.date || "",
 });
 
-export default function AchievementsSection({ achievements, userId }) {
+export default function AchievementsSection({ achievements, userId, isAddingAny, setIsAddingAny }) {
   const [items, setItems] = useState([]);
   const [initialItems, setInitialItems] = useState([]);
   const [editing, setEditing] = useState({});
@@ -64,6 +64,7 @@ export default function AchievementsSection({ achievements, userId }) {
       addMut.mutate(payload, {
         onSuccess: () => {
           setErrors((p) => { const e = { ...p }; delete e[i]; return e; });
+          setIsAddingAny(false);
         },
         onError: (err) => {
           setErrors((p) => ({ ...p, [i]: getApiErrorMessage(err, "Could not add achievement.") }));
@@ -75,7 +76,11 @@ export default function AchievementsSection({ achievements, userId }) {
   const handleDelete = (i) => {
     const item = items[i];
     if (!window.confirm("Delete this achievement?")) return;
-    if (!item.id) { setItems((p) => p.filter((_, idx) => idx !== i)); return; }
+    if (!item.id) {
+      setItems((p) => p.filter((_, idx) => idx !== i));
+      setIsAddingAny(false);
+      return;
+    }
     deleteMut.mutate(item.id, {
       onError: (err) => {
         setErrors((p) => ({ ...p, [i]: getApiErrorMessage(err, "Could not delete achievement.") }));
@@ -96,8 +101,9 @@ export default function AchievementsSection({ achievements, userId }) {
             setInitialItems((p) => [blank(), ...p]);
             setEditing({});
             setErrors({});
+            setIsAddingAny(true);
           }}
-          disabled={isPending}
+          disabled={isPending || isAddingAny}
           title="Add Achievement"
           aria-label="Add Achievement"
         >
