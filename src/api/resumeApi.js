@@ -154,6 +154,11 @@ export const fetchTemplates = async () => {
   return data;
 };
 
+export const updateTemplate = async (templateId) => {
+  const { data } = await api.post("/portfolio/update-template", { templateId });
+  return data;
+};
+
 
 
 // ─── Lookups (Education dropdowns) ──────────────────────────────────────────────

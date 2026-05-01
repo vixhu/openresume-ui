@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Check, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { useResume } from "../hooks/useResume";
-import { useTemplates } from "../hooks/useResume";
+import { useResume, useTemplates } from "../hooks/useResume";
+import { useUpdateTemplate } from "../hooks/useMutations";
 import "./Templates.css";
 
 function createTemplatePreview(label, accent, panelBg) {
@@ -26,43 +26,54 @@ function createTemplatePreview(label, accent, panelBg) {
 const FALLBACK_TEMPLATES = [
   {
     id: 1,
-    name: "Link Tree",
-    description: "Compact social-first portfolio with quick links.",
-    image: createTemplatePreview("Link Tree Template", "#4f46e5", "#eef2ff"),
+    name: "Grids",
+    description: "Compact grid-based portfolio layout.",
+    image: "/template_images/grids.svg",
   },
   {
     id: 2,
-    name: "Typeform",
-    description: "Conversational layout focused on storytelling.",
-    image: createTemplatePreview("Typeform Template", "#0ea5e9", "#ecfeff"),
+    name: "Minimal",
+    description: "Sleek and simple link-focused design.",
+    image: "/template_images/minimal.svg",
   },
 ];
 
 export default function Templates() {
   const { data: resume, isLoading, error } = useResume();
   const { data: templatesData, isLoading: templatesLoading } = useTemplates();
+  const { mutate: updateTemplate, isPending: isUpdating } = useUpdateTemplate();
   const currentTemplateId = Number(resume?.templateId) || 1;
 
   const templates = useMemo(() => {
-    if (!templatesData) return FALLBACK_TEMPLATES;
+    const rawTemplates = (() => {
+      if (!templatesData) return FALLBACK_TEMPLATES;
+      // Handle the { "data": [...] } wrapper from the API
+      const list = Array.isArray(templatesData) ? templatesData : (templatesData.data || []);
+      return list.length === 0 ? FALLBACK_TEMPLATES : list;
+    })();
 
-    const templateList = Array.isArray(templatesData) ? templatesData : templatesData.data || [];
-    if (templateList.length === 0) return FALLBACK_TEMPLATES;
+    return rawTemplates.map((template) => {
+      const name = template.name || "Template";
+      let image = template.preview_image || "";
+      
+      // If image path starts with /public, strip it as it's served from root in React
+      if (image.startsWith("/public/")) {
+        image = image.replace("/public/", "/");
+      }
 
-    return templateList.map((template) => ({
-      id: template.id,
-      name: template.name || "Template",
-      description: template.description || "",
-      image: template.preview_image
-        ? `${window.location.origin}${template.preview_image}`
-        : createTemplatePreview(template.name || "Template", "#4f46e5", "#eef2ff"),
-      templatePath: template.template_path,
-    }));
+      return {
+        id: template.id,
+        name,
+        description: template.description || (name === "Grids" ? "Compact grid-based portfolio layout." : "Sleek and simple link-focused design."),
+        image: image || createTemplatePreview(name, "#4f46e5", "#eef2ff"),
+        templatePath: template.template_path,
+      };
+    });
   }, [templatesData]);
 
   const handleSelectTemplate = (templateId) => {
-    toast.success(`Template selected. Ready for your API to save it.`);
-    // Your API call will go here
+    if (templateId === currentTemplateId) return;
+    updateTemplate(templateId);
   };
 
   if (isLoading || templatesLoading) {
@@ -101,8 +112,9 @@ export default function Templates() {
               <button
                 type="button"
                 key={template.id}
-                className={`template-card${isSelected ? " is-selected" : ""}`}
+                className={`template-card${isSelected ? " is-selected" : ""}${isUpdating ? " is-loading" : ""}`}
                 onClick={() => handleSelectTemplate(template.id)}
+                disabled={isUpdating}
               >
                 <img src={template.image} alt={`${template.name} template preview`} className="template-image" />
                 <div className="template-meta">

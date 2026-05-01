@@ -200,3 +200,17 @@ export function useDeleteCertification() {
     errorFallback: "Could not delete certification.",
   });
 }
+
+export function useUpdateTemplate() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => resumeApi.updateTemplate(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["resume"] });
+    },
+    onError: (err) => {
+      const message = getApiErrorMessage(err, "Could not update template.");
+      toast.error(message);
+    },
+  });
+}
