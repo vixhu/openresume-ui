@@ -180,3 +180,39 @@ export const searchUniversities = async (query) => {
   });
   return data;
 };
+
+// ─── Settings ──────────────────────────────────────────────────────────────────
+export const updateUsername = async (username) => {
+  const { data } = await api.get("/settings/update-username", {
+    params: { username },
+  });
+  return data;
+};
+
+export const updateEmail = async (email) => {
+  const { data } = await api.get("/settings/update-email", {
+    params: { email },
+  });
+  return data;
+};
+
+export const updatePassword = async (password) => {
+  const { data } = await api.get("/settings/update-password", {
+    params: { password },
+  });
+  return data;
+};
+
+export const updateFirstname = async (firstname) => {
+  const { data } = await api.get("/settings/update-firstname", {
+    params: { firstname },
+  });
+  return data;
+};
+
+export const updateLastname = async (lastname) => {
+  const { data } = await api.get("/settings/update-lastname", {
+    params: { lastname },
+  });
+  return data;
+};

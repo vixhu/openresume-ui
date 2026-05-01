@@ -14,11 +14,12 @@ import PortfolioLayout from "./pages/PortfolioLayout";
 import Templates from "./pages/Templates";
 import PortfolioItems from "./pages/PortfolioItems";
 import UpdateResume from "./pages/UpdateResume";
+import Settings from "./pages/Settings";
 import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/layout/DashboardLayout";
-import { CurateResume, Versions, Settings } from "./pages/Placeholders";
+import { CurateResume, Versions } from "./pages/Placeholders";
 
 function App() {
   return (

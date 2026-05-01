@@ -214,3 +214,38 @@ export function useUpdateTemplate() {
     },
   });
 }
+
+export function useUpdateUsername() {
+  return useResumeMutation((username) => resumeApi.updateUsername(username), {
+    successMessage: "Username updated.",
+    errorFallback: "Could not update username.",
+  });
+}
+
+export function useUpdateEmail() {
+  return useResumeMutation((email) => resumeApi.updateEmail(email), {
+    successMessage: "Email updated.",
+    errorFallback: "Could not update email.",
+  });
+}
+
+export function useUpdatePassword() {
+  return useResumeMutation((password) => resumeApi.updatePassword(password), {
+    successMessage: "Password updated.",
+    errorFallback: "Could not update password.",
+  });
+}
+
+export function useUpdateFirstname() {
+  return useResumeMutation((firstname) => resumeApi.updateFirstname(firstname), {
+    successMessage: "First name updated.",
+    errorFallback: "Could not update first name.",
+  });
+}
+
+export function useUpdateLastname() {
+  return useResumeMutation((lastname) => resumeApi.updateLastname(lastname), {
+    successMessage: "Last name updated.",
+    errorFallback: "Could not update last name.",
+  });
+}
