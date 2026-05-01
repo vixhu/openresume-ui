@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       proxy: {
-        "^/(auth|profiles|summaries|experiences|projects|educations|skills|achievements|certifications)(/|$)": {
+        "^/(auth|profiles|summaries|experiences|projects|educations|skills|achievements|certifications|settings|portfolio)(/|$)": {
           target: proxyTarget,
           changeOrigin: true,
           secure: false,

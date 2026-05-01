@@ -159,8 +159,6 @@ export const updateTemplate = async (templateId) => {
   return data;
 };
 
-
-
 // ─── Lookups (Education dropdowns) ──────────────────────────────────────────────
 export const fetchDegreeLevels = async () => {
   const { data } = await api.get("/profiles/degree-levels");
@@ -182,37 +180,32 @@ export const searchUniversities = async (query) => {
 };
 
 // ─── Settings ──────────────────────────────────────────────────────────────────
+export const fetchSettings = async () => {
+  const { data } = await api.get("/settings/");
+  return data;
+};
+
 export const updateUsername = async (username) => {
-  const { data } = await api.get("/settings/update-username", {
-    params: { username },
-  });
+  const { data } = await api.post("/settings/update-username", { username });
   return data;
 };
 
 export const updateEmail = async (email) => {
-  const { data } = await api.get("/settings/update-email", {
-    params: { email },
-  });
+  const { data } = await api.post("/settings/update-email", { email });
   return data;
 };
 
 export const updatePassword = async (password) => {
-  const { data } = await api.get("/settings/update-password", {
-    params: { password },
-  });
+  const { data } = await api.post("/settings/update-password", { password });
   return data;
 };
 
 export const updateFirstname = async (firstname) => {
-  const { data } = await api.get("/settings/update-firstname", {
-    params: { firstname },
-  });
+  const { data } = await api.post("/settings/update-firstname", { firstname });
   return data;
 };
 
 export const updateLastname = async (lastname) => {
-  const { data } = await api.get("/settings/update-lastname", {
-    params: { lastname },
-  });
+  const { data } = await api.post("/settings/update-lastname", { lastname });
   return data;
 };
