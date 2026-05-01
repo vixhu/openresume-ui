@@ -49,9 +49,20 @@ function App() {
               <Route path="items" element={<PortfolioItems />} />
             </Route>
             <Route path="curate" element={<CurateResume />} />
-            <Route path="update" element={<UpdateResume />} />
             <Route path="versions" element={<Versions />} />
             <Route path="settings" element={<Settings />} />
+          </Route>
+
+          {/* Resume — nested layout for specific resume actions */}
+          <Route
+            path="/resume"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="update" element={<UpdateResume />} />
           </Route>
 
           {/* Protected edit-profile */}

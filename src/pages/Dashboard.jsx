@@ -146,7 +146,7 @@ export default function Dashboard() {
             </div>
 
             <Link
-              to="/dashboard/update"
+              to="/resume/update"
               className="dash-edit-btn"
               id="edit-resume-btn"
             >
@@ -401,7 +401,7 @@ export default function Dashboard() {
                   <Sparkles size={40} strokeWidth={1.2} />
                   <h2>Your resume is empty</h2>
                   <p>Get started by adding your details.</p>
-                  <Link to="/dashboard/update" className="dash-edit-btn">
+                  <Link to="/resume/update" className="dash-edit-btn">
                     <FileEdit size={15} strokeWidth={1.8} />
                     Edit Resume
                   </Link>

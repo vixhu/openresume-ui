@@ -402,7 +402,10 @@ export default function EducationSection({ educations, userId }) {
               <label className="input-label">From</label>
               <input
                 className="input-field"
-                type="date"
+                type={item.fromDate ? "date" : "text"}
+                onFocus={(e) => (e.target.type = "date")}
+                onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }}
+                placeholder="Start Date"
                 value={item.fromDate || ""}
                 onChange={(e) => set(i, "fromDate", e.target.value)}
                 readOnly={!isNewItem(item) && !editing[i]}
@@ -412,7 +415,10 @@ export default function EducationSection({ educations, userId }) {
               <label className="input-label">To</label>
               <input
                 className="input-field"
-                type="date"
+                type={item.toDate ? "date" : "text"}
+                onFocus={(e) => (e.target.type = "date")}
+                onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }}
+                placeholder="End Date"
                 value={item.toDate || ""}
                 onChange={(e) => set(i, "toDate", e.target.value)}
                 readOnly={!isNewItem(item) && !editing[i]}

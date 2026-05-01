@@ -29,7 +29,7 @@ const NAV = [
         ],
       },
       { label: "Curate resume", icon: Wand2, to: "/dashboard/curate" },
-      { label: "Update resume", icon: FileEdit, to: "/dashboard/update" },
+      { label: "Update resume", icon: FileEdit, to: "/resume/update" },
     ],
   },
   {

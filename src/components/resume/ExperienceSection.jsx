@@ -144,11 +144,29 @@ export default function ExperienceSection({ experiences, userId }) {
             </div>
             <div className="field-group">
               <label className="input-label">From</label>
-              <input className="input-field" type="date" value={item.fromDate || ""} onChange={(e) => set(i, "fromDate", e.target.value)} readOnly={!isNewItem(item) && !editing[i]} />
+              <input
+                className="input-field"
+                type={item.fromDate ? "date" : "text"}
+                onFocus={(e) => (e.target.type = "date")}
+                onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }}
+                placeholder="Start Date"
+                value={item.fromDate || ""}
+                onChange={(e) => set(i, "fromDate", e.target.value)}
+                readOnly={!isNewItem(item) && !editing[i]}
+              />
             </div>
             <div className="field-group">
               <label className="input-label">To</label>
-              <input className="input-field" type="date" value={item.toDate || ""} onChange={(e) => set(i, "toDate", e.target.value)} readOnly={!isNewItem(item) && !editing[i]} />
+              <input
+                className="input-field"
+                type={item.toDate ? "date" : "text"}
+                onFocus={(e) => (e.target.type = "date")}
+                onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }}
+                placeholder="End Date"
+                value={item.toDate || ""}
+                onChange={(e) => set(i, "toDate", e.target.value)}
+                readOnly={!isNewItem(item) && !editing[i]}
+              />
             </div>
           </div>
           <div className="field-group">

@@ -430,111 +430,28 @@ const styles = `
 // ─── helpers ────────────────────────────────────────────────────────────────
 const STEPS = [
   {
-    id: "username",
-    section: "Account",
-    title: "Pick a username",
-    sub: "This is how others will find you on OpenResume.",
-  },
-  {
-    id: "name",
-    section: "Profile",
-    title: "What's your name?",
-    sub: "Your full name appears on your resume.",
+    id: "identity",
+    section: "Personal",
+    title: "Who are you?",
+    sub: "Let's start with the basics.",
   },
   {
     id: "summary",
     section: "Profile",
-    title: "Write your summary",
-    sub: "A short bio about you — 2 to 4 sentences works great.",
-  },
-  {
-    id: "experience",
-    section: "Resume",
-    title: "Work experience",
-    sub: "Add your roles. You can always edit later.",
-  },
-  {
-    id: "projects",
-    section: "Resume",
-    title: "Projects",
-    sub: "Showcase what you've built.",
-  },
-  {
-    id: "education",
-    section: "Resume",
-    title: "Education",
-    sub: "Your academic background.",
-  },
-  {
-    id: "skills",
-    section: "Resume",
-    title: "Skills",
-    sub: "Type a skill and press Enter or comma.",
-  },
-  {
-    id: "achievements",
-    section: "Resume",
-    title: "Achievements",
-    sub: "Awards, honours, milestones worth highlighting.",
-  },
-  {
-    id: "certifications",
-    section: "Resume",
-    title: "Certifications",
-    sub: "Courses and certificates you've completed.",
-  },
-  {
-    id: "profiles",
-    section: "Resume",
-    title: "Your profiles",
-    sub: "Add links so recruiters can find you online.",
+    title: "About me",
+    sub: "Tell us a bit about your professional background.",
   },
   {
     id: "credentials",
     section: "Account",
     title: "Create your account",
-    sub: "Almost there — set your email and password.",
+    sub: "Set your username and password to finish.",
   },
 ];
 
 const TOTAL = STEPS.length;
 
-function emptyExperience() {
-  return {
-    company: "",
-    jobRole: "",
-    description: "",
-    fromDate: "",
-    toDate: "",
-    location: "",
-  };
-}
-function emptyProject() {
-  return {
-    projectName: "",
-    projectURL: "",
-    description: "",
-    fromDate: "",
-    toDate: "",
-  };
-}
-function emptyEducation() {
-  return {
-    degreeLevel: "", // Will store ID
-    stream: "",      // Will store ID
-    university: "",  // Will store ID
-    universityName: "", // For display
-    fromDate: "",
-    toDate: "",
-    cgpa: "",
-  };
-}
-function emptyAchievement() {
-  return { achievementName: "", date: "" };
-}
-function emptyCertification() {
-  return { courseName: "", issuedBy: "", certificateURL: "" };
-}
+// No extra helpers needed for simplified flow
 
 // ─── sub-components ──────────────────────────────────────────────────────────
 
@@ -583,38 +500,17 @@ export default function RegisterPage() {
   const [pwPolicyErrors, setPwPolicyErrors] = useState([]);
   const pwTimer = useRef(null);
 
-  // education dropdown options
+  // dropdown options (unused in simplified flow)
   const [degreeLevels, setDegreeLevels] = useState([]);
   const [streams, setStreams] = useState([]);
-
-  const [filteredUniversities, setFilteredUniversities] = useState([]); 
-  const [activeEduIndex, setActiveEduIndex] = useState(null); // To track which education entry is being searched
-  const [activeDegreeIndex, setActiveDegreeIndex] = useState(null);
-  const [activeStreamIndex, setActiveStreamIndex] = useState(null);
-  const eduSearchTimer = useRef(null);
   // form data
   const [data, setData] = useState({
-    username: "",
     firstname: "",
     lastname: "",
     summary: "",
-    experiences: [emptyExperience()],
-    projects: [emptyProject()],
-    educations: [emptyEducation()],
-    skills: [],
-    skillInput: "",
-    achievements: [emptyAchievement()],
-    certifications: [emptyCertification()],
-    profiles: {
-      mobile: "",
-      githubURL: "",
-      linkedinURL: "",
-      twitterURL: "",
-      behanceURL: "",
-    },
+    username: "",
     email: "",
     password: "",
-    confirmPassword: "",
   });
 
   const set = (key, val) => {
@@ -737,19 +633,7 @@ export default function RegisterPage() {
     const e = {};
     const id = STEPS[step].id;
 
-    if (id === "username") {
-      if (!data.username) e.username = "Username is required";
-      else if (data.username.length < 3) e.username = "Minimum 3 characters";
-      else if (!/^[a-zA-Z0-9_]+$/.test(data.username))
-        e.username = "Letters, numbers, and underscores only";
-      // Add these two lines:
-      else if (usernameStatus === "taken")
-        e.username = usernameError || "Username already taken";
-      else if (usernameStatus === "checking")
-        e.username = "Still checking availability…";
-    }
-
-    if (id === "name") {
+    if (id === "identity") {
       if (!data.firstname.trim()) e.firstname = "First name is required";
       if (!data.lastname.trim()) e.lastname = "Last name is required";
     }
@@ -760,114 +644,20 @@ export default function RegisterPage() {
         e.summary = "Please write at least 20 characters";
     }
 
-    if (id === "experience") {
-      // duplicate check
-      const expKeys = data.experiences.map(
-        (exp) =>
-          `${exp.company.trim().toLowerCase()}|${exp.jobRole.trim().toLowerCase()}|${exp.fromDate}`,
-      );
-      expKeys.forEach((key, i) => {
-        if (expKeys.indexOf(key) !== i && key !== "||")
-          e[`exp_${i}_duplicate`] = "This experience entry appears to be a duplicate.";
-      });
-      data.experiences.forEach((exp, i) => {
-        if (exp.company.trim() || exp.jobRole.trim() || exp.fromDate || exp.description?.trim()) {
-          if (!exp.company.trim()) e[`exp_${i}_company`] = "Company is required";
-          if (!exp.jobRole.trim()) e[`exp_${i}_jobRole`] = "Job role is required";
-          if (!exp.fromDate) e[`exp_${i}_fromDate`] = "Start date is required";
-          if (!exp.description?.trim()) e[`exp_${i}_description`] = "Description is required";
-          if (exp.toDate && exp.fromDate && exp.toDate < exp.fromDate)
-            e[`exp_${i}_toDate`] = "End date cannot be before start date";
-        }
-      });
-    }
-
-    if (id === "projects") {
-      // duplicate check
-      const projKeys = data.projects.map(
-        (p) =>
-          `${p.projectName.trim().toLowerCase()}|${p.fromDate}|${p.description.trim().toLowerCase().slice(0, 30)}`,
-      );
-      projKeys.forEach((key, i) => {
-        if (projKeys.indexOf(key) !== i && key !== "||")
-          e[`proj_${i}_duplicate`] = "This project entry appears to be a duplicate.";
-      });
-      data.projects.forEach((p, i) => {
-        if (p.projectName.trim() || p.description.trim() || p.fromDate || p.projectURL?.trim()) {
-          if (!p.projectName.trim()) e[`proj_${i}_name`] = "Project name is required";
-          if (!p.fromDate) e[`proj_${i}_fromDate`] = "Start date is required";
-          if (!p.description.trim()) e[`proj_${i}_description`] = "Description is required";
-          if (p.toDate && p.fromDate && p.toDate < p.fromDate)
-            e[`proj_${i}_toDate`] = "End date cannot be before start date";
-        }
-      });
-    }
-
-    if (id === "education") {
-      // duplicate check
-      const eduKeys = data.educations.map(
-        (edu) =>
-          `${edu.university}|${edu.degreeLevel}|${edu.stream}|${edu.fromDate}`,
-      );
-      eduKeys.forEach((key, i) => {
-        if (eduKeys.indexOf(key) !== i && key !== "|||")
-          e[`edu_${i}_duplicate`] = "This education entry appears to be a duplicate.";
-      });
-      data.educations.forEach((edu, i) => {
-        if (edu.university || edu.degreeLevel || edu.stream || edu.fromDate || edu.cgpa?.trim() || edu.universityName?.trim()) {
-          if (!edu.university) e[`edu_${i}_university`] = "University selection is required";
-          if (!edu.degreeLevel) e[`edu_${i}_degree`] = "Degree level is required";
-          if (!edu.stream) e[`edu_${i}_stream`] = "Stream is required";
-          if (!edu.fromDate) e[`edu_${i}_fromDate`] = "Start date is required";
-          if (edu.toDate && edu.fromDate && edu.toDate < edu.fromDate)
-            e[`edu_${i}_toDate`] = "End date cannot be before start date";
-        }
-      });
-    }
-
-    if (id === "skills") {
-      // skills are optional — no error if none added
-      // duplicate check handled in handleSkillKey; nothing extra needed here
-    }
-
-    if (id === "achievements") {
-      const filled = data.achievements.filter((a) => a.achievementName.trim() || a.date);
-      const names = filled.map((a) => a.achievementName.trim().toLowerCase());
-      data.achievements.forEach((ach, i) => {
-        if (ach.achievementName.trim() || ach.date) {
-          if (!ach.achievementName.trim()) e[`ach_${i}_name`] = "Achievement name is required";
-          if (!ach.date) e[`ach_${i}_date`] = "Date is required";
-          const lower = ach.achievementName.trim().toLowerCase();
-          const firstIdx = data.achievements.findIndex(
-            (a) => a.achievementName.trim().toLowerCase() === lower && lower !== "",
-          );
-          if (firstIdx !== i && lower !== "")
-            e[`ach_${i}_duplicate`] = "This achievement is already added.";
-        }
-      });
-    }
-
-    if (id === "certifications") {
-      data.certifications.forEach((cert, i) => {
-        if (cert.courseName.trim() || cert.issuedBy.trim() || cert.certificateURL?.trim()) {
-          if (!cert.courseName.trim()) e[`cert_${i}_name`] = "Course name is required";
-          if (!cert.issuedBy.trim()) e[`cert_${i}_issuedBy`] = "Issuer is required";
-          const key = `${cert.courseName.trim().toLowerCase()}|${cert.issuedBy.trim().toLowerCase()}`;
-          const firstIdx = data.certifications.findIndex(
-            (c) =>
-              `${c.courseName.trim().toLowerCase()}|${c.issuedBy.trim().toLowerCase()}` ===
-              key && key !== "|",
-          );
-          if (firstIdx !== i && key !== "|")
-            e[`cert_${i}_duplicate`] = "This certification is already added.";
-        }
-      });
-    }
-
     if (id === "credentials") {
+      if (!data.username) e.username = "Username is required";
+      else if (data.username.length < 3) e.username = "Minimum 3 characters";
+      else if (!/^[a-zA-Z0-9_]+$/.test(data.username))
+        e.username = "Letters, numbers, and underscores only";
+      else if (usernameStatus === "taken")
+        e.username = usernameError || "Username already taken";
+      else if (usernameStatus === "checking")
+        e.username = "Still checking availability…";
+
       if (!data.email.trim()) e.email = "Email is required";
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
         e.email = "Enter a valid email";
+      
       if (!data.password) e.password = "Password is required";
       else if (pwPolicyStatus === "error") e.password = pwPolicyErrors[0];
       else if (data.password.length < 8) e.password = "Minimum 8 characters";
@@ -904,61 +694,23 @@ export default function RegisterPage() {
         firstname: data.firstname,
         lastname: data.lastname,
         summary: data.summary,
-        experiences: data.experiences.filter(
-          (exp) => exp.company.trim() || exp.jobRole.trim() || exp.fromDate
-        ),
-        projects: data.projects.filter(
-          (p) => p.projectName.trim() || p.description.trim() || p.fromDate
-        ).map(p => ({
-          ...p,
-          projectURL: p.projectURL?.trim() || null,
-        })),
-        educations: data.educations
-          .filter((edu) => edu.university || edu.degreeLevel || edu.fromDate || edu.stream)
-          .map(edu => {
-            const { universityName, ...rest } = edu;
-            return {
-              ...rest,
-              university: edu.university ? parseInt(edu.university, 10) : null,
-              degreeLevel: edu.degreeLevel ? parseInt(edu.degreeLevel, 10) : null,
-              stream: edu.stream ? parseInt(edu.stream, 10) : null,
-              cgpa: edu.cgpa?.trim() ? parseFloat(edu.cgpa) : null,
-            };
-          }),
-        skills: data.skills.map((s) => ({ skillName: s })),
-        achievements: data.achievements.filter((a) => a.achievementName?.trim()),
-        certifications: data.certifications.filter((c) => c.courseName?.trim()).map(c => ({
-          ...c,
-          certificateURL: c.certificateURL?.trim() || null,
-        })),
+        experiences: [],
+        projects: [],
+        educations: [],
+        skills: [],
+        achievements: [],
+        certifications: [],
         profiles: {
-          mobile: data.profiles.mobile,
-          githubURL: data.profiles.githubURL ? `https://github.com/${data.profiles.githubURL}` : "",
-          linkedinURL: data.profiles.linkedinURL ? `https://linkedin.com/in/${data.profiles.linkedinURL}` : "",
-          twitterURL: data.profiles.twitterURL ? `https://x.com/${data.profiles.twitterURL}` : "",
-          behanceURL: data.profiles.behanceURL ? `https://behance.net/${data.profiles.behanceURL}` : "",
+          mobile: "",
+          githubURL: "",
+          linkedinURL: "",
+          twitterURL: "",
+          behanceURL: "",
         },
       },
     };
-
-    const cleanArrayDates = (arr) =>
-      arr.map((item) => ({
-        ...item,
-        toDate: item.toDate || null,
-      }));
-
-    const cleanedPayload = {
-      ...payload,
-      resume: {
-        ...payload.resume,
-        experiences: cleanArrayDates(payload.resume.experiences || []),
-        projects: cleanArrayDates(payload.resume.projects || []),
-        educations: cleanArrayDates(payload.resume.educations || []),
-      },
-    };
-
     try {
-      await api.post("/auth/register", cleanedPayload);
+      await api.post("/auth/register", payload);
 
       // 3. Success
       setSubmitted(true);
@@ -974,134 +726,22 @@ export default function RegisterPage() {
     }
   };
 
-  // ── array helpers ──────────────────────────────────────────────────────
-  const updateArr = (key, idx, field, val) => {
-    setData((prev) => {
-      const newArr = [...prev[key]];
-      newArr[idx] = { ...newArr[idx], [field]: val };
-      return { ...prev, [key]: newArr };
-    });
-    setErrors((prev) => {
-      const newErrs = { ...prev };
-      const pre3 = key.substring(0, 3);
-      const pre4 = key.substring(0, 4);
-      Object.keys(newErrs).forEach(errKey => {
-         if (errKey.startsWith(`${pre3}_${idx}_`) || errKey.startsWith(`${pre4}_${idx}_`)) {
-             delete newErrs[errKey];
-         }
-      });
-      return newErrs;
-    });
-  };
+  // (Array helpers removed)
 
-  const updateArrFields = (key, idx, fields) => {
-    setData((prev) => {
-      const newArr = [...prev[key]];
-      newArr[idx] = { ...newArr[idx], ...fields };
-      return { ...prev, [key]: newArr };
-    });
-    setErrors((prev) => {
-      const newErrs = { ...prev };
-      const pre3 = key.substring(0, 3);
-      const pre4 = key.substring(0, 4);
-      Object.keys(newErrs).forEach(errKey => {
-         if (errKey.startsWith(`${pre3}_${idx}_`) || errKey.startsWith(`${pre4}_${idx}_`)) {
-             delete newErrs[errKey];
-         }
-      });
-      return newErrs;
-    });
-  };
-  const addArr = (key, empty) => set(key, [...data[key], empty()]);
-  const removeArr = (key, idx) =>
-    set(
-      key,
-      data[key].filter((_, i) => i !== idx),
-    );
-
-  // ── skill chip input ────────────────────────────────────────────────────
-  const handleSkillKey = (e) => {
-    if (e.key === "Enter" || e.key === ",") {
-      e.preventDefault();
-      const val = data.skillInput.trim().replace(/,$/, "").slice(0, 50);
-      if (!val) return;
-      if (data.skills.map((s) => s.toLowerCase()).includes(val.toLowerCase())) {
-        setErrors((prev) => ({
-          ...prev,
-          skills: `"${val}" is already added.`,
-        }));
-        return;
-      }
-      set("skills", [...data.skills, val]);
-      set("skillInput", "");
-      setErrors((prev) => {
-        const n = { ...prev };
-        delete n.skills;
-        return n;
-      });
-    }
-    if (e.key === "Backspace" && !data.skillInput && data.skills.length) {
-      set("skills", data.skills.slice(0, -1));
-    }
-  };
+  // (Skill helpers removed)
 
   // ── render step content ─────────────────────────────────────────────────
   const renderStep = () => {
     const id = STEPS[step].id;
 
-    if (id === "username")
-      return (
-        <Field
-          label="Username"
-          required
-          // Priority: 1. Manual validation error, 2. Live API error
-          error={errors.username || usernameError}
-          hint="Only letters, numbers, and underscores."
-        >
-          <Input
-            value={data.username}
-            onChange={(e) => {
-              const filtered = e.target.value.replace(/[^a-zA-Z0-9_]/g, "");
-              set("username", filtered.slice(0, 16));
-              setErrors((prev) => {
-                const newErrs = { ...prev };
-                delete newErrs.username;
-                return newErrs;
-              });
-            }}
-            placeholder="e.g. vichu"
-            autoFocus
-            autoComplete="off"
-            maxLength={16}
-            className={
-              errors.username || usernameError
-                ? "error"
-                : usernameStatus === "ok"
-                  ? "success"
-                  : ""
-            }
-          />
-          {usernameStatus === "checking" && (
-            <div className="rg-checking">
-              <div className="rg-spinner" /> Checking availability…
-            </div>
-          )}
-          {usernameStatus === "ok" && !errors.username && (
-            <div className="rg-hint" style={{ color: "#38a169" }}>
-              ✓ Username is available
-            </div>
-          )}
-        </Field>
-      );
-
-    if (id === "name")
+    if (id === "identity")
       return (
         <div className="rg-field-row">
           <Field label="First name" required error={errors.firstname}>
             <Input
               value={data.firstname}
               onChange={(e) => {
-                const filtered = e.target.value.replace(/[^a-zA-Z0-9]/g, "");
+                const filtered = e.target.value.replace(/[^a-zA-Z0-9\s]/g, "");
                 set("firstname", filtered.slice(0, 50));
                 setErrors((prev) => {
                   const newErrs = { ...prev };
@@ -1119,7 +759,7 @@ export default function RegisterPage() {
             <Input
               value={data.lastname}
               onChange={(e) => {
-                const filtered = e.target.value.replace(/[^a-zA-Z0-9]/g, "");
+                const filtered = e.target.value.replace(/[^a-zA-Z0-9\s]/g, "");
                 set("lastname", filtered.slice(0, 50));
                 setErrors((prev) => {
                   const newErrs = { ...prev };
@@ -1138,10 +778,10 @@ export default function RegisterPage() {
     if (id === "summary")
       return (
         <Field
-          label="Summary / Bio"
+          label="About Me"
           required
           error={errors.summary}
-          hint="Keep it to 2–4 sentences highlighting your expertise and goals."
+          hint="A short bio about yourself."
         >
           <Textarea
             value={data.summary}
@@ -1153,7 +793,7 @@ export default function RegisterPage() {
                 return newErrs;
               });
             }}
-            placeholder="Passionate software engineer with 3+ years building scalable web applications…"
+            placeholder="Tell us about yourself..."
             autoFocus
             className={errors.summary ? "error" : ""}
             rows={5}
@@ -1165,821 +805,55 @@ export default function RegisterPage() {
         </Field>
       );
 
-    if (id === "experience")
-      return (
-        <>
-          <div className="rg-entries">
-            {data.experiences.map((exp, i) => (
-              <div className="rg-entry" key={i}>
-                <div className="rg-entry-header">
-                  <span className="rg-entry-title">Experience {i + 1}</span>
-                  {data.experiences.length > 1 && (
-                    <button
-                      className="rg-entry-remove"
-                      onClick={() => removeArr("experiences", i)}
-                    >
-                      ✕ Remove
-                    </button>
-                  )}
-                </div>
-                <div className="rg-field-row">
-                  <Field label="Company" optional error={errors[`exp_${i}_company`]}>
-                    <Input
-                      value={exp.company}
-                      onChange={(e) =>
-                        updateArr(
-                          "experiences",
-                          i,
-                          "company",
-                          e.target.value.slice(0, 100),
-                        )
-                      }
-                      placeholder="Google"
-                      maxLength={100}
-                      className={errors[`exp_${i}_company`] ? "error" : ""}
-                    />
-                  </Field>
-                  <Field label="Job Role" optional error={errors[`exp_${i}_jobRole`]}>
-                    <Input
-                      value={exp.jobRole}
-                      onChange={(e) =>
-                        updateArr(
-                          "experiences",
-                          i,
-                          "jobRole",
-                          e.target.value.slice(0, 100),
-                        )
-                      }
-                      placeholder="Software Engineer"
-                      maxLength={100}
-                      className={errors[`exp_${i}_jobRole`] ? "error" : ""}
-                    />
-                  </Field>
-                </div>
-                <Field label="Location" optional>
-                  <Input
-                    value={exp.location}
-                    onChange={(e) =>
-                      updateArr(
-                        "experiences",
-                        i,
-                        "location",
-                        e.target.value.slice(0, 50),
-                      )
-                    }
-                    placeholder="San Francisco , California US"
-                    maxLength={50}
-                  />
-                </Field>
-                <div className="rg-field-row">
-                  <Field label="From" optional error={errors[`exp_${i}_fromDate`]}>
-                    <Input
-                      type="date"
-                      value={exp.fromDate}
-                      onChange={(e) =>
-                        updateArr("experiences", i, "fromDate", e.target.value)
-                      }
-                      className={errors[`exp_${i}_fromDate`] ? "error" : ""}
-                    />
-                  </Field>
-                  <Field label="To" optional error={errors[`exp_${i}_toDate`]}>
-                    <Input
-                      type="date"
-                      value={exp.toDate}
-                      min={exp.fromDate || undefined}
-                      onChange={(e) =>
-                        updateArr(
-                          "experiences",
-                          i,
-                          "toDate",
-                          e.target.value || null,
-                        )
-                      }
-                      placeholder="Present"
-                      className={errors[`exp_${i}_toDate`] ? "error" : ""}
-                    />
-                  </Field>
-                </div>
-                <Field label="Description" optional>
-                  <Textarea
-                    value={exp.description}
-                    onChange={(e) =>
-                      updateArr(
-                        "experiences",
-                        i,
-                        "description",
-                        e.target.value.slice(0, 500),
-                      )
-                    }
-                    placeholder="Describe your responsibilities and impact…"
-                    rows={3}
-                    maxLength={500}
-                  />
-                  <div className="rg-hint" style={{ textAlign: "right" }}>
-                    {exp.description.length} / 500
-                  </div>
-                </Field>
-                {errors[`exp_${i}_duplicate`] && (
-                  <div className="rg-error">
-                    ⚠ {errors[`exp_${i}_duplicate`]}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <button
-            className="rg-add-btn"
-            onClick={() => addArr("experiences", emptyExperience)}
-          >
-            <span>+</span> Add another experience
-          </button>
-        </>
-      );
-
-    if (id === "projects")
-      return (
-        <>
-          <div className="rg-entries">
-            {data.projects.map((proj, i) => (
-              <div className="rg-entry" key={i}>
-                <div className="rg-entry-header">
-                  <span className="rg-entry-title">Project {i + 1}</span>
-                  {data.projects.length > 1 && (
-                    <button
-                      className="rg-entry-remove"
-                      onClick={() => removeArr("projects", i)}
-                    >
-                      ✕ Remove
-                    </button>
-                  )}
-                </div>
-                <Field label="Project Name" optional error={errors[`proj_${i}_name`]}>
-                  <Input
-                    value={proj.projectName}
-                    onChange={(e) =>
-                      updateArr(
-                        "projects",
-                        i,
-                        "projectName",
-                        e.target.value.slice(0, 100),
-                        )
-                      }
-                      placeholder="Portfolio Website"
-                      maxLength={100}
-                      className={errors[`proj_${i}_name`] ? "error" : ""}
-                    />
-                  </Field>
-                  <Field label="Project URL" optional>
-                    <Input
-                      value={proj.projectURL}
-                      onChange={(e) =>
-                        updateArr(
-                          "projects",
-                          i,
-                          "projectURL",
-                          e.target.value.slice(0, 1000),
-                        )
-                      }
-                      placeholder="https://github.com/you/project"
-                      maxLength={1000}
-                    />
-                  </Field>
-                  <div className="rg-field-row">
-                    <Field label="From" optional error={errors[`proj_${i}_fromDate`]}>
-                      <Input
-                        type="date"
-                        value={proj.fromDate}
-                        onChange={(e) =>
-                          updateArr("projects", i, "fromDate", e.target.value)
-                        }
-                        className={errors[`proj_${i}_fromDate`] ? "error" : ""}
-                      />
-                    </Field>
-                    <Field label="To" optional error={errors[`proj_${i}_toDate`]}>
-                    <Input
-                      type="date"
-                      value={proj.toDate}
-                      min={proj.fromDate || undefined}
-                      onChange={(e) =>
-                        updateArr(
-                          "projects",
-                          i,
-                          "toDate",
-                          e.target.value || null,
-                        )
-                      }
-                      className={errors[`proj_${i}_toDate`] ? "error" : ""}
-                    />
-                  </Field>
-                </div>
-                <Field
-                  label="Description"
-                  optional
-                  error={errors[`proj_${i}_description`]}
-                >
-                  <Textarea
-                    value={proj.description}
-                    onChange={(e) =>
-                      updateArr(
-                        "projects",
-                        i,
-                        "description",
-                        e.target.value.slice(0, 2000),
-                      )
-                    }
-                    placeholder="What did you build and what problems did it solve?"
-                    rows={3}
-                    maxLength={2000}
-                    className={errors[`proj_${i}_description`] ? "error" : ""}
-                  />
-                  <div className="rg-hint" style={{ textAlign: "right" }}>
-                    {proj.description.length} / 2000
-                  </div>
-                </Field>
-                {errors[`proj_${i}_duplicate`] && (
-                  <div className="rg-error">
-                    ⚠ {errors[`proj_${i}_duplicate`]}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <button
-            className="rg-add-btn"
-            onClick={() => addArr("projects", emptyProject)}
-          >
-            <span>+</span> Add another project
-          </button>
-        </>
-      );
-
-    if (id === "education")
-      return (
-        <>
-          <div className="rg-entries">
-            {data.educations.map((edu, i) => (
-              <div className="rg-entry" key={i}>
-                <div className="rg-entry-header">
-                  <span className="rg-entry-title">Education {i + 1}</span>
-                  {data.educations.length > 1 && (
-                    <button
-                      className="rg-entry-remove"
-                      onClick={() => removeArr("educations", i)}
-                    >
-                      ✕ Remove
-                    </button>
-                  )}
-                </div>
-                <Field
-                  label="University / Institution"
-                  optional
-                  error={errors[`edu_${i}_university`]}
-                  style={{ position: "relative", zIndex: 50 }}
-                >
-                  <div style={{ position: "relative", zIndex: 50 }}>
-                    <Input
-                      placeholder="Search university / institution..."
-                      value={edu.universityName || ""}
-                      onClick={() => {
-                        setActiveEduIndex(i);
-                        setActiveDegreeIndex(null);
-                        setActiveStreamIndex(null);
-                      }}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        updateArrFields("educations", i, {
-                          universityName: val,
-                          university: ""
-                        });
-                        setActiveEduIndex(i);
-                        setActiveDegreeIndex(null);
-                        setActiveStreamIndex(null);
-
-                        clearTimeout(eduSearchTimer.current);
-                        if (val.length > 1) {
-                          eduSearchTimer.current = setTimeout(() => {
-                            api.get(`/profiles/university?search=${encodeURIComponent(val)}`)
-                              .then((r) => {
-                                if (r.data && r.data.universities) {
-                                  setFilteredUniversities(r.data.universities);
-                                }
-                              })
-                              .catch(() => {});
-                          }, 300);
-                        } else {
-                          setFilteredUniversities([]);
-                        }
-                      }}
-                    />
-
-                    {/* Dropdown results */}
-                    {activeEduIndex === i && filteredUniversities.length > 0 && (
-                      <div style={{
-                        position: "absolute",
-                        top: "100%",
-                        left: 0,
-                        right: 0,
-                        zIndex: 999,
-                        border: "1px solid #ccc",
-                        borderTop: "none",
-                        borderRadius: "0 0 6px 6px",
-                        marginTop: "0",
-                        maxHeight: "200px",
-                        overflowY: "auto",
-                        background: "#fff",
-                        boxShadow: "0 10px 15px rgba(0,0,0,0.2)"
-                      }}>
-                        {filteredUniversities.map((u) => {
-                          const uId = u.id || u.universityId || u.value;
-                          const uLabel = u.name || u.universityName || u.label || uId;
-                          return (
-                            <div
-                              key={uId}
-                              style={{ padding: "8px", cursor: "pointer" }}
-                              onClick={() => {
-                                updateArrFields("educations", i, {
-                                  universityName: uLabel,
-                                  university: uId
-                                });
-                                setFilteredUniversities([]);
-                                setActiveEduIndex(null);
-                              }}
-                              onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
-                              onMouseLeave={(e) => e.target.style.background = "#fff"}
-                            >
-                              {uLabel}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </Field>
-                <div className="rg-field-row">
-                  <Field
-                    label="Degree Level"
-                    optional
-                    error={errors[`edu_${i}_degree`]}
-                    style={{ position: "relative", zIndex: activeDegreeIndex === i ? 50 : 1 }}
-                  >
-                    <div style={{ position: "relative", zIndex: activeDegreeIndex === i ? 50 : 1 }}>
-                      <Input
-                        readOnly
-                        className={errors[`edu_${i}_degree`] ? "error" : ""}
-                        style={{ cursor: "pointer", textOverflow: "ellipsis" }}
-                        onClick={() => {
-                           setActiveDegreeIndex(activeDegreeIndex === i ? null : i);
-                           setActiveStreamIndex(null);
-                           setActiveEduIndex(null);
-                        }}
-                        value={degreeLevels.find(d => d.id === edu.degreeLevel)?.name || degreeLevels.find(d => d.id === edu.degreeLevel)?.degreeName || degreeLevels.find(d => d.id === edu.degreeLevel)?.label || ""}
-                        placeholder="Select degree…"
-                      />
-                      
-                      {activeDegreeIndex === i && (
-                        <div style={{
-                          position: "absolute",
-                          top: "100%",
-                          left: 0,
-                          right: 0,
-                          zIndex: 999,
-                          border: "1px solid #ccc",
-                          borderTop: "none",
-                          borderRadius: "0 0 6px 6px",
-                          marginTop: "0",
-                          maxHeight: "200px",
-                          overflowY: "auto",
-                          background: "#fff",
-                          boxShadow: "0 10px 15px rgba(0,0,0,0.2)"
-                        }}>
-                          <div
-                            style={{ padding: "8px", cursor: "pointer", color: "#666" }}
-                            onClick={() => {
-                              updateArr("educations", i, "degreeLevel", "");
-                              updateArr("educations", i, "stream", "");
-                              setStreams([]);
-                              setActiveDegreeIndex(null);
-                            }}
-                            onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
-                            onMouseLeave={(e) => e.target.style.background = "#fff"}
-                          >
-                            Select degree...
-                          </div>
-                          {degreeLevels.map((d) => {
-                            const dId = d.id;
-                            const dLabel = d.name || d.degreeName || d.label || dId;
-                            return (
-                              <div
-                                key={dId}
-                                style={{ padding: "8px", cursor: "pointer" }}
-                                onClick={() => {
-                                  updateArr("educations", i, "degreeLevel", dId);
-                                  updateArr("educations", i, "stream", ""); // Clear stream!
-                                  setActiveDegreeIndex(null);
-                                  api.get(`/profiles/stream?degree_level=${encodeURIComponent(dId)}`)
-                                    .then((r) => {
-                                      const streamData = r.data.streams || r.data.universities || (Array.isArray(r.data) ? r.data : []);
-                                      setStreams(streamData);
-                                    })
-                                    .catch(() => {});
-                                }}
-                                onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
-                                onMouseLeave={(e) => e.target.style.background = "#fff"}
-                              >
-                                {dLabel}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </Field>
-                  <Field
-                    label="Stream / Major"
-                    optional
-                    error={errors[`edu_${i}_stream`]}
-                    style={{ position: "relative", zIndex: activeStreamIndex === i ? 50 : 1 }}
-                  >
-                    <div style={{ position: "relative", zIndex: activeStreamIndex === i ? 50 : 1 }}>
-                      <Input
-                        readOnly
-                        className={errors[`edu_${i}_stream`] ? "error" : ""}
-                        style={{ cursor: "pointer", textOverflow: "ellipsis" }}
-                        onClick={() => {
-                           setActiveStreamIndex(activeStreamIndex === i ? null : i);
-                           setActiveDegreeIndex(null);
-                           setActiveEduIndex(null);
-                        }}
-                        value={streams.find(s => s.id === edu.stream)?.name || streams.find(s => s.id === edu.stream)?.streamName || streams.find(s => s.id === edu.stream)?.label || ""}
-                        placeholder="Select stream…"
-                      />
-                      
-                      {activeStreamIndex === i && streams.length > 0 && (
-                        <div style={{
-                          position: "absolute",
-                          top: "100%",
-                          left: 0,
-                          right: 0,
-                          zIndex: 999,
-                          border: "1px solid #ccc",
-                          borderTop: "none",
-                          borderRadius: "0 0 6px 6px",
-                          marginTop: "0",
-                          maxHeight: "200px",
-                          overflowY: "auto",
-                          background: "#fff",
-                          boxShadow: "0 10px 15px rgba(0,0,0,0.2)"
-                        }}>
-                          <div
-                            style={{ padding: "8px", cursor: "pointer", color: "#666" }}
-                            onClick={() => {
-                              updateArr("educations", i, "stream", "");
-                              setActiveStreamIndex(null);
-                            }}
-                            onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
-                            onMouseLeave={(e) => e.target.style.background = "#fff"}
-                          >
-                            Select stream...
-                          </div>
-                          {streams.map((s) => {
-                            const sId = s.id;
-                            const sLabel = s.name || s.streamName || s.label || sId;
-                            return (
-                              <div
-                                key={sId}
-                                style={{ padding: "8px", cursor: "pointer" }}
-                                onClick={() => {
-                                  updateArr("educations", i, "stream", sId);
-                                  setActiveStreamIndex(null);
-                                }}
-                                onMouseEnter={(e) => e.target.style.background = "#f0f0f0"}
-                                onMouseLeave={(e) => e.target.style.background = "#fff"}
-                              >
-                                {sLabel}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </Field>
-                </div>
-                <div className="rg-field-row">
-                  <Field label="From" optional error={errors[`edu_${i}_fromDate`]}>
-                    <Input
-                      type="date"
-                      value={edu.fromDate}
-                      onChange={(e) =>
-                        updateArr("educations", i, "fromDate", e.target.value)
-                      }
-                      className={errors[`edu_${i}_fromDate`] ? "error" : ""}
-                    />
-                  </Field>
-                  <Field label="To" optional error={errors[`edu_${i}_toDate`]}>
-                    <Input
-                      type="date"
-                      value={edu.toDate}
-                      min={edu.fromDate || undefined}
-                      onChange={(e) =>
-                        updateArr(
-                          "educations",
-                          i,
-                          "toDate",
-                          e.target.value || null,
-                        )
-                      }
-                      className={errors[`edu_${i}_toDate`] ? "error" : ""}
-                    />
-                  </Field>
-                </div>
-                <Field label="CGPA / Percentage" optional>
-                  <Input
-                    value={edu.cgpa}
-                    onChange={(e) =>
-                      updateArr("educations", i, "cgpa", e.target.value)
-                    }
-                    placeholder="8.5 / 10"
-                  />
-                </Field>
-                {errors[`edu_${i}_duplicate`] && (
-                  <div className="rg-error">
-                    ⚠ {errors[`edu_${i}_duplicate`]}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <button
-            className="rg-add-btn"
-            onClick={() => addArr("educations", emptyEducation)}
-          >
-            <span>+</span> Add another education
-          </button>
-        </>
-      );
-
-    if (id === "skills")
-      return (
-        <Field
-          label="Skills"
-          error={errors.skills}
-          hint="Press Enter or comma to add a skill."
-        >
-          <div className="rg-chips" style={{ minHeight: 36 }}>
-            {data.skills.map((s, i) => (
-              <span className="rg-chip" key={i}>
-                {s}
-                <button
-                  className="rg-chip-remove"
-                  onClick={() =>
-                    set(
-                      "skills",
-                      data.skills.filter((_, j) => j !== i),
-                    )
-                  }
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-          </div>
-          <Input
-            value={data.skillInput}
-            onChange={(e) => set("skillInput", e.target.value.slice(0, 50))}
-            onKeyDown={handleSkillKey}
-            placeholder="e.g. React, Python, Figma…"
-            autoFocus
-            maxLength={50}
-            className={errors.skills ? "error" : ""}
-          />
-        </Field>
-      );
-
-    if (id === "achievements")
-      return (
-        <>
-          <div className="rg-entries">
-            {data.achievements.map((ach, i) => (
-              <div className="rg-entry" key={i}>
-                <div className="rg-entry-header">
-                  <span className="rg-entry-title">Achievement {i + 1}</span>
-                  {data.achievements.length > 1 && (
-                    <button
-                      className="rg-entry-remove"
-                      onClick={() => removeArr("achievements", i)}
-                    >
-                      ✕ Remove
-                    </button>
-                  )}
-                </div>
-                <Field label="Achievement Name" optional error={errors[`ach_${i}_name`]}>
-                  <Input
-                    value={ach.achievementName}
-                    onChange={(e) =>
-                      updateArr(
-                        "achievements",
-                        i,
-                        "achievementName",
-                        e.target.value.slice(0, 100),
-                      )
-                    }
-                    placeholder="Best Developer Award 2024"
-                    maxLength={100}
-                  />
-                </Field>
-                <Field label="Date" optional error={errors[`ach_${i}_date`]}>
-                  <Input
-                    className={errors[`ach_${i}_date`] ? "error" : ""}
-                    type="date"
-                    value={ach.date}
-                    onChange={(e) =>
-                      updateArr("achievements", i, "date", e.target.value)
-                    }
-                  />
-                </Field>
-                {errors[`ach_${i}_duplicate`] && (
-                  <div className="rg-error">
-                    ⚠ {errors[`ach_${i}_duplicate`]}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <button
-            className="rg-add-btn"
-            onClick={() => addArr("achievements", emptyAchievement)}
-          >
-            <span>+</span> Add another achievement
-          </button>
-        </>
-      );
-
-    if (id === "certifications")
-      return (
-        <>
-          <div className="rg-entries">
-            {data.certifications.map((cert, i) => (
-              <div className="rg-entry" key={i}>
-                <div className="rg-entry-header">
-                  <span className="rg-entry-title">Certification {i + 1}</span>
-                  {data.certifications.length > 1 && (
-                    <button
-                      className="rg-entry-remove"
-                      onClick={() => removeArr("certifications", i)}
-                    >
-                      ✕ Remove
-                    </button>
-                  )}
-                </div>
-                <Field label="Course Name" optional error={errors[`cert_${i}_name`]}>
-                  <Input
-                    value={cert.courseName}
-                    onChange={(e) =>
-                      updateArr(
-                        "certifications",
-                        i,
-                        "courseName",
-                        e.target.value.slice(0, 100),
-                      )
-                    }
-                    placeholder="AWS Cloud Practitioner"
-                    maxLength={100}
-                  />
-                </Field>
-                <Field label="Issued By" optional error={errors[`cert_${i}_issuedBy`]}>
-                  <Input
-                    value={cert.issuedBy}
-                    onChange={(e) =>
-                      updateArr(
-                        "certifications",
-                        i,
-                        "issuedBy",
-                        e.target.value.slice(0, 50),
-                      )
-                    }
-                    placeholder="Amazon Web Services"
-                    maxLength={50}
-                  />
-                </Field>
-                <Field label="Certificate URL" optional error={errors[`cert_${i}_certificateURL`]}>
-                  <Input
-                    value={cert.certificateURL}
-                    onChange={(e) =>
-                      updateArr(
-                        "certifications",
-                        i,
-                        "certificateURL",
-                        e.target.value.slice(0, 200),
-                      )
-                    }
-                    placeholder="https://cert.link/…"
-                    maxLength={200}
-                  />
-                </Field>
-                {errors[`cert_${i}_duplicate`] && (
-                  <div className="rg-error">
-                    ⚠ {errors[`cert_${i}_duplicate`]}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <button
-            className="rg-add-btn"
-            onClick={() => addArr("certifications", emptyCertification)}
-          >
-            <span>+</span> Add another certification
-          </button>
-        </>
-      );
-
-    if (id === "profiles")
-      return (
-        <>
-          <Field label="Mobile" optional>
-            <Input
-              value={data.profiles.mobile}
-              onChange={(e) => {
-                const digits = e.target.value
-                  .replace(/[^0-9]/g, "")
-                  .slice(0, 15);
-                set("profiles", { ...data.profiles, mobile: digits });
-              }}
-              placeholder="9876543210"
-              type="tel"
-              maxLength={15}
-              inputMode="numeric"
-            />
-          </Field>
-          <Field label="GitHub Username" optional>
-            <div className="rg-input" style={{ display: "flex", alignItems: "center", padding: "0 12px" }}>
-              <span style={{ color: "#888" }}>github.com/</span>
-              <input
-                style={{ border: "none", background: "transparent", outline: "none", flex: 1, padding: "10px 0 10px 4px", fontSize: "14px" }}
-                value={data.profiles.githubURL}
-                onChange={(e) =>
-                  set("profiles", { ...data.profiles, githubURL: e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) })
-                }
-                placeholder="username"
-                maxLength={16}
-              />
-            </div>
-          </Field>
-          <Field label="LinkedIn Username" optional>
-            <div className="rg-input" style={{ display: "flex", alignItems: "center", padding: "0 12px" }}>
-              <span style={{ color: "#888" }}>linkedin.com/in/</span>
-              <input
-                style={{ border: "none", background: "transparent", outline: "none", flex: 1, padding: "10px 0 10px 4px", fontSize: "14px" }}
-                value={data.profiles.linkedinURL}
-                onChange={(e) =>
-                  set("profiles", { ...data.profiles, linkedinURL: e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) })
-                }
-                placeholder="username"
-                maxLength={16}
-              />
-            </div>
-          </Field>
-          <Field label="Twitter / X Username" optional>
-            <div className="rg-input" style={{ display: "flex", alignItems: "center", padding: "0 12px" }}>
-              <span style={{ color: "#888" }}>x.com/</span>
-              <input
-                style={{ border: "none", background: "transparent", outline: "none", flex: 1, padding: "10px 0 10px 4px", fontSize: "14px" }}
-                value={data.profiles.twitterURL}
-                onChange={(e) =>
-                  set("profiles", { ...data.profiles, twitterURL: e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) })
-                }
-                placeholder="username"
-                maxLength={16}
-              />
-            </div>
-          </Field>
-          <Field label="Behance Username" optional>
-            <div className="rg-input" style={{ display: "flex", alignItems: "center", padding: "0 12px" }}>
-              <span style={{ color: "#888" }}>behance.net/</span>
-              <input
-                style={{ border: "none", background: "transparent", outline: "none", flex: 1, padding: "10px 0 10px 4px", fontSize: "14px" }}
-                value={data.profiles.behanceURL}
-                onChange={(e) =>
-                  set("profiles", { ...data.profiles, behanceURL: e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) })
-                }
-                placeholder="username"
-                maxLength={16}
-              />
-            </div>
-          </Field>
-        </>
-      );
-
     if (id === "credentials")
       return (
         <>
+          <Field
+            label="Username"
+            required
+            error={errors.username || usernameError}
+            hint="Only letters, numbers, and underscores."
+          >
+            <Input
+              value={data.username}
+              onChange={(e) => {
+                const filtered = e.target.value.replace(/[^a-zA-Z0-9_]/g, "");
+                set("username", filtered.slice(0, 16));
+                setErrors((prev) => {
+                  const newErrs = { ...prev };
+                  delete newErrs.username;
+                  return newErrs;
+                });
+              }}
+              placeholder="e.g. vichu"
+              autoFocus
+              autoComplete="off"
+              maxLength={16}
+              className={
+                errors.username || usernameError
+                  ? "error"
+                  : usernameStatus === "ok"
+                    ? "success"
+                    : ""
+              }
+            />
+            {usernameStatus === "checking" && (
+              <div className="rg-checking">
+                <div className="rg-spinner" /> Checking availability…
+              </div>
+            )}
+            {usernameStatus === "ok" && !errors.username && (
+              <div className="rg-hint" style={{ color: "#38a169" }}>
+                ✓ Username is available
+              </div>
+            )}
+          </Field>
           <Field label="Email address" required error={errors.email}>
             <Input
               type="email"
               value={data.email}
               onChange={(e) => set("email", e.target.value)}
               placeholder="steve@apple.com"
-              autoFocus
               autoComplete="email"
               className={errors.email ? "error" : ""}
             />
@@ -2042,7 +916,6 @@ export default function RegisterPage() {
               </>
             )}
           </Field>
-
         </>
       );
   };
