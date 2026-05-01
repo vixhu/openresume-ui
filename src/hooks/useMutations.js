@@ -12,9 +12,13 @@ function useResumeMutation(mutationFn, { successMessage, errorFallback } = {}) {
       const message = res?.message || successMessage || "Saved successfully.";
       toast.success(message);
       queryClient.invalidateQueries({ queryKey: ["resume"] });
+      queryClient.invalidateQueries({ queryKey: ["settings"] });
     },
     onError: (err) => {
-      const message = getApiErrorMessage(err, errorFallback || "Something went wrong.");
+      const message = getApiErrorMessage(
+        err,
+        errorFallback || "Something went wrong.",
+      );
       toast.error(message);
     },
   });
@@ -237,10 +241,13 @@ export function useUpdatePassword() {
 }
 
 export function useUpdateFirstname() {
-  return useResumeMutation((firstname) => resumeApi.updateFirstname(firstname), {
-    successMessage: "First name updated.",
-    errorFallback: "Could not update first name.",
-  });
+  return useResumeMutation(
+    (firstname) => resumeApi.updateFirstname(firstname),
+    {
+      successMessage: "First name updated.",
+      errorFallback: "Could not update first name.",
+    },
+  );
 }
 
 export function useUpdateLastname() {

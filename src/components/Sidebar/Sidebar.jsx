@@ -38,7 +38,7 @@ const NAV = [
   },
   {
     section: "Account",
-    items: [{ label: "Settings", icon: Settings, to: "/dashboard/settings" }],
+    items: [{ label: "Settings", icon: Settings, to: "/account/settings" }],
   },
 ];
 
