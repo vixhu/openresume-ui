@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Pencil, Loader2 } from "lucide-react";
-import { useUpdateSummary } from "../../hooks/useMutations";
+import { useUpdateSummary, useCreateSummary } from "../../hooks/useMutations";
 
 export default function SummarySection({ summary, userId }) {
   const [text, setText] = useState(summary?.summary || "");
@@ -8,7 +8,8 @@ export default function SummarySection({ summary, userId }) {
   const [isEditing, setIsEditing] = useState(false);
   const [error, setError] = useState("");
   const updateMut = useUpdateSummary();
-  const isPending = updateMut.isPending;
+  const createMut = useCreateSummary();
+  const isPending = updateMut.isPending || createMut.isPending;
   const hasChanges = text.trim() !== initialText.trim();
 
   // Sync when parent data refreshes (after mutation invalidation)
@@ -28,25 +29,29 @@ export default function SummarySection({ summary, userId }) {
     }
     setError("");
 
-    if (!summary?.id) {
-      setError("Summary cannot be updated because no summary record was found.");
-      return;
-    }
+    const payload = { 
+      summary: trimmed,
+      userId: userId ? Number(userId) : null
+    };
 
-    updateMut.mutate(
-      { 
-        id: summary.id, 
-        summary: trimmed,
-        userId: userId ? Number(userId) : null
-      },
-
-      {
+    if (summary?.id) {
+      updateMut.mutate(
+        { id: summary.id, ...payload },
+        {
+          onSuccess: () => {
+            setInitialText(trimmed);
+            setIsEditing(false);
+          },
+        },
+      );
+    } else {
+      createMut.mutate(payload, {
         onSuccess: () => {
           setInitialText(trimmed);
           setIsEditing(false);
         },
-      },
-    );
+      });
+    }
   };
 
   return (

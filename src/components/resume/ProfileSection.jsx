@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Pencil, Check, X, Loader2 } from "lucide-react";
-import { useUpdateProfile } from "../../hooks/useMutations";
+import { useUpdateProfile, useCreateProfile } from "../../hooks/useMutations";
 import { getApiErrorMessage } from "../../utils/apiError";
 
 const BASE_URLS = {
@@ -42,7 +42,8 @@ export default function ProfileSection({ profiles, userId }) {
   const [isEditing, setIsEditing] = useState(false);
   const [error, setError] = useState("");
   const updateMut = useUpdateProfile();
-  const isPending = updateMut.isPending;
+  const createMut = useCreateProfile();
+  const isPending = updateMut.isPending || createMut.isPending;
   const hasChanges = JSON.stringify(form) !== JSON.stringify(initialForm);
 
   useEffect(() => {
@@ -58,6 +59,11 @@ export default function ProfileSection({ profiles, userId }) {
       setInitialForm(nextForm);
       setIsEditing(false);
       setError("");
+    } else {
+      // If profiles is null/undefined, initialize empty form
+      const emptyForm = { mobile: "", githubURL: "", linkedinURL: "", twitterURL: "", behanceURL: "" };
+      setForm(emptyForm);
+      setInitialForm(emptyForm);
     }
   }, [profiles]);
 
@@ -65,10 +71,6 @@ export default function ProfileSection({ profiles, userId }) {
     setForm((p) => ({ ...p, [field]: value }));
 
   const handleSave = () => {
-    if (!profiles?.id) {
-      setError("Profile cannot be updated because no profile record was found.");
-      return;
-    }
     if (!hasChanges) return;
 
     const payload = {
@@ -81,18 +83,31 @@ export default function ProfileSection({ profiles, userId }) {
     };
 
     setError("");
-    updateMut.mutate(
-      { id: profiles.id, ...payload },
-      {
+    
+    if (profiles?.id) {
+      updateMut.mutate(
+        { id: profiles.id, ...payload },
+        {
+          onSuccess: () => {
+            setInitialForm(form);
+            setIsEditing(false);
+          },
+          onError: (err) => {
+            setError(getApiErrorMessage(err, "Could not update profile."));
+          },
+        },
+      );
+    } else {
+      createMut.mutate(payload, {
         onSuccess: () => {
           setInitialForm(form);
           setIsEditing(false);
         },
         onError: (err) => {
-          setError(getApiErrorMessage(err, "Could not update profile."));
+          setError(getApiErrorMessage(err, "Could not create profile."));
         },
-      },
-    );
+      });
+    }
   };
 
   return (
