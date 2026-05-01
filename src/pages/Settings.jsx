@@ -199,6 +199,7 @@ export default function Settings() {
                       <img 
                         src={profileImageUrl} 
                         alt="Profile" 
+                        crossOrigin="anonymous"
                         onError={() => setImageError(true)} 
                       />
                     ) : (
