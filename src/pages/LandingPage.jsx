@@ -142,7 +142,13 @@ const styles = `
   }
   .lp-btn-accent:hover { opacity: 0.75; }
 
-  @media(max-width:768px){.lp-nav-links,.lp-nav-signin{display:none!important}}
+  @media(max-width:768px){
+    .lp-nav-links { display:none!important }
+    .lp-desktop-only { display: none !important; }
+  }
+  @media(min-width:769px){
+    .lp-mobile-only { display: none !important; }
+  }
 
   /* ---- HERO ---- */
   .lp-hero {
@@ -701,15 +707,26 @@ export default function LandingPage() {
           </li>
         </ul>
         <div className="lp-nav-right">
-          <button className="lp-nav-signin" onClick={() => navigate("/login")}>
+          <button className="lp-nav-signin lp-desktop-only" onClick={() => navigate("/login")}>
             Sign in
           </button>
+          
+          {/* Desktop "Get Started" */}
           <button
-            className="lp-btn-primary"
+            className="lp-btn-primary lp-desktop-only"
             style={{ padding: "8px 16px", fontSize: "13px" }}
             onClick={() => navigate("/register")}
           >
             Get started
+          </button>
+
+          {/* Mobile "Sign In" */}
+          <button
+            className="lp-btn-primary lp-mobile-only"
+            style={{ padding: "8px 16px", fontSize: "13px" }}
+            onClick={() => navigate("/login")}
+          >
+            Sign in
           </button>
         </div>
       </nav>
