@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Loader2, AlertCircle, Eye, EyeOff, Camera, RefreshCw, Trash2, X } from "lucide-react";
 import Cropper from "react-easy-crop";
+import { toast } from "sonner";
 import getCroppedImg from "../utils/cropImage";
 import { useSettings } from "../hooks/useSettings";
 import { 
@@ -113,13 +114,29 @@ export default function Settings() {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setImageToCrop(reader.result);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    // 🔹 Validation constants matching backend
+    const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    const MAX_SIZE = 3 * 1024 * 1024; // 3MB
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      toast.error("Invalid file format. Only JPG, PNG, JPEG, and WEBP are allowed.");
+      e.target.value = ""; // Reset input
+      return;
     }
+
+    if (file.size > MAX_SIZE) {
+      toast.error("File too large. Maximum size allowed is 3MB.");
+      e.target.value = ""; // Reset input
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImageToCrop(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSaveCrop = async () => {
@@ -211,7 +228,7 @@ export default function Settings() {
                       type="file" 
                       ref={fileInputRef} 
                       onChange={handleFileChange} 
-                      accept="image/*" 
+                      accept=".jpg,.jpeg,.png,.webp" 
                       style={{ display: 'none' }} 
                     />
                     <button className="btn-modern-pic" onClick={() => fileInputRef.current.click()}>
