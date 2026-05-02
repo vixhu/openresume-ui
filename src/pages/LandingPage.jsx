@@ -722,8 +722,7 @@ export default function LandingPage() {
 
           {/* Mobile "Sign In" */}
           <button
-            className="lp-btn-primary lp-mobile-only"
-            style={{ padding: "8px 16px", fontSize: "13px" }}
+            className="lp-nav-signin lp-mobile-only"
             onClick={() => navigate("/login")}
           >
             Sign in
