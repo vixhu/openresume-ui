@@ -149,6 +149,56 @@ const styles = `
     padding: clamp(80px,10vw,140px) clamp(16px,5vw,80px) clamp(80px,8vw,120px);
     text-align: center;
     position: relative;
+    overflow: hidden;
+    color: var(--charcoal);
+    background: #fff;
+  }
+  .lp-hero-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #fff;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .lp-hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    top: -200px; left: -200px;
+    animation: orb-move-1 25s infinite alternate ease-in-out;
+  }
+  .orb-2 {
+    width: 500px; height: 500px;
+    bottom: -150px; right: -150px;
+    animation: orb-move-2 30s infinite alternate-reverse ease-in-out;
+  }
+  .orb-3 {
+    width: 400px; height: 400px;
+    top: 30%; left: 40%;
+    animation: orb-move-3 20s infinite ease-in-out;
+  }
+
+  @keyframes orb-move-1 {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(30vw, 20vh); }
+  }
+  @keyframes orb-move-2 {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(-20vw, -30vh); }
+  }
+  @keyframes orb-move-3 {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(15vw, -10vh) scale(1.2); }
+    66% { transform: translate(-10vw, 15vh) scale(0.9); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+  .lp-hero-overlay {
+    display: none;
   }
   .lp-hero-inner { max-width: 760px; margin: 0 auto; }
 
@@ -194,14 +244,20 @@ const styles = `
     position: relative;
   }
   .lp-hero-mockup-card {
-    background: #fff;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(20px);
     border-radius: 12px;
     padding: 28px 32px;
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2), var(--shadow-card);
     display: grid;
     grid-template-columns: 200px 1fr;
     gap: 24px;
     text-align: left;
+    animation: lp-float 6s ease-in-out infinite;
+  }
+  @keyframes lp-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
   }
   @media(max-width:600px){.lp-hero-mockup-card{grid-template-columns:1fr}}
   .lp-mock-sidebar {}
@@ -659,7 +715,14 @@ export default function LandingPage() {
       </nav>
       {/* HERO */}
       <section className="lp-hero">
-        <div className="lp-hero-inner lp-reveal">
+        <div className="lp-hero-bg">
+          <div className="lp-hero-orb orb-1" />
+          <div className="lp-hero-orb orb-2" />
+          <div className="lp-hero-orb orb-3" />
+        </div>
+        <div className="lp-hero-overlay" />
+
+        <div className="lp-hero-inner lp-reveal" style={{ position: 'relative', zIndex: 3 }}>
           <div className="lp-hero-badge">
             <span className="lp-hero-badge-dot" />
             AI-Powered Resume Builder
@@ -694,7 +757,7 @@ export default function LandingPage() {
         {/* Hero mockup */}
         <div
           className="lp-hero-mockup-wrap lp-reveal"
-          style={{ transitionDelay: ".15s" }}
+          style={{ transitionDelay: ".15s", position: 'relative', zIndex: 3 }}
         >
           <div className="lp-hero-mockup-card">
             <div className="lp-mock-sidebar">
