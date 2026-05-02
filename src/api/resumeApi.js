@@ -165,19 +165,6 @@ export const fetchDegreeLevels = async () => {
   return data;
 };
 
-export const fetchStreams = async (degreeLevelId) => {
-  const { data } = await api.get("/profiles/stream", {
-    params: { degree_level: degreeLevelId },
-  });
-  return data;
-};
-
-export const searchUniversities = async (query) => {
-  const { data } = await api.get("/profiles/university", {
-    params: { search: query },
-  });
-  return data;
-};
 
 // ─── Settings ──────────────────────────────────────────────────────────────────
 export const fetchSettings = async () => {

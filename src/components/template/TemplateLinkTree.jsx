@@ -301,8 +301,8 @@ export default function TemplateLinkTree({ resume }) {
               <div className="lt-section-title">Education <span>▼</span></div>
               {resume.educations.map((edu, i) => {
                 const degreeName = edu.degreeLevelName || (typeof edu.degreeLevel === "string" && edu.degreeLevel ? edu.degreeLevel : "Degree");
-                const streamName = edu.streamName || (typeof edu.stream === "string" && edu.stream ? edu.stream : "Stream");
-                const uniName = edu.universityName || (typeof edu.university === "string" && edu.university ? edu.university : "University");
+                const streamName = edu.stream || "Stream";
+                const uniName = edu.university || "University";
                 return (
                 <div key={i} className="lt-item">
                   <div className="lt-item-title">{uniName}</div>

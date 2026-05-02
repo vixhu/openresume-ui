@@ -290,14 +290,8 @@ export default function Dashboard() {
                       typeof edu.degreeLevel === "object"
                         ? edu.degreeLevel?.name || "Degree"
                         : (typeof edu.degreeLevel === "string" ? edu.degreeLevel : (edu.degreeLevelName || "Degree"));
-                    const streamName =
-                      typeof edu.stream === "object"
-                        ? edu.stream?.name || "Stream"
-                        : (typeof edu.stream === "string" ? edu.stream : (edu.streamName || "Stream"));
-                    const uniName =
-                      typeof edu.university === "object"
-                        ? edu.university?.name || "University"
-                        : (typeof edu.university === "string" ? edu.university : (edu.universityName || "University"));
+                    const streamName = edu.stream || "Stream";
+                    const uniName = edu.university || "University";
                     return (
                       <div key={edu.id || i} className="dash-card">
                         <div className="dash-card-top">
