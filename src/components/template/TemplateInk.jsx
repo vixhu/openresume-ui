@@ -336,6 +336,34 @@ export default function TemplateInk({ resume }) {
 
         <hr className="ink-hr" />
 
+        {/* Education */}
+        {resume.educations.length > 0 && (
+          <section className="ink-section">
+            <h2 className="ink-h2">education</h2>
+            <div className="ink-timeline">
+              {resume.educations.map((edu, i) => {
+                const degreeName = edu.degreeLevelName || (typeof edu.degreeLevel === "string" ? edu.degreeLevel : "Degree");
+                const streamName = edu.streamName || (typeof edu.stream === "string" ? edu.stream : "Stream");
+                const uniName = edu.universityName || (typeof edu.university === "string" ? edu.university : "University");
+                return (
+                  <div key={i} className="ink-timeline-item">
+                    <span className="ink-year">
+                      {edu.toDate ? new Date(edu.toDate).getFullYear() : 'present'}
+                    </span>
+                    <span className="ink-dash">-</span>
+                    <span className="ink-text">
+                      {degreeName.toLowerCase()} in {streamName.toLowerCase()} at {uniName.toLowerCase()}
+                      {edu.cgpa && <span style={{ color: 'var(--ink-muted)', marginLeft: '8px' }}>· cgpa: {edu.cgpa}</span>}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <hr className="ink-hr" />
+
         {/* Skills */}
         {resume.skills.length > 0 && (
           <section className="ink-section">

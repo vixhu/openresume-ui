@@ -287,11 +287,12 @@ export default function Dashboard() {
                 <div className="dash-card-list">
                   {publicResume.educations.map((edu, i) => {
                     const degreeName =
-                      typeof edu.degreeLevel === "object"
-                        ? edu.degreeLevel?.name || "Degree"
-                        : (typeof edu.degreeLevel === "string" ? edu.degreeLevel : (edu.degreeLevelName || "Degree"));
-                    const streamName = edu.stream || "Stream";
-                    const uniName = edu.university || "University";
+                      edu.degreeLevelName ||
+                      (typeof edu.degreeLevel === "string"
+                        ? edu.degreeLevel
+                        : "Degree");
+                    const streamName = edu.streamName || (typeof edu.stream === "string" ? edu.stream : "Stream");
+                    const uniName = edu.universityName || (typeof edu.university === "string" ? edu.university : "University");
                     return (
                       <div key={edu.id || i} className="dash-card">
                         <div className="dash-card-top">
