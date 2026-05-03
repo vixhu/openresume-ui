@@ -710,7 +710,7 @@ export default function LandingPage() {
           <button className="lp-nav-signin lp-desktop-only" onClick={() => navigate("/login")}>
             Sign in
           </button>
-          
+
           {/* Desktop "Get Started" */}
           <button
             className="lp-btn-primary lp-desktop-only"
@@ -949,7 +949,7 @@ export default function LandingPage() {
               {
                 num: "01",
                 title: "Enter your details",
-                desc: "Fill in your experience, education, and skills. Our smart form makes it fast and painless.",
+                desc: "Fill in your experience, education, and skills. Our smart form makes it fast and effortless.",
               },
               {
                 num: "02",
